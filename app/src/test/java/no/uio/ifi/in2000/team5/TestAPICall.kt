@@ -19,12 +19,12 @@ import org.junit.Assert.*
 class TestAPICall {
     @Test
     fun api_test() {
-        val repo = FrostRepo()
+        val repo = FrostRepo(FrostDataSource())
         runBlocking {
             //val x =repo.getSampleData()
             val liste: List<TSeries>? =repo.getExampleData()
-            liste?.forEach { println(it)}
-            assertTrue(true)
+            liste?.forEach { println(it.header.extra)}
+            assertTrue(liste!=null)
 
         }
     }

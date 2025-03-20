@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team5.data.frost
+import android.util.Log
 import no.uio.ifi.in2000.team5.model.*
-class FrostRepo {
-    private val dataSource = FrostDataSource()
+class FrostRepo(private val dataSource:FrostDataSource) {
 
     suspend fun getSampleData(): FrostResponse? {
         return dataSource.fetchTemperatureData()
@@ -9,6 +9,7 @@ class FrostRepo {
 
 suspend fun getExampleData(): List<TSeries>? {
     val data: FrostResponse?= dataSource.fetchTemperatureData()
+    Log.d("datarepo","Getting stuff from api")
     return data?.data?.tseries
     }
 }

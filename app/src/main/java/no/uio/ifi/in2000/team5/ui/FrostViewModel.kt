@@ -6,36 +6,45 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
-import no.uio.ifi.in2000.team5.model.FrostResponse
 import no.uio.ifi.in2000.team5.model.TSeries
+
 data class FrostUiState(
-    val data:List<TSeries>? = emptyList()
+    val data:List<TSeries>? = emptyList(),
+    var loading: Boolean = false
 )
 class FrostViewModel: ViewModel(){
-    private var _uiState = MutableStateFlow(FrostUiState())
-    //val uiState: StateFlow<FrostUiState> =_uiState.asStateFlow()
-    val repo = FrostRepo()
-    private val _weatherList = MutableStateFlow<FrostResponse?>(null)
-    val weatherList: StateFlow<FrostResponse?> = _weatherList.asStateFlow()
+
+    val repo:FrostRepo=FrostRepo(FrostDataSource())
+    private val _uiState = MutableStateFlow(FrostUiState())
+    val uiState: StateFlow<FrostUiState> = _uiState.asStateFlow()
 
     init {
         getWeatherData()
     }
-    private fun getWeatherData() {
+
+    fun getWeatherData() {
         viewModelScope.launch(Dispatchers.IO) {
+            _uiState.update { it.copy(loading=true) }
+
             try {
-                val data = repo.getSampleData()
-                if (data != null) {
-                    _weatherList.emit(data)
-                } else{
-                    Log.d("ViewModel","Cant get data")
+                val data = repo.getExampleData()
+                Log.d("viewmodel","Fetched data, $data")
+                _uiState.update { it.copy(data = data) }
+
+                if(data!=null){
+                    _uiState.update {it.copy(loading=false)}
                 }
+
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e("ViewModel", "API call failed", e)
+
             }
         }
     }
-
 }
