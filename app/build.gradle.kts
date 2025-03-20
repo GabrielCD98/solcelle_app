@@ -56,6 +56,8 @@ dependencies {
     implementation(libs.play.services.auth)
     implementation(libs.firebase.crashlytics.buildtools)
     implementation(libs.protolite.well.known.types)
+    implementation(libs.androidx.navigation.runtime.android)
+    implementation(libs.androidx.navigation.compose)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

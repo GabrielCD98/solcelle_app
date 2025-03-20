@@ -22,7 +22,7 @@ class TestAPICall {
         val repo = FrostRepo(FrostDataSource())
         runBlocking {
             //val x =repo.getSampleData()
-            val liste: List<TSeries>? =repo.getExampleData()
+            val liste: List<TSeries>? =repo.getExampleData("tvedestrand")
             liste?.forEach { println(it.header.extra)}
             assertTrue(liste!=null)
 

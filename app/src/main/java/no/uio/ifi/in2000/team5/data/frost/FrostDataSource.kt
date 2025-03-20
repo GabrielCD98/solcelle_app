@@ -26,19 +26,19 @@ class FrostDataSource {
         }
     }
 
-    suspend fun fetchTemperatureData():FrostResponse? {
+    suspend fun fetchTemperatureData(location:String):FrostResponse? {
         return try {
-            Log.d("FrostAPI","Retreiving data")
-            val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?location=Oslo&elementids=air_temperature&time=latest&incobs=false"
+            //Log.d("FrostAPI","Retreiving data")
+            val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?location=${location}&elementids=air_temperature&time=latest&incobs=false"
             val response:FrostResponse?  = ktorHttpClient.get(url) {
                 header(HttpHeaders.Accept, ContentType.Application.Json)
             }.body()
 
-            Log.d("FrostAPI", "Response: $response")
+            //Log.d("FrostAPI", "Response: $response")
            response
         } catch (e: Exception) {
             e.printStackTrace()
-            Log.e("FrostAPI","${e.message}")
+            //Log.e("FrostAPI","${e.message}")
             null
         }
     }
