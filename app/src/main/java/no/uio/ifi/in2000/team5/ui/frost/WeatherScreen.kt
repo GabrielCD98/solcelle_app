@@ -21,7 +21,7 @@ import no.uio.ifi.in2000.team5.model.TSeries
 
 @Composable
 fun WeatherScreen(loc: String,model: FrostViewModel) {
-    model.getWeatherData(loc)
+    //model.getWeatherData(loc)
     val uiState by model.uiState.collectAsState()
 
     Box(
@@ -76,7 +76,7 @@ fun WeatherCard(tSeries: TSeries) {
             Text(text = "Parameter: ${tSeries.header.extra.element.name} (${tSeries.header.extra.element.unit})")
             Text(text = "Sensor ID: ${tSeries.header.id.sensor}")
 
-            tSeries.observations?.firstOrNull()?.let { obs ->
+            tSeries.observations?.forEach { obs ->
                 Text(
                     text = "Latest Observation: ${obs.value} at ${obs.time}",
                     style = MaterialTheme.typography.bodyLarge

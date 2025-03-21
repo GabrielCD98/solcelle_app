@@ -10,9 +10,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 
 @Composable
-fun HomeScreen(navController:NavController) {
+fun HomeScreen(navController:NavController,model: FrostViewModel) {
     var location:String by remember { mutableStateOf("") }
 
     Column(
@@ -26,6 +27,7 @@ fun HomeScreen(navController:NavController) {
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = {
             location =location.lowercase()
+            model.getWeatherData(location)
             navController.navigate("WeatherScreen/${location}")
         }) {
             Text("Hent værvarsel")
