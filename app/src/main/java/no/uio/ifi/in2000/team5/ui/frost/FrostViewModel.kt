@@ -10,10 +10,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
-import no.uio.ifi.in2000.team5.model.TSeries
 
 data class FrostUiState(
-    val data:List<TSeries>? = emptyList(),
+    val data: List<no.uio.ifi.in2000.team5.model.FrostLocation.TSeries>? = emptyList(),
     var loading: Boolean = false,
     var location:String =""
 )
@@ -32,7 +31,7 @@ class FrostViewModel: ViewModel(){
             _uiState.update { it.copy(loading=true) }
 
             try {
-                val data = repo.getExampleData(loc)
+                val data = repo.getWeatherByAdress(loc)
                 initialised = true
                 Log.d("viewmodel","Fetched data, $data")
                 _uiState.update { it.copy(data = data) }

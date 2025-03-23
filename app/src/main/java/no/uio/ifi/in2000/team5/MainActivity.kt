@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
                         composable("HomeScreen") { HomeScreen(navController,model) }
                         composable("WeatherScreen/{loc}") { backStackEntry ->
                             val loc = backStackEntry.arguments?.getString("loc") ?: ""
-                            WeatherScreen(loc,model)
+                            WeatherScreen(loc,model,navController)
 
                         }
 

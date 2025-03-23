@@ -1,14 +1,12 @@
-package no.uio.ifi.in2000.team5.model
+package no.uio.ifi.in2000.team5.model.FrostLocation
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.*
-import kotlinx.serialization.json.*
-
-
+import no.uio.ifi.in2000.team5.model.location.AddressLocation
 
 @Serializable
-data class FrostResponse(
-    val data:Data
+data class AddressFrostResponse(
+    val data: Data
 )
 
 @Serializable
@@ -75,10 +73,10 @@ data class LocationValue(
 
 @Serializable
 data class TimeSeries(
-    val geometry: Geometry,
+    val geometry: Geometry? = null,
     val quality: Quality,
     val timeoffset: String,
-    val timeresolution: String
+    val timeresolution: String? = null
 )
 
 @Serializable
@@ -107,7 +105,8 @@ data class QualityValue(
 
 @Serializable
 data class Available(
-    val from: String
+    val from: String,
+    val to: String? = null
 )
 
 @Serializable

@@ -1,44 +1,48 @@
 package no.uio.ifi.in2000.team5.ui.frost
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.material3.Text
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
-
-
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import no.uio.ifi.in2000.team5.model.TSeries
+import androidx.navigation.NavController
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WeatherScreen(loc: String,model: FrostViewModel) {
-    //model.getWeatherData(loc)
+fun WeatherScreen(loc: String, model: FrostViewModel,navController: NavController) {
     val uiState by model.uiState.collectAsState()
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        when {
-            uiState.loading -> {
-                CircularProgressIndicator()
-            }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Weather in $loc") },
+                navigationIcon = {
+                    IconButton(onClick = { navController.navigate("HomeScreen") }) {
+                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentAlignment = Alignment.Center
+        ) {
+            when {
+                uiState.loading -> CircularProgressIndicator()
 
-            uiState.data.isNullOrEmpty() -> {
-                Text("No weather data available", fontSize = 18.sp)
-            }
+                uiState.data.isNullOrEmpty() -> Text("Ingen tilgjengelig data", fontSize = 18.sp)
 
-            else -> {
-                LazyColumn(
+                else -> LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(16.dp),
@@ -61,7 +65,7 @@ fun WeatherScreen(loc: String,model: FrostViewModel) {
 }
 
 @Composable
-fun WeatherCard(tSeries: TSeries) {
+fun WeatherCard(tSeries: no.uio.ifi.in2000.team5.model.FrostLocation.TSeries) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -74,14 +78,12 @@ fun WeatherCard(tSeries: TSeries) {
         ) {
             Text(text = "Station: ${tSeries.header.extra.station.shortname}", fontSize = 18.sp)
             Text(text = "Parameter: ${tSeries.header.extra.element.name} (${tSeries.header.extra.element.unit})")
-            Text(text = "Sensor ID: ${tSeries.header.id.sensor}")
 
-            tSeries.observations?.forEach { obs ->
-                Text(
-                    text = "Latest Observation: ${obs.value} at ${obs.time}",
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            } ?: Text("No observations available", fontSize = 16.sp)
-        }
+            // Display Weather Observations
+            tSeries.observations?.forEach { it ->
+                Text("Time: ${it.time}")
+                Text("value: ${ it.value}")
+            }
+    }
     }
 }
