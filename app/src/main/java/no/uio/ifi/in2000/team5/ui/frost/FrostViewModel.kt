@@ -28,11 +28,14 @@ class FrostViewModel: ViewModel(){
     var initialised = false
     fun getWeatherData(loc:String) {
         viewModelScope.launch(Dispatchers.IO) {
+            if(initialised){
+                return@launch
+            }
             _uiState.update { it.copy(loading=true) }
 
             try {
-                val data = repo.getWeatherByAdress(loc)
                 initialised = true
+                val data = repo.getWeatherByAdress(loc)
                 Log.d("viewmodel","Fetched data, $data")
                 _uiState.update { it.copy(data = data) }
 
@@ -45,5 +48,6 @@ class FrostViewModel: ViewModel(){
 
             }
         }
+        initialised=false
     }
 }

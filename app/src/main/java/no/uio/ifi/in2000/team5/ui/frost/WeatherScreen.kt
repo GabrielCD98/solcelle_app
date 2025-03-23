@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -22,7 +23,7 @@ fun WeatherScreen(loc: String, model: FrostViewModel,navController: NavControlle
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Weather in $loc") },
+                title = { Text("Værvarsel for $loc") },
                 navigationIcon = {
                     IconButton(onClick = { navController.navigate("HomeScreen") }) {
                         Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
@@ -50,7 +51,7 @@ fun WeatherScreen(loc: String, model: FrostViewModel,navController: NavControlle
                 ) {
                     item {
                         Text(
-                            text = "Weather Data",
+                            text = "Værdata",
                             style = MaterialTheme.typography.headlineMedium
                         )
                     }
@@ -76,13 +77,15 @@ fun WeatherCard(tSeries: no.uio.ifi.in2000.team5.model.FrostLocation.TSeries) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(text = "Station: ${tSeries.header.extra.station.shortname}", fontSize = 18.sp)
-            Text(text = "Parameter: ${tSeries.header.extra.element.name} (${tSeries.header.extra.element.unit})")
+            Text(text = "Stasjon: ${tSeries.header.extra.station.shortname}", fontSize = 18.sp)
+            Text(text = "Verdi: ${tSeries.header.extra.element.name} (${tSeries.header.extra.element.unit})")
 
-            // Display Weather Observations
+
+            Text("Observasjoner",fontWeight = FontWeight.Bold)
             tSeries.observations?.forEach { it ->
-                Text("Time: ${it.time}")
-                Text("value: ${ it.value}")
+                Text("Observasjonstid: ${it.time}")
+                Text("Temperatur: ${it.body.value}",style = MaterialTheme.typography.headlineLarge)
+
             }
     }
     }

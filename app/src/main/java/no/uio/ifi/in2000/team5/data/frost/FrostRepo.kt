@@ -9,7 +9,7 @@ class FrostRepo(private val dataSource:FrostDataSource) {
     val locDataSrc = GeoLocDataSource()
 
     suspend fun getWeatherByAdress(address:String): List<no.uio.ifi.in2000.team5.model.FrostLocation.TSeries>? {
-        val new:String  = address.replace(" ","+")
+        val new:String  = address.lowercase().replace(" ","+")
         val location: AddressLocation? = locDataSrc.getByAddress(new)
         Log.d("FrostRepo","Location retrieved , ${new},${location}")
 

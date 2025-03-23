@@ -54,7 +54,7 @@ data class Element(
 @Serializable
 data class Station(
     val location: List<Location>,
-    val shortname: String
+    val shortname: String?=null
 )
 
 @Serializable
@@ -86,7 +86,7 @@ data class Geometry(
 
 @Serializable
 data class Level(
-    val unit: String,
+    val unit:String? =null,
     val value: String
 )
 
@@ -108,9 +108,22 @@ data class Available(
     val from: String,
     val to: String? = null
 )
-
 @Serializable
 data class Observation(
     val time: String,
-    val value: Double
+    val body: Body
 )
+
+@Serializable
+data class Body(
+    val qualitycode: String,
+    val value: String
+)
+
+/*
+@Serializable
+data class Observation(
+    val time: String,
+    val value: Double? = null
+)
+*/
