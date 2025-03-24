@@ -4,11 +4,10 @@ import kotlinx.coroutines.runBlocking
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
+import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
+import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 import no.uio.ifi.in2000.team5.model.location.*
 //import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
-
-import no.uio.ifi.in2000.team5.model.TSeries
-
 
 import org.junit.Test
 
@@ -23,12 +22,10 @@ class TestAPICall {
     @Test
     fun api_test() {
         val repo = FrostRepo(FrostDataSource())
-        runBlocking {
-            //val x =repo.getSampleData()
-            val liste: List<TSeries>? = repo.getExampleData("tvedestrand")
-            liste?.forEach { println(it.header.extra) }
-            assertTrue(liste != null)
-
+        runBlocking{
+            val results: List<TSeries>? = repo.getMeanTemp("oslo")
+            results?.forEach {result -> println(result) }
+            assertTrue(results!=null)
         }
     }
 

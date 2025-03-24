@@ -84,7 +84,8 @@ fun WeatherCard(tSeries: no.uio.ifi.in2000.team5.model.FrostLocation.TSeries) {
             Text("Observasjoner",fontWeight = FontWeight.Bold)
             tSeries.observations?.forEach { it ->
                 Text("Observasjonstid: ${it.time}")
-                Text("Temperatur: ${it.body.value}",style = MaterialTheme.typography.headlineLarge)
+                Text(" ${it.body.value }",
+                    fontSize =40.sp,style = MaterialTheme.typography.headlineLarge)
 
             }
     }

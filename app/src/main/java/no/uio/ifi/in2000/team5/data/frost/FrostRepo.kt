@@ -3,6 +3,7 @@ import android.util.Log
 import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
 import no.uio.ifi.in2000.team5.model.*
 import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
+import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 import no.uio.ifi.in2000.team5.model.location.AddressLocation
 
 class FrostRepo(private val dataSource:FrostDataSource) {
@@ -23,7 +24,13 @@ class FrostRepo(private val dataSource:FrostDataSource) {
         }
         return null
     }
+    suspend fun getMeanTemp(loc:String): List<TSeries>? {
+        return dataSource.getMeanAirTemp(loc)?.data?.tseries
+
+    }
+
 }
+
 
 
 

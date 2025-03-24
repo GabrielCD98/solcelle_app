@@ -23,7 +23,7 @@ fun HomeScreen(navController:NavController,model: FrostViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        TextField(value = location, onValueChange = { location = it }, maxLines = 2, label = { Text("Oppgi sted") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
+        TextField(value = location, onValueChange = { location = it }, maxLines = 3, label = { Text("Oppgi addresse eller  sted") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = {
             location =location.lowercase()
