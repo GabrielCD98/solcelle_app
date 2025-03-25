@@ -20,8 +20,10 @@ fun HomeScreen(navController:NavController,model: FrostViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
+
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
+
     ) {
         TextField(value = location, onValueChange = { location = it }, maxLines = 3, label = { Text("Oppgi addresse eller  sted") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
         Spacer(modifier = Modifier.height(16.dp))
