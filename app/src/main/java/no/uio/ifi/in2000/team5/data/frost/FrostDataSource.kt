@@ -56,6 +56,8 @@ class FrostDataSource {
 
     suspend fun getMeanAirTemp(location: String): AddressFrostResponse? {
         val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?location=${location}&elementids=mean%28air_temperature%20PT1H%29&time=2024-01-01T00%3A00%3A00Z%2F2025-01-01T00%3A00%3A00Z&incobs=true"
+        //daily instead of hourly like the ones under
+        //val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00:00:00Z/2025-01-01T00:00:00Z&elementids=mean(air_temperature P1D)&stationmunicipalities=${location}"
         return try {
             val response: AddressFrostResponse = ktorHttpClient.get(url).body()
             response
