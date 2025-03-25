@@ -28,6 +28,12 @@ class FrostRepo(private val dataSource:FrostDataSource) {
         return dataSource.getMeanAirTemp(loc)?.data?.tseries
 
     }
+    suspend fun getMeanCloud(loc: String): List<TSeries>? {
+        return dataSource.getMeanCloudArea(loc)?.data?.tseries
+    }
+    suspend fun getMeanSnow(loc: String): List<TSeries>? {
+        return dataSource.getSnowThickness(loc)?.data?.tseries
+    }
 
 }
 
