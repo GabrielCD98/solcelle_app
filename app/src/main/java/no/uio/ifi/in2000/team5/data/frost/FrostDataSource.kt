@@ -65,6 +65,7 @@ class FrostDataSource {
             null
         }
     }
+// Endre get til fecth ved API-kall
     suspend fun getMeanCloudArea(location: String): AddressFrostResponse? {
         //Daily mean cloud cover 01.01.2024 - 01.01.2025
         val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00%3A00%3A00Z%2F2025-01-01T00%3A00%3A00Z&elementids=mean(cloud_area_fraction%20P1D)&stationmunicipalities=${location}"
