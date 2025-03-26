@@ -1,4 +1,5 @@
 package no.uio.ifi.in2000.team5.ui.frost
+
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,44 +11,48 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
+import no.uio.ifi.in2000.team5.data.metWeather.metWeatherRepo
+import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
+import no.uio.ifi.in2000.team5.data.metWeather.MetWeatherDataSource
 
 data class FrostUiState(
-    val data: List<no.uio.ifi.in2000.team5.model.FrostLocation.TSeries>? = emptyList(),
+    val data: List<TSeries>? = emptyList(),
     var loading: Boolean = false,
-    var location:String =""
+    var location: String = ""
 )
-class FrostViewModel: ViewModel(){
 
-    val repo:FrostRepo=FrostRepo(FrostDataSource())
+class FrostViewModel : ViewModel() {
+
+    val repo: FrostRepo = FrostRepo(FrostDataSource())
     private val _uiState = MutableStateFlow(FrostUiState())
     val uiState: StateFlow<FrostUiState> = _uiState.asStateFlow()
-/*
-    init {
-        getWeatherData()
-    }*/
+
+    private val metRepo = metWeatherRepo(MetWeatherDataSource())
+
     var initialised = false
-    fun getWeatherData(loc:String) {
+
+    fun getWeatherData(loc: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            if(initialised){
+            if (initialised) {
                 return@launch
             }
-            _uiState.update { it.copy(loading=true) }
-
+            _uiState.update { it.copy(loading = true) }
             try {
                 initialised = true
                 val data = repo.getWeatherByAdress(loc)
-                Log.d("viewmodel","Fetched data, $data")
+                Log.d("viewmodel", "Fetched data, \$data")
                 _uiState.update { it.copy(data = data) }
-
-                if(data!=null){
-                    _uiState.update {it.copy(loading=false)}
+                if (data != null) {
+                    _uiState.update { it.copy(loading = false) }
                 }
-
             } catch (e: Exception) {
                 Log.e("ViewModel", "API call failed", e)
-
             }
         }
-        initialised=false
+        initialised = false
+        viewModelScope.launch {
+            val zenith = metRepo.getSolarZenith("59.933333", "10.716667")
+            Log.d("SOLAR", "Solar zenith angle = \$zenith°")
+        }
     }
 }

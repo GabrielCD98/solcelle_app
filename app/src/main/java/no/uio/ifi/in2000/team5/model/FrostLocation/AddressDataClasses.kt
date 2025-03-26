@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.team5.model.FrostLocation
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team5.model.location.AddressLocation
+import no.uio.ifi.in2000.team5.model.sun.SunPosition
 
 @Serializable
 data class AddressFrostResponse(
@@ -127,3 +128,15 @@ data class Observation(
     val value: Double? = null
 )
 */
+
+@Serializable
+data class SunTSeries(
+    val time: String,
+    val properties: SunProperties
+)
+
+@Serializable
+data class SunProperties(
+    val solarnoon: SunPosition? = null,
+    val solarmidnight: SunPosition? = null
+)
