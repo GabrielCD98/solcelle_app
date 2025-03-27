@@ -1,5 +1,9 @@
 package no.uio.ifi.in2000.team5.data.frost
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
+import no.uio.ifi.in2000.team5.data.avarages.WeatherData
+import no.uio.ifi.in2000.team5.data.avarages.mapFrostResponseToWeatherData
 import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
 import no.uio.ifi.in2000.team5.model.*
 import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
@@ -25,16 +29,22 @@ class FrostRepo(private val dataSource:FrostDataSource) {
         return null
     }
 
-    suspend fun getMeanTemp(loc:String): List<TSeries>? {
-        return dataSource.getMeanAirTemp(loc)?.data?.tseries
+    @RequiresApi(Build.VERSION_CODES.O)
+    suspend fun getMeanTemp(loc:String): List<WeatherData>? {
+        val response = dataSource.getMeanAirTemp(loc)
+        return response?.let { mapFrostResponseToWeatherData(it, "temp") }
     }
 
-    suspend fun getMeanCloud(loc: String): List<TSeries>? {
-        return dataSource.getMeanCloudArea(loc)?.data?.tseries
+    @RequiresApi(Build.VERSION_CODES.O)
+    suspend fun getMeanCloud(loc: String): List<WeatherData>? {
+        val response = dataSource.getMeanCloudArea(loc)
+        return response?.let { mapFrostResponseToWeatherData(it, "cloud") }
     }
 
-    suspend fun getMeanSnow(loc: String): List<TSeries>? {
-        return dataSource.getSnowThickness(loc)?.data?.tseries
+    @RequiresApi(Build.VERSION_CODES.O)
+    suspend fun getMeanSnow(loc: String): List<WeatherData>? {
+        val response = dataSource.getSnowThickness(loc)
+        return response?.let { mapFrostResponseToWeatherData(it, "snow") }
     }
 }
 

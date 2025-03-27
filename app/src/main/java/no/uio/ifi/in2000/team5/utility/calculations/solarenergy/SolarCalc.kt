@@ -5,7 +5,6 @@ import kotlin.math.cos
 import kotlin.math.exp
 import no.uio.ifi.in2000.team5.data.metWeather.metWeatherRepo
 
-//TODO: Add calculations for solar panel energy output.
 
 object SolarCalc {
 
@@ -51,7 +50,7 @@ object SolarCalc {
         // θ = Theta = incident angle between the incoming sunlight and the panels normal vector (perpendicular) to the panel's surface.
         // Gbeam * cos(theta) = Beam (direct) irradiance projected onto panel.
         // Gdiffuse = Diffuse irradiance on the tilted plane. mathea
-        // GreflectedGreflected = Ground-reflected irradiance that reaches the panel. mathea
+        // Greflected = Ground-reflected irradiance that reaches the panel. mathea
         return Gbeam * cos(theta) + Gdiffuse + Greflected
     }
 
@@ -61,17 +60,6 @@ object SolarCalc {
         // Go = extraterrestrial solar irradiance = 1361 W/m^2
         // Z = solar zenith angle (radians) mathea
         val zenith = repo.getSolarZenith(lat, lon) ?: return 0.0
-        return 1361 * exp(-k * (1 / cos(Z)))
+        return 1361 * exp(-k * (1 / cos(zenith)))
     }
-
-//////////////////////////// The formulas below calculate the same, but to different levels of accuracy.
-
-
-//    fun Gi_simplified(theta: Double, Gglobal: Double, alpha : Double, Gdiffuse: Double): Double {
-//        // θ = Theta = incident angle between the incoming sunlight and the panels normal vector (perpendicular) to the panel's surface.
-//        //Gglobal = Global Horizontal Irradiance (GHI) = Direct + Diffuse (on a horizontal surface).
-//        //alpha = Reflectivity or loss factor (due to reflection, optical loss).
-//        //Gdiffuse = Diffuse component added directly (often from sky dome).
-//        return Gglobal *(1- alpha) * cos(theta) + Gdiffuse
-//    }
 }

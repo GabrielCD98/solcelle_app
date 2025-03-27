@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.team5.ui.frost
 
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +35,7 @@ class FrostViewModel : ViewModel() {
 
     var initialised = false
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun getWeatherData(loc: String) {
         viewModelScope.launch(Dispatchers.IO) {
             if (initialised) {
@@ -43,8 +46,10 @@ class FrostViewModel : ViewModel() {
                 initialised = true
                 val data = repo.getWeatherByAdress(loc)
                 val snowAverage = repo.getMeanSnow(loc)
+
 // TODO: Jobb videre her. Få til å syntes i Screen.
-                Log.d("viewmodel", "Fetched data, \$data")
+                Log.d("viewmodel", "Fetched data, $data")
+                Log.d("viewmodel", "Fetched snow average, $snowAverage" )
                 _uiState.update { it.copy(data = data) }
                 if (data != null) {
                     _uiState.update { it.copy(loading = false) }

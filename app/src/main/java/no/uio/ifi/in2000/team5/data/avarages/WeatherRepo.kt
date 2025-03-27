@@ -19,10 +19,11 @@ data class WeatherData(
 // Data model for aggregating monthly data.
 // The month is stored as a formatted two-digit string ("01", "02", ..., "12").
 data class MonthlyData(
-    val month: String,  // formatted "01", "02", ..., "12"
-    var sum: Double = 0.0,
-    var count: Int = 0
+    val month: String,   // formatted "01", "02", ..., "12"
+    var sum: Double, // average value for the month
+    var count: Int = 0   // number of entries (if needed)
 )
+
 
 // Repository class responsible for processing weather data.
 class WeatherRepo {
@@ -39,90 +40,24 @@ class WeatherRepo {
         val monthlyDataMap = mutableMapOf<String, MonthlyData>()
 
         weatherData.forEach { data ->
-            // Extract the month from the date as an integer (1–12) and convert it to a two-digit string.
-            // API level 26 needed here for .monthValue.
             val monthKey = data.date.monthValue.toString().padStart(2, '0')
-
-            // Retrieve or create a MonthlyData object for this month.
-            val monthlyData = monthlyDataMap.getOrPut(monthKey) { MonthlyData(month = monthKey) }
-
-            // Accumulate the value.
+            val monthlyData = monthlyDataMap.getOrPut(monthKey) { MonthlyData(month = monthKey, sum = 0.0, count = 0) }
             monthlyData.sum += data.value
             monthlyData.count++
         }
 
-        // Return the monthly data sorted by month.
-        return monthlyDataMap.values.sortedBy { it.month }
+        // Compute the average for each month and ensure 12 months are represented.
+        return (1..12).map { month ->
+            val key = month.toString().padStart(2, '0')
+            val dataForMonth = monthlyDataMap[key]
+            if (dataForMonth != null && dataForMonth.count > 0) {
+                // Here, "sum" is overwritten with the average value.
+                MonthlyData(month = key, sum = dataForMonth.sum / dataForMonth.count, count = dataForMonth.count)
+            } else {
+                MonthlyData(month = key, sum = 0.0, count = 0)
+            }
+        }
     }
 }
 
 
-//class WeatherRepo(){
-//
-//    val frostResponse: AddressFrostResponse? = getMeanCloudArea(location)
-//
-//    private fun getMeanCloudArea(location: String): AddressFrostResponse? {
-//    }
-//    frostResponse?.let { response ->
-//        val observations = mapFrostResponseToObservations(response)
-//        val monthlyAverages = calculateAverage(observations)
-//        // Now expose monthlyAverages to your ViewModel/UI.
-//    }
-//
-//    // Data class used to accumulate values.
-//    data class MonthlyCloudData(
-//        val month: String,  // formatted "01", "02", ..., "12"
-//        var sum: Double = 0.0,
-//        var count: Int = 0
-//    )
-//
-//    // Data class for the final result.
-//    data class MonthlyCloudAverage(
-//        val month: String,
-//        val average: Double,
-//        val count: Int
-//    )
-//
-//    // Assume these classes represent your API observation structure.
-//    data class Observation(
-//        val time: String,              // e.g., "2024-01-01T23:00:00Z"
-//        val body: ObservationBody
-//    )
-//
-//    data class ObservationBody(
-//        val qualitycode: String,       // Only add value if qualitycode == "0" or "1"
-//        val value: String              // Needs to be converted to Double
-//    )
-//
-//    @RequiresApi(Build.VERSION_CODES.O)
-//    fun calculateAverage(observations: List<Observation>): List<MonthlyCloudAverage> {
-//        // Initialize list with 12 entries for months "01" to "12"
-//        val monthlyData = (1..12).map { month ->
-//            MonthlyCloudData(month = String.format("%02d", month))
-//        }.toMutableList()
-//
-//        // Iterate over each observation.
-//        observations.forEach { obs ->
-//            // Only process if qualitycode is "0" or "1".
-//            if (obs.body.qualitycode == "0" || obs.body.qualitycode == "1") {
-//                // Try converting the value to a Double.
-//                val value = obs.body.value.toDoubleOrNull() ?: return@forEach
-//
-//                // Parse the observation time (assumed to be in ISO-8601 format) to get the month.
-//                val monthNumber = ZonedDateTime.parse(obs.time).monthValue  // Returns 1..12
-//                // Use the month number (minus one for zero-based index) to update the appropriate entry.
-//                val index = monthNumber - 1
-//                monthlyData[index].apply {
-//                    sum += value
-//                    count++
-//                }
-//            }
-//        }
-//
-//        // Create the final list: for each month, calculate the average.
-//        return monthlyData.map { data ->
-//            val avg = if (data.count > 0) data.sum / data.count else 0.0
-//            MonthlyCloudAverage(data.month, avg, data.count)
-//        }
-//    }
-//}
