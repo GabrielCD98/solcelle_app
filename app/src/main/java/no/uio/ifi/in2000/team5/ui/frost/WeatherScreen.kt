@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
+import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,89 +63,71 @@ fun WeatherScreen(loc: String, model: FrostViewModel,navController: NavControlle
                     }
                 }
             }
+            Column {
+                ExpandableCard(
+                    title = "Gjennomsnittstemperatur",
+                    description = "Gjennomsnittlig temperatur",
+                    tableData = uiState.meanTemps
+                )
+                ExpandableCard(
+                    title = "Skydekke",
+                    description = "",
+                    tableData = uiState.meanCloud
+                )
+                ExpandableCard(
+                    title = "Skydekke",
+                    description = "",
+                    tableData = uiState.meanCloud
+                )
+            }
         }
+
+
+
+
     }
 }
-
 @Composable
-fun WeatherCard(tSeries: no.uio.ifi.in2000.team5.model.FrostLocation.TSeries) {
+fun WeatherCard(tSeries: TSeries) {
        Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
-            Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(text = "Stasjon: ${tSeries.header.extra.station.shortname}", fontSize = 18.sp)
-            Text(text = "Verdi: ${tSeries.header.extra.element.name} (${tSeries.header.extra.element.unit})")
+           Column(
+               modifier = Modifier.padding(16.dp),
+               verticalArrangement = Arrangement.spacedBy(8.dp)
+           ) {
+               Text(text = "Stasjon: ${tSeries.header.extra.station.shortname}", fontSize = 18.sp)
 
 
-            Text("Observasjoner",fontWeight = FontWeight.Bold)
-            tSeries.observations?.forEach { it ->
-                Text("Observasjonstid: ${it.time}")
-                Text(" ${it.body.value }",
-                    fontSize =40.sp,style = MaterialTheme.typography.headlineLarge)
+               Text("Siste værvarsel: ", fontWeight = FontWeight.Bold)
+               tSeries.observations?.forEach { it ->
 
-            }
-        }
-    }
+                   Text(
+                       "${it.body.value}°C",
+                       fontSize = 40.sp, style = MaterialTheme.typography.headlineLarge
+                   )
 
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        ExpandableCard(
-            title = "Gj.snitt temperatur",
-            description = "",
-            tableData = getMonthlyAverageTable("air_temperature")
-        )
+               }
 
-        ExpandableCard(
-            title = "Gj.snitt snø",
-            description = "",
-            tableData = getMonthlyAverageTable("surface_snow_thickness")
-        )
+           }
 
-        ExpandableCard(
-            title = "Skydekke",
-            description = "",
-            tableData = getMonthlyAverageTable("cloud_area_fraction")
-
-        )
-    }
-
+       }
 }
 
-fun getMonthlyAverageTable(element: String): List<Pair<String, String>> {
-    return listOf(
-        "jan" to "N/A",
-        "feb" to "N/A",
-        "mar" to "N/A",
-        "apr" to "N/A",
-        "mai" to "N/A",
-        "juni" to "N/A",
-        "juli" to "N/A",
-        "aug" to "N/A",
-        "sept" to "N/A",
-        "okt" to "N/A",
-        "nov" to "N/A",
-        "des" to "N/A"
-    )
-}
 
 @Composable
 fun ExpandableCard(
     title: String,
     description: String,
-    tableData: List<Pair<String, String>>
+    tableData: List<MonthlyData>?
 ){
     var expanded by remember { mutableStateOf(false) }
-    Card (modifier = Modifier.
-    fillMaxWidth()
-    .padding(8.dp),
+    Card (modifier = Modifier
+        .fillMaxWidth()
+        .padding(8.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ){
         Column (modifier = Modifier
@@ -182,17 +165,19 @@ fun ExpandableCard(
 }
 
 @Composable
-fun MonthlyAverageTable(tableData: List<Pair<String, String>>) {
+fun MonthlyAverageTable(tableData: List<MonthlyData>?) {
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        tableData.forEach { (month, value) ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(text = month, fontWeight = FontWeight.Bold)
-                Text(text = value)
+        if (tableData != null) {
+            tableData.forEach {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(text = "Måned ${it.month}" , fontWeight = FontWeight.Bold)
+                    Text(text = "Snitt: ${it.sum}")
+                }
             }
         }
     }

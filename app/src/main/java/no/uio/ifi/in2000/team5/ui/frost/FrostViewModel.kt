@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
+import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.data.metWeather.metWeatherRepo
@@ -20,7 +21,10 @@ import no.uio.ifi.in2000.team5.data.metWeather.MetWeatherDataSource
 
 data class FrostUiState(
     val data: List<TSeries>? = emptyList(),
-    val monthlyAverages: List<MonthlyData>? = null, // New property for monthly averages
+    val meanTemps: List<MonthlyData>? = emptyList(),
+    val meanCloud: List<MonthlyData>? = emptyList(),
+    val meanSnow: List<MonthlyData>? = emptyList(),
+
     var loading: Boolean = false,
     var location: String = ""
 )
@@ -31,8 +35,7 @@ class FrostViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(FrostUiState())
     val uiState: StateFlow<FrostUiState> = _uiState.asStateFlow()
 
-    private val metRepo = metWeatherRepo(MetWeatherDataSource())
-
+    val weatherRepo = WeatherRepo()
     var initialised = false
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -41,16 +44,32 @@ class FrostViewModel : ViewModel() {
             if (initialised) {
                 return@launch
             }
+            initialised = true
             _uiState.update { it.copy(loading = true) }
             try {
-                initialised = true
                 val data = repo.getWeatherByAdress(loc)
-                val snowAverage = repo.getMeanSnow(loc)
+                val temp = repo.getMeanTemp(loc)
+                val cloud = repo.getMeanCloud(loc)
+                val snow = repo.getMeanSnow(loc)
+                Log.d("Viewmodel","Getting mean temp ${temp}")
 
-// TODO: Jobb videre her. Få til å syntes i Screen.
-                Log.d("viewmodel", "Fetched data, $data")
-                Log.d("viewmodel", "Fetched snow average, $snowAverage" )
                 _uiState.update { it.copy(data = data) }
+                _uiState.update { it.copy(meanTemps = temp?.let { it1 ->
+                    weatherRepo.getMonthlyData(
+                        it1
+                    )
+                }) }
+                _uiState.update { it.copy(meanSnow = snow?.let { it1 ->
+                    weatherRepo.getMonthlyData(
+                        it1
+                    )
+                }) }
+                _uiState.update { it.copy(meanCloud = cloud?.let { it1 ->
+                    weatherRepo.getMonthlyData(
+                        it1
+                    )
+                }) }
+
                 if (data != null) {
                     _uiState.update { it.copy(loading = false) }
                 }
@@ -59,9 +78,6 @@ class FrostViewModel : ViewModel() {
             }
         }
         initialised = false
-        viewModelScope.launch {
-            val zenith = metRepo.getSolarZenith("59.933333", "10.716667")
-            Log.d("SOLAR", "Solar zenith angle = \$zenith°")
-        }
+
     }
 }
