@@ -9,17 +9,22 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
+import kotlin.math.roundToInt
+
+val monthMap = mapOf(
+    "01" to "Januar", "02" to "Februar", "03" to "Mars", "04" to "April", "05" to "Mai", "06" to "Juni",
+    "07" to "Juli", "08" to "August", "09" to "September", "10" to "Oktober", "11" to "November", "12" to "Desember"
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WeatherScreen(loc: String, model: FrostViewModel,navController: NavController) {
+fun WeatherScreen(loc: String, model: FrostViewModel, navController: NavController) {
     val uiState by model.uiState.collectAsState()
 
     Scaffold(
@@ -42,9 +47,7 @@ fun WeatherScreen(loc: String, model: FrostViewModel,navController: NavControlle
         ) {
             when {
                 uiState.loading -> CircularProgressIndicator()
-
                 uiState.data.isNullOrEmpty() -> Text("Ingen tilgjengelig data", fontSize = 18.sp)
-
                 else -> LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
@@ -75,66 +78,60 @@ fun WeatherScreen(loc: String, model: FrostViewModel,navController: NavControlle
                     tableData = uiState.meanCloud
                 )
                 ExpandableCard(
-                    title = "Skydekke",
+                    title = "Snø",
                     description = "",
-                    tableData = uiState.meanCloud
+                    tableData = uiState.meanSnow
                 )
             }
         }
-
-
-
-
     }
 }
+
 @Composable
 fun WeatherCard(tSeries: TSeries) {
-       Card(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-           Column(
-               modifier = Modifier.padding(16.dp),
-               verticalArrangement = Arrangement.spacedBy(8.dp)
-           ) {
-               Text(text = "Stasjon: ${tSeries.header.extra.station.shortname}", fontSize = 18.sp)
+            Text(text = "Stasjon: ${tSeries.header.extra.station.shortname}", fontSize = 18.sp)
+            tSeries.observations?.firstOrNull()?.let {
+                val temp = it.body.value.toDouble().roundToInt()
+                Text(
 
-
-               Text("Siste værvarsel: ", fontWeight = FontWeight.Bold)
-               tSeries.observations?.forEach { it ->
-
-                   Text(
-                       "${it.body.value}°C",
-                       fontSize = 40.sp, style = MaterialTheme.typography.headlineLarge
-                   )
-
-               }
-
-           }
-
-       }
+                    "${temp}°C",
+                    fontSize = 40.sp, style = MaterialTheme.typography.headlineLarge
+                )
+            }
+        }
+    }
 }
-
 
 @Composable
 fun ExpandableCard(
     title: String,
     description: String,
     tableData: List<MonthlyData>?
-){
+) {
     var expanded by remember { mutableStateOf(false) }
-    Card (modifier = Modifier
-        .fillMaxWidth()
-        .padding(8.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ){
-        Column (modifier = Modifier
+    Card(
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(8.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
         ) {
-            Row (verticalAlignment = Alignment.CenterVertically,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -153,10 +150,8 @@ fun ExpandableCard(
                     )
                 }
             }
-            if(expanded) {
-                Text(
-                    text = description,
-                )
+            if (expanded) {
+                Text(text = description)
                 Spacer(modifier = Modifier.height(8.dp))
                 MonthlyAverageTable(tableData)
             }
@@ -175,14 +170,10 @@ fun MonthlyAverageTable(tableData: List<MonthlyData>?) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = "Måned ${it.month}" , fontWeight = FontWeight.Bold)
-                    Text(text = "Snitt: ${it.sum}")
+                    Text(text = monthMap[it.month] ?: it.month, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(text = "Snitt: ${it.sum}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             }
         }
     }
 }
-
-
-
-
