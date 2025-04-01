@@ -30,7 +30,7 @@ fun WeatherScreen(loc: String, model: FrostViewModel, navController: NavControll
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Værvarsel for $loc") },
+                title = { Text("Informasjon for $loc") },
                 navigationIcon = {
                     IconButton(onClick = { navController.navigate("HomeScreen") }) {
                         Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
@@ -56,7 +56,7 @@ fun WeatherScreen(loc: String, model: FrostViewModel, navController: NavControll
                 ) {
                     item {
                         Text(
-                            text = "Værdata",
+                            text = "Værvarsel",
                             style = MaterialTheme.typography.headlineMedium
                         )
                     }
@@ -66,7 +66,11 @@ fun WeatherScreen(loc: String, model: FrostViewModel, navController: NavControll
                     }
                 }
             }
+            Spacer(Modifier.padding(16.dp))
             Column {
+                Text("Gjennomsnitt- og beregningsdata",
+                    style = MaterialTheme.typography.headlineMedium
+                )
                 ExpandableCard(
                     title = "Gjennomsnittstemperatur",
                     description = "Gjennomsnittlig temperatur",
@@ -82,98 +86,22 @@ fun WeatherScreen(loc: String, model: FrostViewModel, navController: NavControll
                     description = "",
                     tableData = uiState.meanSnow
                 )
-            }
-        }
-    }
-}
+                Row {
+                    Box {
+                        Text("Inkommende solenergi:",fontWeight=FontWeight.Bold)
+                        //Hent beregning fra WM
 
-@Composable
-fun WeatherCard(tSeries: TSeries) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(text = "Stasjon: ${tSeries.header.extra.station.shortname}", fontSize = 18.sp)
-            tSeries.observations?.firstOrNull()?.let {
-                val temp = it.body.value.toDouble().roundToInt()
-                Text(
+                    }
+                    Spacer(Modifier.padding(16.dp))
+                    Box {
+                        Text("Strømproduksjon:",fontWeight=FontWeight.Bold)
+                        //Hent beregning fra WM
 
-                    "${temp}°C",
-                    fontSize = 40.sp, style = MaterialTheme.typography.headlineLarge
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun ExpandableCard(
-    title: String,
-    description: String,
-    tableData: List<MonthlyData>?
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    modifier = Modifier.weight(6f),
-                    text = title,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                IconButton(
-                    modifier = Modifier.weight(1f),
-                    onClick = { expanded = !expanded }
-                ) {
-                    Icon(
-                        imageVector = if (expanded) Icons.Default.ArrowBack else Icons.Default.ArrowBack,
-                        contentDescription = if (expanded) "Vis mindre" else "Vis mer"
-                    )
+                    }
                 }
-            }
-            if (expanded) {
-                Text(text = description)
-                Spacer(modifier = Modifier.height(8.dp))
-                MonthlyAverageTable(tableData)
+
             }
         }
     }
 }
 
-@Composable
-fun MonthlyAverageTable(tableData: List<MonthlyData>?) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        if (tableData != null) {
-            tableData.forEach {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(text = monthMap[it.month] ?: it.month, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(text = "Snitt: ${it.sum}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                }
-            }
-        }
-    }
-}
