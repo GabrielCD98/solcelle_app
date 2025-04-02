@@ -10,12 +10,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import no.uio.ifi.in2000.mathibla.apitestv2.viewmodel.DataViewModel
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
+import no.uio.ifi.in2000.team5.ui.home.InfoScreen
 import kotlin.math.roundToInt
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 val monthMap = mapOf(
     "01" to "Januar", "02" to "Februar", "03" to "Mars", "04" to "April", "05" to "Mai", "06" to "Juni",
@@ -24,8 +30,23 @@ val monthMap = mapOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WeatherScreen(loc: String, model: FrostViewModel, navController: NavController) {
-    val uiState by model.uiState.collectAsState()
+fun WeatherScreen(
+    loc: String,
+    frostModel: FrostViewModel,
+    dataViewModel: DataViewModel,
+    navController: NavController
+) {
+    // Observer tilstandsvariablene
+    val averageProduction = dataViewModel.averageDailyProduction.value
+    val iClear = dataViewModel.iClearValue.value
+    val incomingSolarEnergy = dataViewModel.incomingSolarEnergy.value
+    val cloudFractionValue = dataViewModel.cloudFractionValue.value
+    val nextHourProduction = dataViewModel.nextHourProduction.value
+    val tempNextHour = dataViewModel.tempNextHour.value
+
+    val uiState by frostModel.uiState.collectAsState()
+    // Hent data til en lokal variabel
+    val weatherData = uiState.data
 
     Scaffold(
         topBar = {
@@ -39,69 +60,100 @@ fun WeatherScreen(loc: String, model: FrostViewModel, navController: NavControll
             )
         }
     ) { paddingValues ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
-            contentAlignment = Alignment.Center
+                .verticalScroll(rememberScrollState())
+                .padding(paddingValues)
+                .padding(16.dp)
         ) {
-            when {
-                uiState.loading -> CircularProgressIndicator()
-                uiState.data.isNullOrEmpty() -> Text("Ingen tilgjengelig data", fontSize = 18.sp)
-                else -> LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    item {
-                        Text(
-                            text = "Værvarsel",
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-                    }
-
-                    items(uiState.data ?: emptyList()) { tSeries ->
-                        WeatherCard(tSeries)
-                    }
+            // Værvarsel-delen
+            Text(
+                text = "Værvarsel",
+                style = MaterialTheme.typography.headlineMedium
+            )
+            if (weatherData.isNullOrEmpty()) {
+                Text("Ingen tilgjengelig data", fontSize = 18.sp)
+            } else {
+                weatherData.forEach { tSeries ->
+                    WeatherCard(tSeries)
+                    Spacer(modifier = Modifier.height(12.dp))
                 }
             }
-            Spacer(Modifier.padding(16.dp))
-            Column {
-                Text("Gjennomsnitt- og beregningsdata",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                ExpandableCard(
-                    title = "Gjennomsnittstemperatur",
-                    description = "Gjennomsnittlig temperatur",
-                    tableData = uiState.meanTemps
-                )
-                ExpandableCard(
-                    title = "Skydekke",
-                    description = "",
-                    tableData = uiState.meanCloud
-                )
-                ExpandableCard(
-                    title = "Snø",
-                    description = "",
-                    tableData = uiState.meanSnow
-                )
-                Row {
-                    Box {
-                        Text("Inkommende solenergi:",fontWeight=FontWeight.Bold)
-                        //Hent beregning fra WM
 
-                    }
-                    Spacer(Modifier.padding(16.dp))
-                    Box {
-                        Text("Strømproduksjon:",fontWeight=FontWeight.Bold)
-                        //Hent beregning fra WM
+            Spacer(modifier = Modifier.height(16.dp))
 
-                    }
-                }
+            // Gjennomsnitt- og beregningsdata-delen
+            Text(
+                "Gjennomsnitt- og beregningsdata",
+                style = MaterialTheme.typography.headlineMedium
+            )
+            ExpandableCard(
+                title = "Gjennomsnittstemperatur",
+                description = "Gjennomsnittlig temperatur",
+                tableData = uiState.meanTemps
+            )
+            ExpandableCard(
+                title = "Skydekke",
+                description = "",
+                tableData = uiState.meanCloud
+            )
+            ExpandableCard(
+                title = "Snø",
+                description = "",
+                tableData = uiState.meanSnow
+            )
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Eksempler på flere informasjonsbokser
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "Inkommende forventet solenergi den neste timen: UTEN SNØ; FIKS FØR MVP",
+                    fontWeight = FontWeight.Bold
+                )
+                incomingSolarEnergy?.let {
+                    Text("\n \n  G(i): %.2f W/m²".format(it))
+                } ?: Text("\n\n  Henter data")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text("  Cloud_fraction_value neste timen: ", fontWeight = FontWeight.Bold)
+                cloudFractionValue?.let {
+                    Text("  \n  CFV: %.2f".format(it))
+                } ?: Text("\n  Henter data")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "  Forventet strømproduksjon den neste timen: \n  (Skal gjøres om til de neste 4 dagene ) ",
+                    fontWeight = FontWeight.Bold
+                )
+                nextHourProduction?.let {
+                    Text("\n\n  %.2f".format(it))
+                } ?: Text("\n\n  Henter data")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "  Gjennomsnitt forventet basert på PVGIS: \n  (Basert på årsdata fra 2020)",
+                    fontWeight = FontWeight.Bold
+                )
+                averageProduction?.let {
+                    Text("\n \n  %.2f W/m²".format(it))
+                } ?: Text("\n\n  Henter data")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text("  Temperatur test", fontWeight = FontWeight.Bold)
+                tempNextHour?.let {
+                    Text("\n  %.2f c".format(it))
+                } ?: Text("\n\n   Henter data")
             }
         }
     }
 }
+
+
+
 
