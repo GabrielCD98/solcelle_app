@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.mathibla.apitestv2.viewmodel
+package no.uio.ifi.in2000.team5.utility.calculations.solarenergy// package no.uio.ifi.in2000.mathibla.apitestv2.viewmodel
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel

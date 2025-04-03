@@ -12,7 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import no.uio.ifi.in2000.mathibla.apitestv2.viewmodel.DataViewModel
+import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.DataViewModel
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 
 
