@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import no.uio.ifi.in2000.mathibla.apitestv2.viewmodel.DataViewModel
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import no.uio.ifi.in2000.team5.ui.frost.WeatherScreen
 import no.uio.ifi.in2000.team5.ui.home.HomeScreen
@@ -22,7 +23,8 @@ import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val model: FrostViewModel by viewModels()
+        val frostModel: FrostViewModel by viewModels()
+        val dataViewModel: DataViewModel by viewModels() // Opprett DataViewModel-instansen
         enableEdgeToEdge()
         setContent {
             Team5_solcellerTheme {
@@ -31,16 +33,15 @@ class MainActivity : ComponentActivity() {
                     NavHost(
                         navController = navController, startDestination = "HomeScreen"
                     ) {
-                        composable("HomeScreen") { HomeScreen(navController,model) }
+                        composable("HomeScreen") {
+                            HomeScreen(navController, frostModel, dataViewModel)
+                        }
                         composable("WeatherScreen/{loc}") { backStackEntry ->
                             val loc = backStackEntry.arguments?.getString("loc") ?: ""
-                            WeatherScreen(loc,model,navController)
-
+                            WeatherScreen(loc, frostModel, dataViewModel, navController)
                         }
-
-
-
                     }
+                }
             }
         }
     }
@@ -60,4 +61,4 @@ fun GreetingPreview() {
     Team5_solcellerTheme {
         Greeting("Android")
     }
-}}
+}

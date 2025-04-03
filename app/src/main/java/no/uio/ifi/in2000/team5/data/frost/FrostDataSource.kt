@@ -42,7 +42,7 @@ class FrostDataSource {
     suspend fun fetchByCoords(lat: String, lon: String): AddressFrostResponse? {
         return try {
             val url =
-                "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?nearest=%7B%22maxdist%22%3A15.0%2C%22maxcount%22%3A1%2C%22points%22%3A%5B%7B%22lon%22%3A${lon}%2C%20%22lat%22%3A${lat}%7D%5D%7D&elementids=air_temperature&time=latest&incobs=true"
+                "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?nearest=%7B%22maxdist%22%3A110.0%2C%22maxcount%22%3A1%2C%22points%22%3A%5B%7B%22lon%22%3A${lon}%2C%20%22lat%22%3A${lat}%7D%5D%7D&elementids=air_temperature&time=latest&incobs=true"
             Log.d("DataSource", "Getting data")
             val response: AddressFrostResponse = ktorHttpClient.get(url).body()
             Log.d("DataSource", "Found data")
@@ -56,6 +56,8 @@ class FrostDataSource {
 
     suspend fun getMeanAirTemp(location: String): AddressFrostResponse? {
         val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?location=${location}&elementids=mean%28air_temperature%20PT1H%29&time=2024-01-01T00%3A00%3A00Z%2F2025-01-01T00%3A00%3A00Z&incobs=true"
+        //daily instead of hourly like the ones under
+        //val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00:00:00Z/2025-01-01T00:00:00Z&elementids=mean(air_temperature P1D)&stationmunicipalities=${location}"
         return try {
             val response: AddressFrostResponse = ktorHttpClient.get(url).body()
             response

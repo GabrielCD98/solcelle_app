@@ -15,6 +15,7 @@ class FrostRepo(private val dataSource:FrostDataSource) {
 
     suspend fun getWeatherByAdress(address:String): List<no.uio.ifi.in2000.team5.model.FrostLocation.TSeries>? {
         val new:String  = address.lowercase().replace(" ","+")
+
         val location: AddressLocation? = locDataSrc.getByAddress(new)
         Log.d("FrostRepo","Location retrieved , ${new},${location}")
 
@@ -31,6 +32,8 @@ class FrostRepo(private val dataSource:FrostDataSource) {
 
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun getMeanTemp(loc:String): List<WeatherData>? {
+        //val new:String  = address.lowercase().replace(" ","+")
+
         val response = dataSource.getMeanAirTemp(loc)
         return response?.let { mapFrostResponseToWeatherData(it, "temp") }
     }

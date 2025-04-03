@@ -9,22 +9,49 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import no.uio.ifi.in2000.mathibla.apitestv2.viewmodel.DataViewModel
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
+import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
+import no.uio.ifi.in2000.team5.ui.home.InfoScreen
+import kotlin.math.roundToInt
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+
+val monthMap = mapOf(
+    "01" to "Januar", "02" to "Februar", "03" to "Mars", "04" to "April", "05" to "Mai", "06" to "Juni",
+    "07" to "Juli", "08" to "August", "09" to "September", "10" to "Oktober", "11" to "November", "12" to "Desember"
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WeatherScreen(loc: String, model: FrostViewModel,navController: NavController) {
-    val uiState by model.uiState.collectAsState()
+fun WeatherScreen(
+    loc: String,
+    frostModel: FrostViewModel,
+    dataViewModel: DataViewModel,
+    navController: NavController
+) {
+    // Observer tilstandsvariablene
+    val averageProduction = dataViewModel.averageDailyProduction.value
+    val iClear = dataViewModel.iClearValue.value
+    val incomingSolarEnergy = dataViewModel.incomingSolarEnergy.value
+    val cloudFractionValue = dataViewModel.cloudFractionValue.value
+    val nextHourProduction = dataViewModel.nextHourProduction.value
+    val tempNextHour = dataViewModel.tempNextHour.value
+
+    val uiState by frostModel.uiState.collectAsState()
+    // Hent data til en lokal variabel
+    val weatherData = uiState.data
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Værvarsel for $loc") },
+                title = { Text("Informasjon for $loc") },
                 navigationIcon = {
                     IconButton(onClick = { navController.navigate("HomeScreen") }) {
                         Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
@@ -33,166 +60,95 @@ fun WeatherScreen(loc: String, model: FrostViewModel,navController: NavControlle
             )
         }
     ) { paddingValues ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
-            contentAlignment = Alignment.Center
+                .verticalScroll(rememberScrollState())
+                .padding(paddingValues)
+                .padding(16.dp)
         ) {
-            when {
-                uiState.loading -> CircularProgressIndicator()
-
-                uiState.data.isNullOrEmpty() -> Text("Ingen tilgjengelig data", fontSize = 18.sp)
-
-                else -> LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    item {
-                        Text(
-                            text = "Værdata",
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-                    }
-
-                    items(uiState.data ?: emptyList()) { tSeries ->
-                        WeatherCard(tSeries)
-                    }
+            // Værvarsel-delen
+            Text(
+                text = "Værvarsel",
+                style = MaterialTheme.typography.headlineMedium
+            )
+            if (weatherData.isNullOrEmpty()) {
+                Text("Ingen tilgjengelig data", fontSize = 18.sp)
+            } else {
+                weatherData.forEach { tSeries ->
+                    WeatherCard(tSeries)
+                    Spacer(modifier = Modifier.height(12.dp))
                 }
             }
-        }
-    }
-}
 
-@Composable
-fun WeatherCard(tSeries: no.uio.ifi.in2000.team5.model.FrostLocation.TSeries) {
-       Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
-            Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(text = "Stasjon: ${tSeries.header.extra.station.shortname}", fontSize = 18.sp)
-            Text(text = "Verdi: ${tSeries.header.extra.element.name} (${tSeries.header.extra.element.unit})")
+            Spacer(modifier = Modifier.height(16.dp))
 
+            // Gjennomsnitt- og beregningsdata-delen
+            Text(
+                "Gjennomsnitt- og beregningsdata",
+                style = MaterialTheme.typography.headlineMedium
+            )
+            ExpandableCard(
+                title = "Gjennomsnittstemperatur",
+                description = "Gjennomsnittlig temperatur",
+                tableData = uiState.meanTemps
+            )
+            ExpandableCard(
+                title = "Skydekke",
+                description = "",
+                tableData = uiState.meanCloud
+            )
+            ExpandableCard(
+                title = "Snø",
+                description = "",
+                tableData = uiState.meanSnow
+            )
 
-            Text("Observasjoner",fontWeight = FontWeight.Bold)
-            tSeries.observations?.forEach { it ->
-                Text("Observasjonstid: ${it.time}")
-                Text(" ${it.body.value }",
-                    fontSize =40.sp,style = MaterialTheme.typography.headlineLarge)
+            Spacer(modifier = Modifier.height(16.dp))
 
-            }
-        }
-    }
-
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        ExpandableCard(
-            title = "Gj.snitt temperatur",
-            description = "",
-            tableData = getMonthlyAverageTable("air_temperature")
-        )
-
-        ExpandableCard(
-            title = "Gj.snitt snø",
-            description = "",
-            tableData = getMonthlyAverageTable("surface_snow_thickness")
-        )
-
-        ExpandableCard(
-            title = "Skydekke",
-            description = "",
-            tableData = getMonthlyAverageTable("cloud_area_fraction")
-
-        )
-    }
-
-}
-
-fun getMonthlyAverageTable(element: String): List<Pair<String, String>> {
-    return listOf(
-        "jan" to "N/A",
-        "feb" to "N/A",
-        "mar" to "N/A",
-        "apr" to "N/A",
-        "mai" to "N/A",
-        "juni" to "N/A",
-        "juli" to "N/A",
-        "aug" to "N/A",
-        "sept" to "N/A",
-        "okt" to "N/A",
-        "nov" to "N/A",
-        "des" to "N/A"
-    )
-}
-
-@Composable
-fun ExpandableCard(
-    title: String,
-    description: String,
-    tableData: List<Pair<String, String>>
-){
-    var expanded by remember { mutableStateOf(false) }
-    Card (modifier = Modifier.
-    fillMaxWidth()
-    .padding(8.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ){
-        Column (modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-        ) {
-            Row (verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            // Eksempler på flere informasjonsbokser
+            Box(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    modifier = Modifier.weight(6f),
-                    text = title,
-                    fontSize = 18.sp,
+                    "Inkommende forventet solenergi den neste timen: UTEN SNØ; FIKS FØR MVP",
                     fontWeight = FontWeight.Bold
                 )
-                IconButton(
-                    modifier = Modifier.weight(1f),
-                    onClick = { expanded = !expanded }
-                ) {
-                    Icon(
-                        imageVector = if (expanded) Icons.Default.ArrowBack else Icons.Default.ArrowBack,
-                        contentDescription = if (expanded) "Vis mindre" else "Vis mer"
-                    )
-                }
+                incomingSolarEnergy?.let {
+                    Text("\n \n  G(i): %.2f W/m²".format(it))
+                } ?: Text("\n\n  Henter data")
             }
-            if(expanded) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text("  Cloud_fraction_value neste timen: ", fontWeight = FontWeight.Bold)
+                cloudFractionValue?.let {
+                    Text("  \n  CFV: %.2f".format(it))
+                } ?: Text("\n  Henter data")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = description,
+                    "  Forventet strømproduksjon den neste timen: \n  (Skal gjøres om til de neste 4 dagene ) ",
+                    fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                MonthlyAverageTable(tableData)
+                nextHourProduction?.let {
+                    Text("\n\n  %.2f".format(it))
+                } ?: Text("\n\n  Henter data")
             }
-        }
-    }
-}
-
-@Composable
-fun MonthlyAverageTable(tableData: List<Pair<String, String>>) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        tableData.forEach { (month, value) ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(text = month, fontWeight = FontWeight.Bold)
-                Text(text = value)
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "  Gjennomsnitt forventet basert på PVGIS: \n  (Basert på årsdata fra 2020)",
+                    fontWeight = FontWeight.Bold
+                )
+                averageProduction?.let {
+                    Text("\n \n  %.2f W/m²".format(it))
+                } ?: Text("\n\n  Henter data")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text("  Temperatur test", fontWeight = FontWeight.Bold)
+                tempNextHour?.let {
+                    Text("\n  %.2f c".format(it))
+                } ?: Text("\n\n   Henter data")
             }
         }
     }
