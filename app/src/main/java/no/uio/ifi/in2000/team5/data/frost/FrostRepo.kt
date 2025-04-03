@@ -23,8 +23,15 @@ class FrostRepo(private val dataSource:FrostDataSource) {
            val res:AddressFrostResponse? =dataSource.fetchByCoords(location.lat,location.lon)
             if (res != null) {
                 Log.d("FrostRepo","data retrieved,${res}")
-
-                return res.data.tseries
+                 // Checks that the observation is of quality zero (good).
+                return res.data.tseries.map { tSeries ->
+                    tSeries.copy(
+                        observations = tSeries.observations?.filter {
+                            val q = it.body.qualitycode.toIntOrNull()
+                            q == 0
+                        }
+                    )
+                }
             }
         }
         return null
