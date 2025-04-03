@@ -17,7 +17,9 @@ fun mapFrostResponseToWeatherData(response: AddressFrostResponse, type: String):
     response.data.tseries.forEach { series ->
         series.observations.orEmpty().forEach { obs ->
             val rawValue = obs.body.value.toDoubleOrNull()
-            if (rawValue != null && rawValue != -32767.0) {
+            val q = obs.body.qualitycode.toIntOrNull()
+            // if value is null or -32767, the value is not viable. If quality code is not 0, the value is not adequate.
+            if (rawValue != null && rawValue != -32767.0 && q == 0) {
                 // Process the value according to the type.
                 val processedValue: Double? = when (type) {
                     "cloud" -> {
