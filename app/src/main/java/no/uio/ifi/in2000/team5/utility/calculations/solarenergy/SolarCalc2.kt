@@ -26,6 +26,10 @@ class DataViewModel : ViewModel() {
     var nextHourProduction = mutableStateOf<Double?>(null)
     var tempNextHour = mutableStateOf<Double?>(null)
 
+    //Midlertidlig satt til 0.
+    //Verdi på 0 (snør ikke) til 1 (snør så mye at alt lys blir blokkert.)
+    var currentSnow = mutableStateOf<Double?>(0.0)
+
     // Liste over paneler og valgt panel
     val allPanels = PanelsRepository.panelList
     var selectedPanel = mutableStateOf<SolarPanel>(PanelsRepository.getDefaultPanel())
@@ -250,7 +254,10 @@ class DataViewModel : ViewModel() {
         val gamma = panel.gamma
         val tRef = panel.Tref
 
-        val production = panelArea * gi * efficiency * (1 + gamma * (currentTemp - tRef))
+        //snø er basert på en skala fra 0-1, der 1 betyr at det snør så mye at GI er 0
+        val effectiveGi = gi * (1 - (currentSnow.value ?: 0.0))
+
+        val production = panelArea * effectiveGi * efficiency * (1 + gamma * (currentTemp - tRef))
 
         nextHourProduction.value = production
     }
