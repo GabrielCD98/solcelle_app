@@ -109,7 +109,7 @@ fun WeatherScreen(
             // Eksempler på flere informasjonsbokser
             Box(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "Inkommende forventet solenergi den neste timen: UTEN SNØ; FIKS FØR MVP",
+                    "  Inkommende forventet solenergi den neste \n  timen",
                     fontWeight = FontWeight.Bold
                 )
                 incomingSolarEnergy?.let {
@@ -130,26 +130,26 @@ fun WeatherScreen(
                     fontWeight = FontWeight.Bold
                 )
                 nextHourProduction?.let {
-                    Text("\n\n  %.2f".format(it))
+                    Text("\n\n  %.2f Wh".format(it))
                 } ?: Text("\n\n  Henter data")
             }
             Spacer(modifier = Modifier.height(8.dp))
             Box(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "  Gjennomsnitt forventet basert på PVGIS: \n  (Basert på årsdata fra 2020)",
+                    "  Gjennomsnitt forventet strømproduksjon\n  (PVGIS) (Basert på årsdata fra 2020)",
                     fontWeight = FontWeight.Bold
                 )
                 averageProduction?.let {
-                    Text("\n \n  %.2f W/m²".format(it))
+                    Text("\n \n  %.2f Wh".format(it))
                 } ?: Text("\n\n  Henter data")
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Text("  Temperatur test", fontWeight = FontWeight.Bold)
-                tempNextHour?.let {
-                    Text("\n  %.2f c".format(it))
-                } ?: Text("\n\n   Henter data")
-            }
+//            Spacer(modifier = Modifier.height(8.dp))
+//            Box(modifier = Modifier.fillMaxWidth()) {
+//                Text("  Temperatur test", fontWeight = FontWeight.Bold)
+//                tempNextHour?.let {
+//                    Text("\n  %.2f c".format(it))
+//                } ?: Text("\n\n   Henter data")
+//            }
         }
     }
 }
