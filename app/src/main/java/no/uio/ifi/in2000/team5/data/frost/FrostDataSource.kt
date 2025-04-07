@@ -38,7 +38,6 @@ class FrostDataSource {
         }
     }
 
-
     suspend fun fetchByCoords(lat: String, lon: String): AddressFrostResponse? {
         return try {
             val url =

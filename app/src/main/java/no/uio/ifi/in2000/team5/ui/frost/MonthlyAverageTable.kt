@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
+import no.uio.ifi.in2000.team5.model.monthMap
 
 @Composable
 fun MonthlyAverageTable(tableData: List<MonthlyData>?) {

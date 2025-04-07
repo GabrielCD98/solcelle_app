@@ -18,15 +18,11 @@ import androidx.navigation.NavController
 import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.DataViewModel
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
-import no.uio.ifi.in2000.team5.ui.home.InfoScreen
+
 import kotlin.math.roundToInt
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-val monthMap = mapOf(
-    "01" to "Januar", "02" to "Februar", "03" to "Mars", "04" to "April", "05" to "Mai", "06" to "Juni",
-    "07" to "Juli", "08" to "August", "09" to "September", "10" to "Oktober", "11" to "November", "12" to "Desember"
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,13 +32,6 @@ fun WeatherScreen(
     dataViewModel: DataViewModel,
     navController: NavController
 ) {
-    // Observer tilstandsvariablene
-    val averageProduction = dataViewModel.averageDailyProduction.value
-    val iClear = dataViewModel.iClearValue.value
-    val incomingSolarEnergy = dataViewModel.incomingSolarEnergy.value
-    val cloudFractionValue = dataViewModel.cloudFractionValue.value
-    val nextHourProduction = dataViewModel.nextHourProduction.value
-    val tempNextHour = dataViewModel.tempNextHour.value
 
     val uiState by frostModel.uiState.collectAsState()
     // Hent data til en lokal variabel
@@ -51,7 +40,7 @@ fun WeatherScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Informasjon for $loc") },
+                title = { Text("Informasjon for ${uiState.location}") },
                 navigationIcon = {
                     IconButton(onClick = { navController.navigate("HomeScreen") }) {
                         Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
@@ -73,7 +62,8 @@ fun WeatherScreen(
                 style = MaterialTheme.typography.headlineMedium
             )
             if (weatherData.isNullOrEmpty()) {
-                Text("Ingen tilgjengelig data", fontSize = 18.sp)
+                CircularProgressIndicator()
+
             } else {
                 weatherData.forEach { tSeries ->
                     WeatherCard(tSeries)
@@ -89,67 +79,27 @@ fun WeatherScreen(
                 style = MaterialTheme.typography.headlineMedium
             )
             ExpandableCard(
-                title = "Gjennomsnittstemperatur",
+                title = "månedlig Gjennomsnittstemperatur",
                 description = "Gjennomsnittlig temperatur",
                 tableData = uiState.meanTemps
             )
             ExpandableCard(
-                title = "Skydekke",
+                title = "Skydekke per måned",
                 description = "",
                 tableData = uiState.meanCloud
             )
             ExpandableCard(
-                title = "Snø",
+                title = "Snø per måned",
                 description = "",
                 tableData = uiState.meanSnow
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Eksempler på flere informasjonsbokser
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "  Inkommende forventet solenergi den neste \n  timen",
-                    fontWeight = FontWeight.Bold
-                )
-                incomingSolarEnergy?.let {
-                    Text("\n \n  G(i): %.2f W/m²".format(it))
-                } ?: Text("\n\n  Henter data")
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Text("  Cloud_fraction_value neste timen: ", fontWeight = FontWeight.Bold)
-                cloudFractionValue?.let {
-                    Text("  \n  CFV: %.2f".format(it))
-                } ?: Text("\n  Henter data")
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "  Forventet strømproduksjon den neste timen: \n  (Skal gjøres om til de neste 4 dagene ) ",
-                    fontWeight = FontWeight.Bold
-                )
-                nextHourProduction?.let {
-                    Text("\n\n  %.2f Wh".format(it))
-                } ?: Text("\n\n  Henter data")
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "  Gjennomsnitt forventet strømproduksjon\n  (PVGIS) (Basert på årsdata fra 2020)",
-                    fontWeight = FontWeight.Bold
-                )
-                averageProduction?.let {
-                    Text("\n \n  %.2f Wh".format(it))
-                } ?: Text("\n\n  Henter data")
-            }
-//            Spacer(modifier = Modifier.height(8.dp))
-//            Box(modifier = Modifier.fillMaxWidth()) {
-//                Text("  Temperatur test", fontWeight = FontWeight.Bold)
-//                tempNextHour?.let {
-//                    Text("\n  %.2f c".format(it))
-//                } ?: Text("\n\n   Henter data")
-//            }
+           Column {
+               CalCard(dataViewModel)
+           }
+
         }
     }
 }
