@@ -38,7 +38,7 @@ fun HomeScreen(navController: NavController, frostModel: FrostViewModel, dataVie
         Button(onClick = {
             location = location.lowercase()
             frostModel.getWeatherData(location)
-            //dataViewModel.searchAddress(location)
+            dataViewModel.searchAddress(location)
             // Naviger videre, og send med dataViewModel til WeatherScreen
             navController.navigate("WeatherScreen/${location}")
         }) {
