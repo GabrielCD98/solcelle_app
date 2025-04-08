@@ -18,7 +18,6 @@ import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.data.metWeather.metWeatherRepo
 import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 import no.uio.ifi.in2000.team5.data.metWeather.MetWeatherDataSource
-import no.uio.ifi.in2000.team5.model.location.AddressLocation
 
 data class FrostUiState(
     val data: List<TSeries>? = emptyList(),
@@ -46,14 +45,9 @@ class FrostViewModel : ViewModel() {
                 return@launch
             }
             initialised = true
-
             _uiState.update { it.copy(loading = true) }
             try {
-                val location: AddressLocation? = repo.getGeoLoc(loc)
-                if (location != null) {
-                    _uiState.update {it.copy(location = location.display_name)}
-                }
-                val data = location?.let { repo.getWeatherByAdress(it.lat,location.lon) }
+                val data = repo.getWeatherByAdress(loc)
                 val temp = repo.getMeanTemp(loc)
                 val cloud = repo.getMeanCloud(loc)
                 val snow = repo.getMeanSnow(loc)
