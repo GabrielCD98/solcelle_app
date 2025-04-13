@@ -14,17 +14,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.DataViewModel
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import no.uio.ifi.in2000.team5.ui.frost.WeatherScreen
 import no.uio.ifi.in2000.team5.ui.home.HomeScreen
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
+import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val frostModel: FrostViewModel by viewModels()
-        val dataViewModel: DataViewModel by viewModels() // Opprett no.uio.ifi.in2000.team5.utility.calculations.solarenergy.DataViewModel-instansen
+        val dataViewModel: CalculationViewModel by viewModels() // Opprett no.uio.ifi.in2000.team5.utility.calculations.solarenergy.DataViewModel-instansen
         enableEdgeToEdge()
         setContent {
             Team5_solcellerTheme {

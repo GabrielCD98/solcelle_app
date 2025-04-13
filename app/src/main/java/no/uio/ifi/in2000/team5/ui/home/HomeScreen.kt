@@ -12,12 +12,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.DataViewModel
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
+import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 
 
 @Composable
-fun HomeScreen(navController: NavController, frostModel: FrostViewModel, dataViewModel: DataViewModel = viewModel()) {
+fun HomeScreen(navController: NavController, frostModel: FrostViewModel, dataViewModel: CalculationViewModel = viewModel()) {
     var location: String by remember { mutableStateOf("") }
 
     Column(

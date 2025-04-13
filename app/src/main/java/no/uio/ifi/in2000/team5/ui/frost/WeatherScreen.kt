@@ -15,13 +15,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.DataViewModel
+
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 import no.uio.ifi.in2000.team5.ui.home.InfoScreen
 import kotlin.math.roundToInt
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 
 val monthMap = mapOf(
     "01" to "Januar", "02" to "Februar", "03" to "Mars", "04" to "April", "05" to "Mai", "06" to "Juni",
@@ -33,7 +34,7 @@ val monthMap = mapOf(
 fun WeatherScreen(
     loc: String,
     frostModel: FrostViewModel,
-    dataViewModel: DataViewModel,
+    dataViewModel: CalculationViewModel,
     navController: NavController
 ) {
     // Observer tilstandsvariablene
