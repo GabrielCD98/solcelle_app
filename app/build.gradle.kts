@@ -77,4 +77,31 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.0")
     implementation ("androidx.compose.ui:ui:1.4.3")
     implementation ("androidx.compose.foundation:foundation:1.4.3")
+
+    // mapbox
+    implementation("com.mapbox.maps:android:11.10.3")
+    // updated version for mapbox compose:
+    // when making custom mapboxMap style, make sure its on the same version
+    implementation("com.mapbox.extension:maps-compose:11.11.0")
+
+
+    // Search SDK autofill dependencies
+    implementation("com.mapbox.search:autofill:2.8.0-rc.1")
+    implementation("com.mapbox.search:discover:2.8.0-rc.1")
+    implementation("com.mapbox.search:place-autocomplete:2.8.0-rc.1")
+    implementation("com.mapbox.search:offline:2.8.0-rc.1")
+    implementation("com.mapbox.search:mapbox-search-android:2.8.0-rc.1")
+    implementation("com.mapbox.search:mapbox-search-android-ui:2.8.0-rc.1")
+
+
+
+    // this is for testing purposes:
+
+
+    // Compose dependencies, potentially for the autofill UI, dont know really
+    implementation("androidx.compose.ui:ui-tooling-preview:1.4.0")
+    implementation("androidx.activity:activity-compose:1.7.0")
+
+
+
 }
