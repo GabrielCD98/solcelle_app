@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +19,9 @@ import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.data.metWeather.metWeatherRepo
 import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 import no.uio.ifi.in2000.team5.data.metWeather.MetWeatherDataSource
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 data class FrostUiState(
     val data: List<TSeries>? = emptyList(),
@@ -29,55 +33,53 @@ data class FrostUiState(
     var location: String = ""
 )
 
-class FrostViewModel : ViewModel() {
+class FrostViewModel(
+    private val repo: FrostRepo = FrostRepo(FrostDataSource()),
+    private val weatherRepo: WeatherRepo = WeatherRepo(),
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+) : ViewModel() {
 
-    val repo: FrostRepo = FrostRepo(FrostDataSource())
     private val _uiState = MutableStateFlow(FrostUiState())
     val uiState: StateFlow<FrostUiState> = _uiState.asStateFlow()
 
-    val weatherRepo = WeatherRepo()
     var initialised = false
 
     @RequiresApi(Build.VERSION_CODES.O)
     fun getWeatherData(loc: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (initialised) {
-                return@launch
-            }
+        viewModelScope.launch(ioDispatcher) {
+            if (initialised) return@launch
             initialised = true
             _uiState.update { it.copy(loading = true) }
             try {
-                val data = repo.getWeatherByAdress(loc)
-                val temp = repo.getMeanTemp(loc)
-                val cloud = repo.getMeanCloud(loc)
-                val snow = repo.getMeanSnow(loc)
-                Log.d("Viewmodel","Getting mean temp ${temp}")
+                //fetching data from the repository
+                coroutineScope {
+                    //starting coroutine for each data source
+                    val dataDeferred  = async { repo.getWeatherByAdress(loc) }
+                    val tempDeferred  = async { repo.getMeanTemp(loc) }
+                    val cloudDeferred = async { repo.getMeanCloud(loc) }
+                    val snowDeferred  = async { repo.getMeanSnow(loc) }
 
-                _uiState.update { it.copy(data = data) }
-                _uiState.update { it.copy(meanTemps = temp?.let { it1 ->
-                    weatherRepo.getMonthlyData(
-                        it1
-                    )
-                }) }
-                _uiState.update { it.copy(meanSnow = snow?.let { it1 ->
-                    weatherRepo.getMonthlyData(
-                        it1
-                    )
-                }) }
-                _uiState.update { it.copy(meanCloud = cloud?.let { it1 ->
-                    weatherRepo.getMonthlyData(
-                        it1
-                    )
-                }) }
+                    //await for all the data to be fetched
+                    val data  = dataDeferred.await()
+                    val temp  = tempDeferred.await()
+                    val cloud = cloudDeferred.await()
+                    val snow  = snowDeferred.await()
 
-                if (data != null) {
-                    _uiState.update { it.copy(loading = false) }
+                    //updating the UI state with the fetched data
+                    _uiState.update { it.copy(data       = data)  }
+                    _uiState.update { it.copy(meanTemps  = temp ?.let { weatherRepo.getMonthlyData(it) }) }
+                    _uiState.update { it.copy(meanCloud  = cloud?.let { weatherRepo.getMonthlyData(it) }) }
+                    _uiState.update { it.copy(meanSnow   = snow ?.let { weatherRepo.getMonthlyData(it) }) }
+                    _uiState.update { it.copy(loading    = false) }
                 }
             } catch (e: Exception) {
                 Log.e("ViewModel", "API call failed", e)
+            } finally {
+                initialised = false
             }
         }
-        initialised = false
-
     }
 }
+
+
+
