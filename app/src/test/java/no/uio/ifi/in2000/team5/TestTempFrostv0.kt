@@ -277,7 +277,5 @@ class TestTempFrostv0 {
         assertEquals(LocalDate.of(2024, 1, 1), result[0].date)
         assertEquals(12.3, result[0].value, 0.001)
     }
-
-
 }
 
