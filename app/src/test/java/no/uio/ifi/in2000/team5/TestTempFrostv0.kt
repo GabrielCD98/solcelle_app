@@ -15,6 +15,6 @@ class TestTempFrostv0 {
         val url = datasource.buildMeanTempUrl("SN18810") //example station id
 
         //ASSERT
-        assertTrue(url.startsWith("Url should use v0 endpoint","https://frost.met.no/observations/v0.jsonld?"))
+        assertTrue(url.startsWith("https://frost.met.no/observations/v0.jsonld?"))
     }
 }

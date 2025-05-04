@@ -53,6 +53,11 @@ class FrostDataSource {
             null
         }
     }
+    //function to build the URL for the mean temperature API call when using v0
+    fun buildMeanTempUrl(stationId: String): String {
+        // Build the URL for the mean temperature API call
+        return "https://frost.met.no/observations/v0.jsonld?sources=$stationId&elements=mean(air_temperature%20P1D)&referencetime=2024-01-01T00:00:00Z/2025-01-01T00:00:00Z"
+    }
 
     suspend fun getMeanAirTemp(location: String): AddressFrostResponse? {
         val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00:00:00Z/2025-01-01T00:00:00Z&elementids=mean(air_temperature P1D)&stationmunicipalities=${location}"
