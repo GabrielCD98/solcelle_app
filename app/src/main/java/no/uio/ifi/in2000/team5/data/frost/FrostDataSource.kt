@@ -8,12 +8,10 @@ import io.ktor.client.plugins.auth.providers.BasicAuthCredentials
 import io.ktor.client.plugins.auth.providers.basic
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
+import no.uio.ifi.in2000.team5.model.frostV0Response.V0LocationListResponse
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
 
 class FrostDataSource (
@@ -51,11 +49,29 @@ class FrostDataSource (
             null
         }
     }
+    fun buildNearestStationUrl(lat: Double, lon: Double): String =
+        // Build the URL for the nearest temperature station API call
+        "https://frost.met.no/locations/v0.jsonld?nearest=%7B%22points%22:%5B%7B%22lat%22:$lat,%22lon%22:$lon%7D%5D,%22maxcount%22:1%7D"
+
+    suspend fun findNearestTempStationId(lat: Double, lon: Double): String? {
+        // Build the URL for the nearest temperature station API call
+        val url = buildNearestStationUrl(lat, lon)
+        val resp = try {
+            ktorHttpClient.get(url).body<V0LocationListResponse>()
+        } catch (e: Exception) {
+            Log.e("DataSource", "Error: ${e.message}")
+            e.printStackTrace()
+            return null
+        }
+        return resp.data.firstOrNull()?.id
+    }
+
     //function to build the URL for the mean temperature API call when using v0
     fun buildMeanTempUrl(stationId: String): String {
         // Build the URL for the mean temperature API call
         return "https://frost.met.no/observations/v0.jsonld?sources=$stationId&elements=mean(air_temperature%20P1D)&referencetime=2024-01-01T00:00:00Z/2025-01-01T00:00:00Z"
     }
+
 
     suspend fun getMeanAirTemp(stationId: String): V0ObservationResponse? {
         val url = buildMeanTempUrl(stationId)
@@ -91,14 +107,3 @@ class FrostDataSource (
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-

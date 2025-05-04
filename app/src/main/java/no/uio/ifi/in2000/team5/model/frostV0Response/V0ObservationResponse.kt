@@ -26,3 +26,12 @@ data class V0Observation(
     val timeResolution: String,
     val qualityCode: Int
 )
+
+@Serializable
+data class V0Location(
+    val id: String
+)
+@Serializable
+data class V0LocationListResponse(
+    val data: List<V0Location>
+)
