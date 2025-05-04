@@ -14,10 +14,6 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 
-
-
-
-
 class TestTempFrostv0 {
 
     @Test
@@ -114,6 +110,52 @@ class TestTempFrostv0 {
         assertNotNull(response)
         assertTrue(requestedUrl!!.startsWith("https://frost.met.no/observations/v0.jsonld?"))
         assertTrue(requestedUrl!!.contains("sources=SN18810"))
+
+    }
+    @Test
+    fun findNearestTempStation() = runBlocking {
+        //ARRANGE
+        var requestedUrl: String? = null
+
+        //a minimal sample response from the frost api
+        val sampleStationsJson = """
+          {
+            "@context":"https://frost.met.no/schema",
+            "@type":"LocationListResponse",
+            "data":[
+              {
+                "id":"SN18810",
+                "name":"Bergen-Voss",
+                "geometry":{"type":"Point","coordinates":[5.33,60.39]},
+                "elements":["air_temperature","wind_speed"]
+              }
+            ]
+          }
+        """
+
+        val mockEngine = MockEngine { request ->
+            requestedUrl = request.url.toString()
+            respond(
+                content = sampleStationsJson,
+                status = HttpStatusCode.OK,
+                headers = headersOf("Content-Type", "application/json")
+            )
+        }
+
+        val client = HttpClient(mockEngine) {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+        }
+
+        val datasource = FrostDataSource(client)
+
+        //ACT
+        val stationId = datasource.findNearestTempStationId(60.39, 5.33)
+
+        //ASSERT
+        assertEquals("SN18810", stationId)
+        assertTrue(requestedUrl!!.startsWith("https://frost.met.no/locations/v0.jsonld?"))
 
     }
 }
