@@ -15,7 +15,7 @@ import no.uio.ifi.in2000.team5.data.avarages.mapV0ResponseToWeatherData
 class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), private val geoSource: GeoLocDataSource = GeoLocDataSource()) {
     val locDataSrc = GeoLocDataSource()
 
-    suspend fun getWeatherByAdress(address:String): List<no.uio.ifi.in2000.team5.model.FrostLocation.TSeries>? {
+    suspend fun getWeatherByAdress(address:String): List<TSeries>? {
         val new:String  = address.lowercase().replace(" ","+")
 
         val location: AddressLocation? = locDataSrc.getByAddress(new)
@@ -48,6 +48,13 @@ class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), priv
         val stationId = dataSource.findNearestTempStationId(loc.lat.toDouble(), loc.lon.toDouble()) ?: return null
         //fetch v0 observation data
         val v0 = dataSource.getMeanTemp(stationId) ?: return null
+        val list = mapV0ResponseToWeatherData(v0)
+        Log.d("FrostRepo", "Parsed ${list.size} daily temps, first 5 = ${list.take(5)}")
+
+        Log.d("FrostRepo", "Got V0 series count=${v0.data.size}")
+        v0.data.firstOrNull()?.observations?.forEach {
+            Log.d("FrostRepo", "  obs: offset=${it.timeOffset}, value=${it.value}")
+        }
         return mapV0ResponseToWeatherData(v0)
     }
 
