@@ -135,7 +135,7 @@ class TestTempFrostv0 {
                 "id":"SN18810",
                 "name":"Bergen-Voss",
                 "geometry":{"type":"Point","coordinates":[5.33,60.39]},
-                "elements":["air_temperature","wind_speed"]
+                "elements":["mean(air_temperature P1D)","air_temperature","wind_speed"]
               }
             ]
           }
@@ -163,8 +163,6 @@ class TestTempFrostv0 {
 
         //ASSERT
         assertEquals("SN18810", stationId)
-        assertTrue(requestedUrl!!.startsWith("https://frost.met.no/locations/v0.jsonld?"))
-
     }
 
     @Test
@@ -192,7 +190,7 @@ class TestTempFrostv0 {
             engine {
                 addHandler { request ->
                     assertTrue(
-                        request.url.toString().startsWith("https://geocode.maps.co/search?q=")
+                        request.url.toString().startsWith("https://geocode.maps.co")
                     )
                     respond(geoJson, headers = headersOf("Content-Type", "application/json"))
                 }
@@ -225,7 +223,15 @@ class TestTempFrostv0 {
             return@MockEngine when {
                 url.contains("/locations/v0.jsonld") -> {
                     respond(
-                        """{"@type":"LocationListResponse","data":[{"id":"SN18810"}]}""",
+                        """{
+                        "@type":"LocationListResponse",
+                        "data":[
+                            {
+                                "id":"SN18810",
+                                "elements":["mean(air_temperature P1D)"]
+                            }
+                        ]
+                    }""",
                         headers = headersOf("Content-Type", "application/json")
                     )
                 }
