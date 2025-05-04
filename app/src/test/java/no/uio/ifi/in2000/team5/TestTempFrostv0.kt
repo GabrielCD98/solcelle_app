@@ -13,6 +13,12 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
+import no.uio.ifi.in2000.team5.model.location.AddressLocation
+import no.uio.ifi.in2000.team5.model.frostV0Response.*
+import no.uio.ifi.in2000.team5.data.avarages.WeatherData
+import no.uio.ifi.in2000.team5.data.frost.FrostRepo
+import java.time.LocalDate
 
 class TestTempFrostv0 {
 
@@ -63,7 +69,7 @@ class TestTempFrostv0 {
         //ACT
         //parse the json response
         val parsed = Json { ignoreUnknownKeys = true }
-            .decodeFromString<V0ObservationResponse> (sampleJson)
+            .decodeFromString<V0ObservationResponse>(sampleJson)
 
         //ASSERT
         //the fields we care about
@@ -77,6 +83,7 @@ class TestTempFrostv0 {
         assertEquals(-4.2, obs.value, 0.001)
 
     }
+
     @Test
     fun callv0endpoint() = runBlocking {
         //ARRANGE
@@ -112,6 +119,7 @@ class TestTempFrostv0 {
         assertTrue(requestedUrl!!.contains("sources=SN18810"))
 
     }
+
     @Test
     fun findNearestTempStation() = runBlocking {
         //ARRANGE
@@ -158,5 +166,118 @@ class TestTempFrostv0 {
         assertTrue(requestedUrl!!.startsWith("https://frost.met.no/locations/v0.jsonld?"))
 
     }
+
+    @Test
+    fun getMeanTempNearestStation() = runBlocking {
+        //ARRANGE
+        val geoJson = """
+            [
+              {
+                "place_id": 0,
+                "licence": "",
+                "osm_type": "",
+                "osm_id": 0,
+                "boundingbox": ["",""],
+                "lat": "60.0",
+                "lon": "5.0",
+                "display_name": "",
+                "class": "",
+                "type": "",
+                "importance": 0.0
+              }
+            ]
+            """.trimIndent()
+
+        val geoClient = HttpClient(MockEngine) {
+            engine {
+                addHandler { request ->
+                    assertTrue(
+                        request.url.toString().startsWith("https://geocode.maps.co/search?q=")
+                    )
+                    respond(geoJson, headers = headersOf("Content-Type", "application/json"))
+                }
+            }
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+        }
+        val fakeGeo = GeoLocDataSource(geoClient)
+
+        //a minimal sample response from the frost api for 2024-01-01
+        val fakev0 = V0ObservationResponse(
+            data = listOf(
+                V0Series(
+                    sourceId = "SNTEST",
+                    referenceTime = "2024-01-01T00:00:00.000Z",
+                    observations = listOf(
+                        V0Observation(
+                            elementId = "mean(air_temperature P1D)",
+                            value = 12.3,
+                            unit = "degC",
+                            timeOffset = "PT0H",
+                            timeResolution = "P1D",
+                            qualityCode = 0
+                        )
+                    )
+                )
+            )
+        )
+        val v0StationAndObsEngine = MockEngine { request ->
+            val url = request.url.toString()
+            return@MockEngine when {
+                url.contains("/locations/v0.jsonld") -> {
+                    respond(
+                        """{"@type":"LocationListResponse","data":[{"id":"SN18810"}]}""",
+                        headers = headersOf("Content-Type", "application/json")
+                    )
+                }
+
+                url.contains("/observations/v0.jsonld") -> {
+                    respond(
+                        """
+          {
+            "@type":"ObservationResponse",
+            "data":[
+              {
+                "sourceId":"SN18810:0",
+                "referenceTime":"2024-01-01T00:00:00.000Z",
+                "observations":[
+                  {
+                    "elementId":"mean(air_temperature P1D)",
+                    "value":12.3,
+                    "unit":"degC",
+                    "timeOffset":"PT0H",
+                    "timeResolution":"P1D",
+                    "qualityCode":0
+                  }
+                ]
+              }
+            ]
+          }
+          """.trimIndent(),
+                        headers = headersOf("Content-Type", "application/json")
+                    )
+                }
+
+                else -> error("Uventet URL: $url")
+            }
+        }
+
+        val frostClient = HttpClient(v0StationAndObsEngine) {
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+        }
+        val fakeFrost = FrostDataSource(frostClient)
+
+        val repo = FrostRepo(fakeFrost, fakeGeo)
+
+        //ACT
+        val result = repo.getMeanTemp("Oslo")
+
+        //ASSERT
+        assertNotNull(result)
+        assertEquals(1, result!!.size)
+        assertEquals(LocalDate.of(2024, 1, 1), result[0].date)
+        assertEquals(12.3, result[0].value, 0.001)
+    }
+
+
 }
 
