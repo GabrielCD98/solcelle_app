@@ -7,6 +7,8 @@ import org.junit.Assert.*
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
 
+
+
 class TestTempFrostv0 {
 
     @Test
