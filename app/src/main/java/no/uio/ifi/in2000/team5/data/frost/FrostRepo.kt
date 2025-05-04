@@ -9,6 +9,8 @@ import no.uio.ifi.in2000.team5.model.*
 import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
 import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 import no.uio.ifi.in2000.team5.model.location.AddressLocation
+import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
+import no.uio.ifi.in2000.team5.data.avarages.mapV0ResponseToWeatherData
 
 class FrostRepo(private val dataSource:FrostDataSource) {
     val locDataSrc = GeoLocDataSource()
@@ -20,10 +22,10 @@ class FrostRepo(private val dataSource:FrostDataSource) {
         Log.d("FrostRepo","Location retrieved , ${new},${location}")
 
         if (location != null){
-           val res:AddressFrostResponse? =dataSource.fetchByCoords(location.lat,location.lon)
+            val res:AddressFrostResponse? =dataSource.fetchByCoords(location.lat,location.lon)
             if (res != null) {
                 Log.d("FrostRepo","data retrieved,${res}")
-                 // Checks that the observation is of quality zero (good).
+                // Checks that the observation is of quality zero (good).
                 return res.data.tseries.map { tSeries ->
                     tSeries.copy(
                         observations = tSeries.observations?.filter {
@@ -41,8 +43,8 @@ class FrostRepo(private val dataSource:FrostDataSource) {
     suspend fun getMeanTemp(loc:String): List<WeatherData>? {
         //val new:String  = address.lowercase().replace(" ","+")
 
-        val response = dataSource.getMeanAirTemp(loc)
-        return response?.let { mapFrostResponseToWeatherData(it, "temp") }
+        val response: V0ObservationResponse? = dataSource.getMeanAirTemp(loc)
+        return response?.let { mapV0ResponseToWeatherData(it) }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -57,6 +59,7 @@ class FrostRepo(private val dataSource:FrostDataSource) {
         return response?.let { mapFrostResponseToWeatherData(it, "snow") }
     }
 }
+
 
 
 

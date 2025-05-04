@@ -13,18 +13,12 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-
 import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
+import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
 
-class FrostDataSource {
-    private val json = Json {
-        ignoreUnknownKeys = true
-    }
-
-    private val ktorHttpClient = HttpClient {
-        install(ContentNegotiation) {
-            json(json)
-        }
+class FrostDataSource (
+    private val ktorHttpClient: HttpClient = HttpClient {
+        install(ContentNegotiation) { json(defaultJson) }
         install(Auth) {
             basic {
                 credentials {
@@ -36,6 +30,10 @@ class FrostDataSource {
                 sendWithoutRequest { true }
             }
         }
+    }
+){
+    private companion object {
+        val defaultJson = Json { ignoreUnknownKeys = true }
     }
 
 
@@ -59,18 +57,17 @@ class FrostDataSource {
         return "https://frost.met.no/observations/v0.jsonld?sources=$stationId&elements=mean(air_temperature%20P1D)&referencetime=2024-01-01T00:00:00Z/2025-01-01T00:00:00Z"
     }
 
-    suspend fun getMeanAirTemp(location: String): AddressFrostResponse? {
-        val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00:00:00Z/2025-01-01T00:00:00Z&elementids=mean(air_temperature P1D)&stationmunicipalities=${location}"
+    suspend fun getMeanAirTemp(stationId: String): V0ObservationResponse? {
+        val url = buildMeanTempUrl(stationId)
         return try {
-            val response: AddressFrostResponse = ktorHttpClient.get(url).body()
-            response
+            ktorHttpClient.get(url).body<V0ObservationResponse>()
         } catch (e: Exception) {
             Log.e("DataSource", "Error: ${e.message}")
             e.printStackTrace()
             null
         }
     }
-// Endre get til fecth ved API-kall
+    // Endre get til fecth ved API-kall
     suspend fun getMeanCloudArea(location: String): AddressFrostResponse? {
         //Daily mean cloud cover 01.01.2024 - 01.01.2025
         val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00%3A00%3A00Z%2F2025-01-01T00%3A00%3A00Z&elementids=mean(cloud_area_fraction%20P1D)&stationmunicipalities=${location}"
@@ -94,6 +91,7 @@ class FrostDataSource {
         }
     }
 }
+
 
 
 
