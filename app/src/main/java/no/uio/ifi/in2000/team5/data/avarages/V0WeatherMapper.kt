@@ -1,21 +1,29 @@
 package no.uio.ifi.in2000.team5.data.avarages
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
+import no.uio.ifi.in2000.team5.data.avarages.WeatherData
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
+import java.time.Period
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.temporal.TemporalAmount
+import java.time.Duration
 
-//converts a V0 observation response (daily mean temp) to our common WeatherData model.
 @RequiresApi(Build.VERSION_CODES.O)
-fun mapV0ResponseToWeatherData(res: V0ObservationResponse): List<WeatherData> {
-    return res.data.flatMap { series ->
-        series.observations.orEmpty().mapNotNull { obs ->
-            //only quality code 0
-            if (obs.qualityCode == 0) {
-                //referance time "YYYY-MM-DDTHH:MM:SS.ZZZZ"
-                val date = LocalDate.parse(series.referenceTime.substring(0, 10))
-                WeatherData(date, obs.value)
-            } else null
-        }
+fun mapV0ResponseToWeatherData(resp: V0ObservationResponse): List<WeatherData> {
+
+    Log.d("LOG-A", "series‑count=${resp.data.size}")                // 1
+
+    val out = resp.data.mapNotNull { series ->
+        val date = LocalDate.parse(series.referenceTime.substring(0, 10))
+        val obs  = series.observations.firstOrNull() ?: return@mapNotNull null
+        WeatherData(date = date, value = obs.value)
     }
+
+    Log.d("LOG-B", "weatherData‑rows=${out.size}")                  // 2
+    Log.d("LOG-C", "first row = ${out.firstOrNull()}")              // 3
+    return out
 }

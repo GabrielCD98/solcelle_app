@@ -28,10 +28,10 @@ data class V0Observation(
 )
 
 @Serializable
-data class V0Location(
+data class V0Source(
     val id: String
 )
 @Serializable
-data class V0LocationListResponse(
-    val data: List<V0Location>
+data class V0SourceListResponse(
+    val data: List<V0Source>
 )

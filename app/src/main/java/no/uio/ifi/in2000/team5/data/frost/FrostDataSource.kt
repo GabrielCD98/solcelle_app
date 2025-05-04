@@ -8,11 +8,13 @@ import io.ktor.client.plugins.auth.providers.BasicAuthCredentials
 import io.ktor.client.plugins.auth.providers.basic
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
-import no.uio.ifi.in2000.team5.model.frostV0Response.V0LocationListResponse
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
+import no.uio.ifi.in2000.team5.model.frostV0Response.V0SourceListResponse
+import java.net.URLEncoder
 
 class FrostDataSource (
     private val ktorHttpClient: HttpClient = HttpClient {
@@ -48,23 +50,24 @@ class FrostDataSource (
             e.printStackTrace()
             null
         }
+    }fun buildNearestStationUrl(lat: Double, lon: Double): String {
+        return "https://frost.met.no/sources/v0.jsonld?geometry=nearest(POINT($lon%20$lat))&elements=mean(air_temperature%20P1D)&nearestmaxcount=1"
     }
-    fun buildNearestStationUrl(lat: Double, lon: Double): String =
-        // Build the URL for the nearest temperature station API call
-        "https://frost.met.no/locations/v0.jsonld?nearest=%7B%22points%22:%5B%7B%22lat%22:$lat,%22lon%22:$lon%7D%5D,%22maxcount%22:1%7D"
+
 
     suspend fun findNearestTempStationId(lat: Double, lon: Double): String? {
-        // Build the URL for the nearest temperature station API call
         val url = buildNearestStationUrl(lat, lon)
-        val resp = try {
-            ktorHttpClient.get(url).body<V0LocationListResponse>()
+        return try {
+            val resp: V0SourceListResponse = ktorHttpClient
+                .get(url)
+                .body()
+            resp.data.firstOrNull()?.id
         } catch (e: Exception) {
-            Log.e("DataSource", "Error: ${e.message}")
-            e.printStackTrace()
-            return null
+            Log.e("DataSource", "Error fetching nearest source: ${e.message}")
+            null
         }
-        return resp.data.firstOrNull()?.id
     }
+
 
     //function to build the URL for the mean temperature API call when using v0
     fun buildMeanTempUrl(stationId: String): String {
