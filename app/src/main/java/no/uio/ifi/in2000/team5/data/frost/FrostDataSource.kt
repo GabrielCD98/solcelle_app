@@ -73,7 +73,7 @@ class FrostDataSource (
     }
 
 
-    suspend fun getMeanAirTemp(stationId: String): V0ObservationResponse? {
+    suspend fun getMeanTemp(stationId: String): V0ObservationResponse? {
         val url = buildMeanTempUrl(stationId)
         return try {
             ktorHttpClient.get(url).body<V0ObservationResponse>()

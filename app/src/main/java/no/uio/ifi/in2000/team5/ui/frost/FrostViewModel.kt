@@ -22,6 +22,7 @@ import no.uio.ifi.in2000.team5.data.metWeather.MetWeatherDataSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
 
 data class FrostUiState(
     val data: List<TSeries>? = emptyList(),
@@ -34,7 +35,10 @@ data class FrostUiState(
 )
 
 class FrostViewModel(
-    private val repo: FrostRepo = FrostRepo(),
+    private val repo: FrostRepo = FrostRepo(
+        dataSource = FrostDataSource(),
+        geoSource = GeoLocDataSource()
+    ),
     private val weatherRepo: WeatherRepo = WeatherRepo(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {

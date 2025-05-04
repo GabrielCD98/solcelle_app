@@ -109,7 +109,7 @@ class TestTempFrostv0 {
         val datasource = FrostDataSource(client)
 
         //ACT
-        val response: V0ObservationResponse? = datasource.getMeanAirTemp("SN18810")
+        val response: V0ObservationResponse? = datasource.getMeanTemp("SN18810")
 
         //ASSERT
         //check that the url is correct with v0

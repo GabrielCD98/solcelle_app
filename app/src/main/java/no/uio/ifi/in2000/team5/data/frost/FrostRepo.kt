@@ -47,7 +47,7 @@ class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), priv
         //find nearest station id
         val stationId = dataSource.findNearestTempStationId(loc.lat.toDouble(), loc.lon.toDouble()) ?: return null
         //fetch v0 observation data
-        val v0 = dataSource.getMeanAirTemp(stationId) ?: return null
+        val v0 = dataSource.getMeanTemp(stationId) ?: return null
         return mapV0ResponseToWeatherData(v0)
     }
 
