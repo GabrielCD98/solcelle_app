@@ -12,7 +12,7 @@ import no.uio.ifi.in2000.team5.model.location.AddressLocation
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
 import no.uio.ifi.in2000.team5.data.avarages.mapV0ResponseToWeatherData
 
-class FrostRepo(private val dataSource:FrostDataSource) {
+class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), private val geoSource: GeoLocDataSource = GeoLocDataSource()) {
     val locDataSrc = GeoLocDataSource()
 
     suspend fun getWeatherByAdress(address:String): List<no.uio.ifi.in2000.team5.model.FrostLocation.TSeries>? {
@@ -40,11 +40,15 @@ class FrostRepo(private val dataSource:FrostDataSource) {
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
-    suspend fun getMeanTemp(loc:String): List<WeatherData>? {
-        //val new:String  = address.lowercase().replace(" ","+")
-
-        val response: V0ObservationResponse? = dataSource.getMeanAirTemp(loc)
-        return response?.let { mapV0ResponseToWeatherData(it) }
+    suspend fun getMeanTemp(address:String): List<WeatherData>? {
+        val clean = address.lowercase().replace(" ","+")
+        //geocode -> lat/ lon
+        val loc = geoSource.getByAddress(clean) ?: return null
+        //find nearest station id
+        val stationId = dataSource.findNearestTempStationId(loc.lat.toDouble(), loc.lon.toDouble()) ?: return null
+        //fetch v0 observation data
+        val v0 = dataSource.getMeanAirTemp(stationId) ?: return null
+        return mapV0ResponseToWeatherData(v0)
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -59,6 +63,7 @@ class FrostRepo(private val dataSource:FrostDataSource) {
         return response?.let { mapFrostResponseToWeatherData(it, "snow") }
     }
 }
+
 
 
 

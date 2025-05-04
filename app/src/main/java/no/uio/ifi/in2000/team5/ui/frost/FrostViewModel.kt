@@ -34,7 +34,7 @@ data class FrostUiState(
 )
 
 class FrostViewModel(
-    private val repo: FrostRepo = FrostRepo(FrostDataSource()),
+    private val repo: FrostRepo = FrostRepo(),
     private val weatherRepo: WeatherRepo = WeatherRepo(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
@@ -80,6 +80,7 @@ class FrostViewModel(
         }
     }
 }
+
 
 
 
