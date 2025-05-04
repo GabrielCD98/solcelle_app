@@ -1,11 +1,20 @@
 package no.uio.ifi.in2000.team5
 
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Test
 import org.junit.Assert.*
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+
+
 
 
 
@@ -70,6 +79,41 @@ class TestTempFrostv0 {
 
         assertEquals("mean(air_temperature P1D)", obs.elementId)
         assertEquals(-4.2, obs.value, 0.001)
+
+    }
+    @Test
+    fun callv0endpoint() = runBlocking {
+        //ARRANGE
+        var requestedUrl: String? = null
+        var mockEngine = MockEngine { request ->
+            requestedUrl = request.url.toString()
+            //returns a valid v0-json, but empty to deserialize
+            respond(
+                content = """{"data": [], "@type": "ObservationResponse", "apiVersion": "v0"}""".trimIndent(),
+                status = HttpStatusCode.OK,
+                headers = headersOf("Content-Type", "application/json")
+            )
+        }
+
+        //set up http client with mock engine
+        val client = HttpClient(mockEngine) {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+        }
+
+        //use a constructor to inject http client
+        val datasource = FrostDataSource(client)
+
+        //ACT
+        val response: V0ObservationResponse? = datasource.getMeanAirTemp("SN18810")
+
+        //ASSERT
+        //check that the url is correct with v0
+        //expect to get a non-null response
+        assertNotNull(response)
+        assertTrue(requestedUrl!!.startsWith("https://frost.met.no/observations/v0.jsonld?"))
+        assertTrue(requestedUrl!!.contains("sources=SN18810"))
 
     }
 }
