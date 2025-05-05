@@ -8,7 +8,11 @@ import androidx.compose.ui.platform.LocalContext
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,28 +33,15 @@ import com.mapbox.maps.interactions.FeatureState
 import com.mapbox.maps.interactions.FeaturesetFeature
 import org.json.JSONObject
 
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+
 
 // takes in the coordinates of the location to be shown on the map as double values
 @OptIn(MapboxExperimental::class)
 @Composable
 fun MapBoxBasic(long: Double, lat: Double) {
 
-//            MapboxMap(
-//                Modifier.fillMaxSize(),
-////                style = { MapStyle(style = Style.SATELLITE) }, // Style.SATELLITE gives the newest satelite view
-////                style = { MapStyle(style = "mapbox://styles/solscellegjengen/cm9e9aylx00hv01sb4rcv83n2") }, // custom style with satelite. Make sure the custom style is set to the same version
-////                style = { MapStyle(style = "mapbox://styles/gabricd/cma491e7q002v01slhuhacgnn") }, // custom style with satelite. Make sure the custom style is set to the same version
-//
-//
-//                mapViewportState = rememberMapViewportState {
-//                    setCameraOptions {
-//                        zoom(13.0)
-//                        center(Point.fromLngLat(long, lat))
-//                        pitch(0.0)
-//                        bearing(0.0)
-//                    }
-//                },
-//            )
 
 
     // ignore this
@@ -77,57 +68,80 @@ fun MapBoxBasic(long: Double, lat: Double) {
     // lauches the mapbox map
     @OptIn(MapboxExperimental::class)
     @Composable
-    fun MapWithPolygonClick(long: Double, lat: Double) {
-        // todo brukes denne?
+    fun MapWithPolygonClick(
+        long: Double,
+        lat: Double,
+        onRoofClicked: (Roof) -> Unit
+    ) {
         val context = LocalContext.current
 
-        // mapbox map
         MapboxMap(
             modifier = Modifier.fillMaxSize(),
             style = {
                 GenericStyle(
-                    // this is the custom style for the map created in mapbox studio on Gabriel's user
                     style = "mapbox://styles/gabricd/cma491e7q002v01slhuhacgnn",
-                    // interaction logic for when a polygon is clicked
                     styleState = rememberStyleState {
                         styleInteractionsState.onLayerClicked(
                             id = "fargelagt-v0-wgs84-del-1-spli-6617ya"
-                        ) { fsFeature: FeaturesetFeature<FeatureState>, _ ->
-
-
-                            // 1) Get JSONObject with roof properties
+                        ) { fsFeature, _ ->
                             val props = fsFeature.properties
-                            // 2) Creating a roof object based on properties
-                            val roof: Roof = makeRoofFromProps(props)
+                            val roof = makeRoofFromProps(props)
 
+                            onRoofClicked(roof) // pass it back to ViewModel
 
-
-                            //  TODO remove toast later
                             Toast.makeText(
                                 context,
-                                "FID=$roof.fid, Egnethet=$roof.egnethet, Helning=${"%.1f".format(roof.helningMean)}°",
+                                "FID=${roof.fid}, Egnethet=${roof.egnethet}, Helning=${"%.1f".format(roof.helningMean)}°",
                                 Toast.LENGTH_LONG
                             ).show()
 
-
-
-                            true  // indikerer at du har konsumert klikket
+                            true
                         }
                     }
                 )
             },
             mapViewportState = rememberMapViewportState {
                 setCameraOptions {
-                    // sets the zoom for the map
                     zoom(13.0)
-                    // takes the map to the cordinates
                     center(Point.fromLngLat(long, lat))
-                    pitch(0.0)
-                    bearing(0.0)
                 }
             }
         )
     }
+
+
+
+
+@Composable
+fun RoofListView(roofMap: Map<Int, Roof>) {
+    Column {
+        Text("Selected Roofs (${roofMap.size}):", style = MaterialTheme.typography.titleMedium)
+        for ((_, roof) in roofMap) {
+            Text("FID ${roof.fid}, Egnethet: ${roof.egnethet}")
+        }
+    }
+}
+
+
+@Composable
+fun RoofMapScreen(
+    long: Double,
+    lat: Double,
+    viewModel: RoofViewModel = viewModel()
+) {
+    Column(Modifier.fillMaxSize()) {
+        // Map gets most of the screen, but not all
+        Box(modifier = Modifier.weight(1f)) {
+            MapWithPolygonClick(long, lat, onRoofClicked = viewModel::addRoof)
+        }
+
+        // List gets some space at the bottom
+        RoofListView(viewModel.roofMap)
+    }
+}
+
+
+
 
 // this returns a Roof object from a JSONObject with all properties
 // We get the JSONObject when clicking the polygon in mapbox map

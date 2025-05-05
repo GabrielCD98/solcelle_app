@@ -19,6 +19,7 @@ import no.uio.ifi.in2000.team5.ui.frost.WeatherScreen
 import no.uio.ifi.in2000.team5.ui.home.HomeScreen
 import no.uio.ifi.in2000.team5.ui.mapbox.MapBoxBasic
 import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick
+import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 
@@ -45,7 +46,8 @@ class MainActivity : ComponentActivity() {
 //                    }
 //                }
 
-                MapWithPolygonClick(10.757933,59.911491)
+                //MapWithPolygonClick(10.757933,59.911491)
+                RoofMapScreen(10.757933,59.911491)
             }
         }
     }
