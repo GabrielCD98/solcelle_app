@@ -27,6 +27,7 @@ import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.style.rememberStyleState
 import com.mapbox.maps.interactions.FeatureState
 import com.mapbox.maps.interactions.FeaturesetFeature
+import org.json.JSONObject
 
 
 // takes in the coordinates of the location to be shown on the map as double values
@@ -73,37 +74,42 @@ fun MapBoxBasic(long: Double, lat: Double) {
     )
 }
 
-
+    // lauches the mapbox map
+    @OptIn(MapboxExperimental::class)
     @Composable
     fun MapWithPolygonClick(long: Double, lat: Double) {
+        // todo brukes denne?
         val context = LocalContext.current
 
+        // mapbox map
         MapboxMap(
             modifier = Modifier.fillMaxSize(),
             style = {
                 GenericStyle(
+                    // this is the custom style for the map created in mapbox studio on Gabriel's user
                     style = "mapbox://styles/gabricd/cma491e7q002v01slhuhacgnn",
+                    // interaction logic for when a polygon is clicked
                     styleState = rememberStyleState {
                         styleInteractionsState.onLayerClicked(
                             id = "fargelagt-v0-wgs84-del-1-spli-6617ya"
                         ) { fsFeature: FeaturesetFeature<FeatureState>, _ ->
-                            // 1) Hent JSONObject med alle egenskaper
+
+
+                            // 1) Get JSONObject with roof properties
                             val props = fsFeature.properties
+                            // 2) Creating a roof object based on properties
+                            val roof: Roof = makeRoofFromProps(props)
 
-                            // 2) Les ut de feltene du vil ha
-                            val fid          = props.optInt("FID")
-                            val helningMean  = props.optDouble("helning_mean")
-                            val retningMean  = props.optDouble("retning_mean")
-                            val area         = props.optDouble("area")
-                            val perimeter    = props.optDouble("perimeter")
-                            val egnethet     = props.optDouble("Egnethet")
 
-                            // 3) Vis det i en Toast
+
+                            //  TODO remove toast later
                             Toast.makeText(
                                 context,
-                                "FID=$fid, Egnethet=$egnethet, Helning=${"%.1f".format(helningMean)}°",
+                                "FID=$roof.fid, Egnethet=$roof.egnethet, Helning=${"%.1f".format(roof.helningMean)}°",
                                 Toast.LENGTH_LONG
                             ).show()
+
+
 
                             true  // indikerer at du har konsumert klikket
                         }
@@ -112,7 +118,9 @@ fun MapBoxBasic(long: Double, lat: Double) {
             },
             mapViewportState = rememberMapViewportState {
                 setCameraOptions {
+                    // sets the zoom for the map
                     zoom(13.0)
+                    // takes the map to the cordinates
                     center(Point.fromLngLat(long, lat))
                     pitch(0.0)
                     bearing(0.0)
@@ -120,3 +128,18 @@ fun MapBoxBasic(long: Double, lat: Double) {
             }
         )
     }
+
+// this returns a Roof object from a JSONObject with all properties
+// We get the JSONObject when clicking the polygon in mapbox map
+fun makeRoofFromProps(props: JSONObject): Roof {
+    // change to props.optInt() for 0 values if the key is not present
+    return Roof(
+        fid = props.getInt("FID"),
+        helningMean = props.getDouble("helning_mean"),
+        retningMean = props.getDouble("retning_mean"),
+        area = props.getDouble("area"),
+        perimeter = props.getDouble("perimeter"),
+        egnethet = props.getDouble("Egnethet")
+    )
+}
+
