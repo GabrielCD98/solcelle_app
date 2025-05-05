@@ -11,13 +11,11 @@ import no.uio.ifi.in2000.team5.model.location.AddressLocation
 /*
 
 */
-class GeoLocDataSource {
-    private val ktorHttpClient = HttpClient {
-        install(ContentNegotiation) {
-            json()
-        }
-
+class GeoLocDataSource (
+    private val ktorHttpClient: HttpClient = HttpClient {
+        install(ContentNegotiation) { json()}
     }
+) {
     suspend fun getByAddress(address: String): AddressLocation? {
         return try {
             val url = "https://geocode.maps.co/search?q=${address}&api_key=67dd6a572f8fe334294524sla4d9c08"
@@ -31,7 +29,7 @@ class GeoLocDataSource {
             null
         }
     }
-
 }
+
 
 
