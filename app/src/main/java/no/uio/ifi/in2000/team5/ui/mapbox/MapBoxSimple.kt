@@ -65,49 +65,58 @@ fun MapBoxBasic(long: Double, lat: Double) {
     )
 }
 
-    // lauches the mapbox map
-    @OptIn(MapboxExperimental::class)
-    @Composable
-    fun MapWithPolygonClick(
-        long: Double,
-        lat: Double,
-        onRoofClicked: (Roof) -> Unit
-    ) {
-        val context = LocalContext.current
+// Launches a Mapbox map focusing on given coordinates, toggles roof selection on polygon click
+@OptIn(MapboxExperimental::class)
+@Composable
+fun MapWithPolygonClick(
+    long: Double,
+    lat: Double,
+    selectedRoofIds: Set<Int>,
+    onRoofClicked: (Roof) -> Unit
+) {
+    val context = LocalContext.current
 
-        MapboxMap(
-            modifier = Modifier.fillMaxSize(),
-            style = {
-                GenericStyle(
-                    style = "mapbox://styles/gabricd/cma491e7q002v01slhuhacgnn",
-                    styleState = rememberStyleState {
-                        styleInteractionsState.onLayerClicked(
-                            id = "fargelagt-v0-wgs84-del-1-spli-6617ya"
-                        ) { fsFeature, _ ->
-                            val props = fsFeature.properties
-                            val roof = makeRoofFromProps(props)
+    MapboxMap(
+        modifier = Modifier.fillMaxSize(),
+        style = {
+            GenericStyle(
+                style = "mapbox://styles/gabricd/cma491e7q002v01slhuhacgnn",
+                styleState = rememberStyleState {
+                    styleInteractionsState.onLayerClicked(
+                        id = "fargelagt-v0-wgs84-del-1-spli-6617ya copy 1"
+                    ) { feature, _ ->
+                        val roof = makeRoofFromProps(feature.properties)
+                        val wasSelected = selectedRoofIds.contains(roof.fid)
 
-                            onRoofClicked(roof) // pass it back to ViewModel
+                        onRoofClicked(roof) // toggles in ViewModel
 
-                            Toast.makeText(
-                                context,
-                                "FID=${roof.fid}, Egnethet=${roof.egnethet}, Helning=${"%.1f".format(roof.helningMean)}°",
-                                Toast.LENGTH_LONG
-                            ).show()
+                        // Update polygon visual state based on new selection
+                        feature.setFeatureState(
+                            FeatureState { addBooleanState("state", !wasSelected) }
+                        )
 
-                            true
+                        // Show toast
+                        val message = if (!wasSelected) {
+                            "Selected roof ID ${roof.fid}"
+                        } else {
+                            "Deselected roof ID ${roof.fid}"
                         }
+                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+
+                        true
                     }
-                )
-            },
-            mapViewportState = rememberMapViewportState {
-                setCameraOptions {
-                    zoom(13.0)
-                    center(Point.fromLngLat(long, lat))
                 }
+            )
+        },
+        mapViewportState = rememberMapViewportState {
+            setCameraOptions {
+                zoom(13.0)
+                center(Point.fromLngLat(long, lat))
             }
-        )
-    }
+        }
+    )
+}
+
 
 
 
@@ -132,7 +141,8 @@ fun RoofMapScreen(
     Column(Modifier.fillMaxSize()) {
         // Map gets most of the screen, but not all
         Box(modifier = Modifier.weight(1f)) {
-            MapWithPolygonClick(long, lat, onRoofClicked = viewModel::addRoof)
+            MapWithPolygonClick(long, lat, selectedRoofIds = viewModel.roofMap.keys,
+                onRoofClicked = viewModel::toggleRoof)
         }
 
         // List gets some space at the bottom
