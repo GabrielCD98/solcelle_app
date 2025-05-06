@@ -2,23 +2,18 @@ package no.uio.ifi.in2000.team5.ui.mapbox
 
 // do not remove unused imports before checking on Markus
 
-import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+
 import androidx.compose.ui.Modifier
 import com.mapbox.geojson.Feature
 import com.mapbox.geojson.Point
@@ -30,40 +25,13 @@ import com.mapbox.maps.extension.compose.style.GenericStyle
 import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.style.rememberStyleState
 import com.mapbox.maps.interactions.FeatureState
-import com.mapbox.maps.interactions.FeaturesetFeature
 import org.json.JSONObject
 
+import com.mapbox.geojson.Polygon
+
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mapbox.geojson.Geometry
 
-
-
-// takes in the coordinates of the location to be shown on the map as double values
-@OptIn(MapboxExperimental::class)
-@Composable
-fun MapBoxBasic(long: Double, lat: Double) {
-
-
-
-    // ignore this
-    MapboxMap(
-        Modifier.fillMaxSize(),
-        style = {
-            GenericStyle(
-                style = "mapbox://styles/gabricd/cma491e7q002v01slhuhacgnn",
-                styleState = rememberStyleState {
-                    styleInteractionsState.onLayerClicked(id = "fargelagt-v0-wgs84-del-1-spli-6617ya") { featureFeature, _ ->
-                        featureFeature.setFeatureState(
-                            FeatureState {
-                                addBooleanState("state", true)
-                            }
-                        )
-                        return@onLayerClicked true
-                    }
-                }
-            )
-        }
-    )
-}
 
 // Launches a Mapbox map focusing on given coordinates, toggles roof selection on polygon click
 @OptIn(MapboxExperimental::class)
@@ -85,7 +53,7 @@ fun MapWithPolygonClick(
                     styleInteractionsState.onLayerClicked(
                         id = "fargelagt-v0-wgs84-del-1-spli-6617ya copy 1"
                     ) { feature, _ ->
-                        val roof = makeRoofFromProps(feature.properties)
+                        val roof = makeRoofFromProps(feature.properties, feature.geometry)
                         val wasSelected = selectedRoofIds.contains(roof.fid)
 
                         onRoofClicked(roof) // toggles in ViewModel
@@ -94,6 +62,9 @@ fun MapWithPolygonClick(
                         feature.setFeatureState(
                             FeatureState { addBooleanState("state", !wasSelected) }
                         )
+
+                        // 2) Get the raw geometry and cast to Polygon
+
 
                         // Show toast
                         val message = if (!wasSelected) {
@@ -155,15 +126,28 @@ fun RoofMapScreen(
 
 // this returns a Roof object from a JSONObject with all properties
 // We get the JSONObject when clicking the polygon in mapbox map
-fun makeRoofFromProps(props: JSONObject): Roof {
+fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
+
+    // Check if the geometry is a Polygon}
+    val outerRing = if(geom is Polygon) geom.coordinates().firstOrNull() ?: emptyList()
+    else emptyList()
+
+    // Extract geometry coords
+    // this can be tweaked later if necessary
+    val coordPairs = outerRing.map { pt ->
+        pt.longitude() to pt.latitude()
+    }
+
+
     // change to props.optInt() for 0 values if the key is not present
-    return Roof(
+        return Roof(
         fid = props.getInt("FID"),
         helningMean = props.getDouble("helning_mean"),
         retningMean = props.getDouble("retning_mean"),
         area = props.getDouble("area"),
         perimeter = props.getDouble("perimeter"),
-        egnethet = props.getDouble("Egnethet")
+        egnethet = props.getDouble("Egnethet"),
+        coordPairs = coordPairs
     )
 }
 

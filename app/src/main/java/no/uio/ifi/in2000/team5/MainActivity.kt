@@ -17,7 +17,6 @@ import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import no.uio.ifi.in2000.team5.ui.frost.WeatherScreen
 import no.uio.ifi.in2000.team5.ui.home.HomeScreen
-import no.uio.ifi.in2000.team5.ui.mapbox.MapBoxBasic
 import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme

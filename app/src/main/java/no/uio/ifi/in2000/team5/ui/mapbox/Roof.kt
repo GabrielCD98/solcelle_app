@@ -8,8 +8,8 @@ data class Roof(
     val area: Double,
     val perimeter: Double,
     val egnethet: Double,
-    val clicked : Boolean = true
-)
+    val coordPairs: List<Pair<Double,Double>>
+    )
 
 
 
