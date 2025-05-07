@@ -18,6 +18,8 @@ import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import no.uio.ifi.in2000.team5.ui.frost.WeatherScreen
 import no.uio.ifi.in2000.team5.ui.home.HomeScreen
+import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick
+import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen
 import no.uio.ifi.in2000.team5.ui.home.WeatherDataScreen
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
@@ -30,6 +32,23 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Team5_solcellerTheme {
+//                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+//                    val navController = rememberNavController()
+//                    NavHost(
+//                        navController = navController, startDestination = "HomeScreen"
+//                    ) {
+//                        composable("HomeScreen") {
+//                            HomeScreen(navController, frostModel, dataViewModel)
+//                        }
+//                        composable("WeatherScreen/{loc}") { backStackEntry ->
+//                            val loc = backStackEntry.arguments?.getString("loc") ?: ""
+//                            WeatherScreen(loc, frostModel, dataViewModel, navController)
+//                        }
+//                    }
+//                }
+
+                //MapWithPolygonClick(10.757933,59.911491)
+                RoofMapScreen(10.757933,59.911491)
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val navController = rememberNavController()
                     NavHost(
