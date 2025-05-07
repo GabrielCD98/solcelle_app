@@ -137,5 +137,7 @@ dependencies {
 
     implementation (libs.androidx.material.icons.extended)
 
+    implementation("org.locationtech.jts:jts-core:1.19.0")
+
 }
 
