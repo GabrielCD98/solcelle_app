@@ -65,7 +65,7 @@ fun MapWithPolygonClick(
 
                         // 2) Get the raw geometry and cast to Polygon
 
-
+                        // TODO this is for testing only, remove later
                         // Show toast
                         val message = if (!wasSelected) {
                             "Selected roof ID ${roof.fid}"
@@ -137,6 +137,7 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
     val coordPairs = outerRing.map { pt ->
         pt.longitude() to pt.latitude()
     }
+    Log.d("Penis", coordPairs.toString())
 
 
     // change to props.optInt() for 0 values if the key is not present
@@ -150,4 +151,3 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
         coordPairs = coordPairs
     )
 }
-
