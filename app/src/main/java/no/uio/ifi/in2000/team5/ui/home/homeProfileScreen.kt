@@ -30,16 +30,18 @@ fun HomeProfileScreenContent(
     annualValue: Double?,
     restOfDayValue: Double?,           // ← ny!
     tomorrowValue: Double?,
+    datAfterTomorrowValue: Double?,
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {}
 ) {
     // Formater feltene eller vis "Henter data"
-    val nextHourText = nextHourValue?.let { "%.2f kWh".format(it) } ?: "Henter data"
-    val annualText   = annualValue?.let   { "%.2f kWh".format(it) } ?: "Henter data"
-    val restOfDayText = restOfDayValue?.let   { "%.2f kWh".format(it) } ?: "Henter data"
-    val tomorrowText = tomorrowValue?.let   { "%.2f kWh".format(it) } ?: "Henter data"
+    val nextHourText = nextHourValue?.let { "%.2f Wh".format(it) } ?: "Henter data"
+    val annualText   = annualValue?.let   { "%.2f Wh".format(it) } ?: "Henter data"
+    val restOfDayText = restOfDayValue?.let   { "%.2f Wh".format(it) } ?: "Henter data"
+    val tomorrowText = tomorrowValue?.let   { "%.2f Wh".format(it) } ?: "Henter data"
+    val afterTomorrowText = datAfterTomorrowValue?.let   { "%.2f Wh".format(it) } ?: "Henter data"
 
     Scaffold(
         topBar = {
@@ -103,6 +105,7 @@ fun HomeProfileScreenContent(
                 nextHourProduction  = nextHourText,
                 restOfDay           = restOfDayText,
                 tomorrow            = tomorrowText,
+                dayAfterTomorrow = afterTomorrowText,
                 annual              = annualText,
                 modifier            = Modifier.fillMaxWidth()
             )
@@ -142,6 +145,7 @@ fun HomeProfileScreen(
     val nextHour: Double? = dataViewModel.nextHourProductionNY.value
     val annual: Double?   = dataViewModel.averageDailyProduction.value
     val tomorrow: Double? = dataViewModel.productionTomorrow.value
+    val dayAfterTomorrow: Double? = dataViewModel.productionDayAfterTomorrow.value
     val restOfDay = dataViewModel.productionRestOfDay.value
 
     HomeProfileScreenContent(
@@ -149,6 +153,7 @@ fun HomeProfileScreen(
         restOfDayValue    = restOfDay,
         tomorrowValue = tomorrow,
         annualValue     = annual,
+        datAfterTomorrowValue = dayAfterTomorrow,
         onMenuClick     = onMenuClick,
         onSettingsClick = onSettingsClick,
         onWeatherClick  = onWeatherClick,
@@ -195,6 +200,7 @@ fun ProductionCard(
     restOfDay: String = "8.5 kWh",
     nextDays: String = "34.2 kWh",
     tomorrow: String = "2455 kWh",
+    dayAfterTomorrow: String = "278",
     annual: String = "3,200 kWh",
     modifier: Modifier = Modifier
 ) {
@@ -223,7 +229,7 @@ fun ProductionCard(
             ProductionLine(label = "Neste time", value = nextHourProduction)
             ProductionLine(label = "Resten av dagen", value = restOfDay)
             ProductionLine(label = "I morgen", value = tomorrow)
-            ProductionLine(label = "Neste 4 dager", value = nextDays)
+            ProductionLine(label = "Over i morgen", value = dayAfterTomorrow)
             ProductionLine(label = "Årlig Gjennomsnitt", value = annual)
         }
     }
@@ -300,6 +306,7 @@ fun HomeProfileScreenPreview() {
             nextHourValue   = 12.34,
             restOfDayValue  =  8.50,
             tomorrowValue   = 2344.0,
+            datAfterTomorrowValue = 800.0,
             annualValue     = 3200.0,
             onMenuClick     = {},
             onSettingsClick = {},
