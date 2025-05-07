@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    
+
     kotlin("plugin.serialization") version "1.9.0" // Oppdater versjonen hvis nødvendig
 
 
@@ -21,6 +21,9 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 
     buildTypes {
         release {
@@ -31,6 +34,14 @@ android {
             )
         }
     }
+    // Replace deprecated 'packagingOptions' with 'packaging'
+    packaging {
+        resources {
+            excludes += "META-INF/LICENSE.md"
+            excludes += "META-INF/LICENSE-notice.md"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -71,6 +82,7 @@ dependencies {
     implementation("io.ktor:ktor-client-content-negotiation:2.3.4")
     implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.4")
     implementation("io.ktor:ktor-client-auth:2.3.4")
+    testImplementation ("io.ktor:ktor-client-mock:2.3.4")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.1")
     implementation("com.squareup.okhttp3:okhttp:4.9.0")
@@ -102,6 +114,15 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview:1.4.0")
     implementation("androidx.activity:activity-compose:1.7.0")
 
+    //TDD
+    // ... other dependencies
+    implementation ("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3") // Or latest
+    implementation ("io.mockk:mockk:1.13.5") // Or latest
+    implementation ("androidx.arch.core:core-testing")
+    implementation ("androidx.arch.core:core-testing:2.2.0")
+    // ...
+
 
 
 }
+
