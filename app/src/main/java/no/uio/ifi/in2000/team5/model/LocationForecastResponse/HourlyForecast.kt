@@ -1,8 +1,7 @@
 package no.uio.ifi.in2000.team5.model.LocationForecastResponse
 
-
-// legge til flere om vi trenger
-data class ForecastData(
+data class HourlyForecast(
+    val time: String,
     val cloudFraction: Double,
     val airTemperature: Double
 )

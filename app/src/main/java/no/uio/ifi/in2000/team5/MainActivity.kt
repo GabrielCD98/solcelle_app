@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team5
 
+import HomeProfileScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,6 +20,7 @@ import no.uio.ifi.in2000.team5.ui.frost.WeatherScreen
 import no.uio.ifi.in2000.team5.ui.home.HomeScreen
 import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen
+import no.uio.ifi.in2000.team5.ui.home.WeatherDataScreen
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 
@@ -47,6 +49,40 @@ class MainActivity : ComponentActivity() {
 
                 //MapWithPolygonClick(10.757933,59.911491)
                 RoofMapScreen(10.757933,59.911491)
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    val navController = rememberNavController()
+                    NavHost(
+                        navController = navController, startDestination = "HomeScreen"
+                    ) {
+
+                        // HovedSkjerm???
+                        composable("HomeScreen") {
+                            HomeScreen(navController, frostModel, dataViewModel)
+                        }
+
+                        // DataInfoSkjerm
+                        composable("WeatherScreen/{loc}") { backStackEntry ->
+                            val loc = backStackEntry.arguments?.getString("loc") ?: ""
+                            WeatherScreen(loc, frostModel, dataViewModel, navController)
+                        }
+
+                        // ProfilSkjermen
+                        composable("homeProfileScreen"){
+                            HomeProfileScreen(
+                                dataViewModel = dataViewModel,
+                                onWeatherClick = { navController.navigate("WeatherDataScreen") },
+                                onHomeClick = { navController.navigate("HomeScreen") })
+
+                        }
+
+                        // VærdataSkjermen
+                        composable("WeatherDataScreen"){
+                            WeatherDataScreen(
+                                onBackClick = { navController.popBackStack() }
+                            )
+                        }
+                    }
+                }
             }
         }
     }
