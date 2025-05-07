@@ -1,69 +1,56 @@
 package no.uio.ifi.in2000.team5.data.Remote
 
-import no.uio.ifi.in2000.team5.model.LocationForecastResponse.*
-
+import android.util.Log
+import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecast
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 
 object LocationForecastApi {
-
+    private const val TAG = "LocationForecastApi"
     private const val BASE_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
-
-    // MET krever en gyldig User-Agent
     private val client = OkHttpClient()
 
-    suspend fun fetchLocationForecast(lat: Double, lon: Double): LocationForecastResponse {
-        val urlString = "$BASE_URL?lat=$lat&lon=$lon"
-
+    /**
+     * Henter time-for-time-prognose og mapper JSON direkte til HourlyForecast.
+     */
+    suspend fun fetchHourlyForecast(lat: Double, lon: Double): List<HourlyForecast> {
+        val url = "$BASE_URL?lat=$lat&lon=$lon"
         val request = Request.Builder()
-            .url(urlString)
+            .url(url)
             .header("User-Agent", "MyApp/1.0 (myemail@example.com)")
             .build()
 
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                throw Exception("Kall mot MET feilet: HTTP ${response.code}")
+                throw Exception("MET-API feilet: HTTP ${response.code}")
             }
             val body = response.body?.string()
-                ?: throw Exception("Manglende response body fra MET")
+                ?: throw Exception("Tom respons fra MET-API")
 
-            return parseLocationForecastJson(body)
+            // Parse properties → timeseries-array
+            val root = JSONObject(body)
+            val timeseries = root
+                .getJSONObject("properties")
+                .getJSONArray("timeseries")
+
+            val list = mutableListOf<HourlyForecast>()
+            for (i in 0 until timeseries.length()) {
+                val ts = timeseries.getJSONObject(i)
+                val time = ts.getString("time")
+                val details = ts
+                    .getJSONObject("data")
+                    .getJSONObject("instant")
+                    .getJSONObject("details")
+
+                val cloud = details.optDouble("cloud_area_fraction", Double.NaN)
+                val temp  = details.optDouble("air_temperature", Double.NaN)
+
+                list += HourlyForecast(time, cloud, temp)
+            }
+
+            Log.d(TAG, "Parsed ${list.size} timer fra MET-API")
+            return list
         }
-    }
-
-    // Eksempel på en enkel parser med org.json.
-    // I praksis anbefales Moshi, Gson eller Kotlinx Serialization.
-    private fun parseLocationForecastJson(jsonStr: String): LocationForecastResponse {
-        val root = JSONObject(jsonStr)
-
-        val propertiesObj = root.getJSONObject("properties")
-        val timeseriesArray = propertiesObj.getJSONArray("timeseries")
-
-        // Bygg en liste over TimeSeries
-        val timeSeriesList = mutableListOf<TimeSeries>()
-        for (i in 0 until timeseriesArray.length()) {
-            val tsObj = timeseriesArray.getJSONObject(i)
-            val time = tsObj.getString("time")
-            val dataObj = tsObj.getJSONObject("data")
-            val instantObj = dataObj.getJSONObject("instant")
-            val detailsObj = instantObj.getJSONObject("details")
-
-            val details = InstantDetails(
-                air_temperature = detailsObj.optDouble("air_temperature", Double.NaN),
-                cloud_area_fraction = detailsObj.optDouble("cloud_area_fraction", Double.NaN),
-                relative_humidity = detailsObj.optDouble("relative_humidity", Double.NaN),
-                wind_speed = detailsObj.optDouble("wind_speed", Double.NaN),
-                wind_from_direction = detailsObj.optDouble("wind_from_direction", Double.NaN),
-                air_pressure_at_sea_level = detailsObj.optDouble("air_pressure_at_sea_level", Double.NaN)
-            )
-            val instant = Instant(details)
-            val timeSeriesData = TimeSeriesData(instant)
-
-            timeSeriesList.add(TimeSeries(time, timeSeriesData))
-        }
-
-        val properties = Properties(timeSeriesList)
-        return LocationForecastResponse(properties)
     }
 }

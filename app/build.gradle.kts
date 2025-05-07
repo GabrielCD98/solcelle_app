@@ -122,7 +122,20 @@ dependencies {
     implementation ("androidx.arch.core:core-testing:2.2.0")
     // ...
 
+    // Mathias la til
+    implementation("io.ktor:ktor-client-core:2.3.4")
+    implementation("io.ktor:ktor-client-android:2.3.4")
+    implementation("io.ktor:ktor-client-content-negotiation:2.3.4")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.4")
+    implementation("io.ktor:ktor-client-auth:2.3.4")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.1")
+    implementation("com.squareup.okhttp3:okhttp:4.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.0")
+    implementation ("androidx.compose.ui:ui:1.4.3")
+    implementation ("androidx.compose.foundation:foundation:1.4.3")
 
+    implementation (libs.androidx.material.icons.extended)
 
 }
 
