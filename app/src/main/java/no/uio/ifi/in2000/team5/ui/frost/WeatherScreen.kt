@@ -39,15 +39,17 @@ fun WeatherScreen(
 ) {
     // Observer tilstandsvariablene
     val averageProduction = dataViewModel.averageDailyProduction.value
-    val iClear = dataViewModel.iClearValue.value
-    val incomingSolarEnergy = dataViewModel.incomingSolarEnergy.value
-    val cloudFractionValue = dataViewModel.cloudFractionValue.value
-    val nextHourProduction = dataViewModel.nextHourProduction.value
-    val tempNextHour = dataViewModel.tempNextHour.value
 
+
+    val nextHourProductionNY = dataViewModel.nextHourProductionNY.value
+    val productionRestOfDay = dataViewModel.productionRestOfDay.value
+    val productionTomorrow = dataViewModel.productionTomorrow.value
+    val productionDayAfterTomorrow = dataViewModel.productionDayAfterTomorrow.value
     val uiState by frostModel.uiState.collectAsState()
     // Hent data til en lokal variabel
     val weatherData = uiState.data
+
+
 
     Scaffold(
         topBar = {
@@ -108,32 +110,8 @@ fun WeatherScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Eksempler på flere informasjonsbokser
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "  Inkommende forventet solenergi den neste \n  timen",
-                    fontWeight = FontWeight.Bold
-                )
-                incomingSolarEnergy?.let {
-                    Text("\n \n  G(i): %.2f W/m²".format(it))
-                } ?: Text("\n\n  Henter data")
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Text("  Cloud_fraction_value neste timen: ", fontWeight = FontWeight.Bold)
-                cloudFractionValue?.let {
-                    Text("  \n  CFV: %.2f".format(it))
-                } ?: Text("\n  Henter data")
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "  Forventet strømproduksjon den neste timen: \n  (Skal gjøres om til de neste 4 dagene ) ",
-                    fontWeight = FontWeight.Bold
-                )
-                nextHourProduction?.let {
-                    Text("\n\n  %.2f Wh".format(it))
-                } ?: Text("\n\n  Henter data")
-            }
+
+
             Spacer(modifier = Modifier.height(8.dp))
             Box(modifier = Modifier.fillMaxWidth()) {
                 Text(
@@ -144,6 +122,45 @@ fun WeatherScreen(
                     Text("\n \n  %.2f Wh".format(it))
                 } ?: Text("\n\n  Henter data")
             }
+
+            Button(
+                onClick = { navController.navigate("homeProfileScreen") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Text("Til profil")
+            }
+
+
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text("  produksjon neste time: ", fontWeight = FontWeight.Bold)
+                nextHourProductionNY?.let {
+                    Text("  \n  CFV: %.2f".format(it))
+                } ?: Text("\n  Henter data")
+            }
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text("  Produksjon resten av dagen: ", fontWeight = FontWeight.Bold)
+                productionRestOfDay?.let {
+                    Text("  \n  CFV: %.2f".format(it))
+                } ?: Text("\n  Henter data")
+            }
+
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text("  Produksjon i morgen: ", fontWeight = FontWeight.Bold)
+                productionTomorrow?.let {
+                    Text("  \n  CFV: %.2f".format(it))
+                } ?: Text("\n  Henter data")
+            }
+
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text("  Produksjon i over i morgen: ", fontWeight = FontWeight.Bold)
+                productionDayAfterTomorrow?.let {
+                    Text("  \n  CFV: %.2f".format(it))
+                } ?: Text("\n  Henter data")
+            }
+
 //            Spacer(modifier = Modifier.height(8.dp))
 //            Box(modifier = Modifier.fillMaxWidth()) {
 //                Text("  Temperatur test", fontWeight = FontWeight.Bold)
