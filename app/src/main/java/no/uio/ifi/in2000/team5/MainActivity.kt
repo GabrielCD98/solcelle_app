@@ -32,57 +32,43 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Team5_solcellerTheme {
+
+                //MapWithPolygonClick(10.757933,59.911491)
+                RoofMapScreen(10.757933,59.911491)
 //                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
 //                    val navController = rememberNavController()
 //                    NavHost(
 //                        navController = navController, startDestination = "HomeScreen"
 //                    ) {
+//
+//                        // HovedSkjerm???
 //                        composable("HomeScreen") {
 //                            HomeScreen(navController, frostModel, dataViewModel)
 //                        }
+//
+//                        // DataInfoSkjerm
 //                        composable("WeatherScreen/{loc}") { backStackEntry ->
 //                            val loc = backStackEntry.arguments?.getString("loc") ?: ""
 //                            WeatherScreen(loc, frostModel, dataViewModel, navController)
 //                        }
+//
+//                        // ProfilSkjermen
+//                        composable("homeProfileScreen"){
+//                            HomeProfileScreen(
+//                                dataViewModel = dataViewModel,
+//                                onWeatherClick = { navController.navigate("WeatherDataScreen") },
+//                                onHomeClick = { navController.navigate("HomeScreen") })
+//
+//                        }
+//
+//                        // VærdataSkjermen
+//                        composable("WeatherDataScreen"){
+//                            WeatherDataScreen(
+//                                onBackClick = { navController.popBackStack() }
+//                            )
+//                        }
 //                    }
 //                }
-
-                //MapWithPolygonClick(10.757933,59.911491)
-                RoofMapScreen(10.757933,59.911491)
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    val navController = rememberNavController()
-                    NavHost(
-                        navController = navController, startDestination = "HomeScreen"
-                    ) {
-
-                        // HovedSkjerm???
-                        composable("HomeScreen") {
-                            HomeScreen(navController, frostModel, dataViewModel)
-                        }
-
-                        // DataInfoSkjerm
-                        composable("WeatherScreen/{loc}") { backStackEntry ->
-                            val loc = backStackEntry.arguments?.getString("loc") ?: ""
-                            WeatherScreen(loc, frostModel, dataViewModel, navController)
-                        }
-
-                        // ProfilSkjermen
-                        composable("homeProfileScreen"){
-                            HomeProfileScreen(
-                                dataViewModel = dataViewModel,
-                                onWeatherClick = { navController.navigate("WeatherDataScreen") },
-                                onHomeClick = { navController.navigate("HomeScreen") })
-
-                        }
-
-                        // VærdataSkjermen
-                        composable("WeatherDataScreen"){
-                            WeatherDataScreen(
-                                onBackClick = { navController.popBackStack() }
-                            )
-                        }
-                    }
-                }
             }
         }
     }

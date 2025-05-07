@@ -31,6 +31,7 @@ import com.mapbox.geojson.Polygon
 
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mapbox.geojson.Geometry
+import no.uio.ifi.in2000.team5.utility.calculations.area.PanelCalculator
 
 
 // Launches a Mapbox map focusing on given coordinates, toggles roof selection on polygon click
@@ -91,7 +92,7 @@ fun MapWithPolygonClick(
 
 
 
-
+// list if addresses of selected roofs
 @Composable
 fun RoofListView(roofMap: Map<Int, Roof>) {
     Column {
@@ -124,7 +125,7 @@ fun RoofMapScreen(
 
 
 
-// this returns a Roof object from a JSONObject with all properties
+// this returns a Roof object from a JSONObject and Geometry with all properties
 // We get the JSONObject when clicking the polygon in mapbox map
 fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
 
@@ -132,12 +133,16 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
     val outerRing = if(geom is Polygon) geom.coordinates().firstOrNull() ?: emptyList()
     else emptyList()
 
+
+
     // Extract geometry coords
     // this can be tweaked later if necessary
     val coordPairs = outerRing.map { pt ->
         pt.longitude() to pt.latitude()
     }
-    Log.d("Penis", coordPairs.toString())
+
+    // count of how many panels fit in the polygon
+    val pCount = PanelCalculator.estimatePanelsFromPolygon(coordPairs)
 
 
     // change to props.optInt() for 0 values if the key is not present
@@ -148,6 +153,7 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
         area = props.getDouble("area"),
         perimeter = props.getDouble("perimeter"),
         egnethet = props.getDouble("Egnethet"),
-        coordPairs = coordPairs
+        coordPairs = coordPairs,
+        panelCount = pCount
     )
 }
