@@ -15,16 +15,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -44,6 +54,8 @@ import com.mapbox.geojson.Polygon
 
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mapbox.geojson.Geometry
+import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
+import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
 import no.uio.ifi.in2000.team5.utility.calculations.area.PanelCalculator
 
 
@@ -106,10 +118,14 @@ fun MapWithPolygonClick(
 
 
 // list if addresses of selected roofs
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
+
 fun RoofListView(
     roofMap: Map<Int, Roof>,
-    sliderValues: MutableMap<Int, Float>
+    sliderValues: MutableMap<Int, Float>,
+    panelChoices: MutableMap<Int, SolarPanel>,
+    panelList: List<SolarPanel>
 ) {
     Column(
         modifier = Modifier
@@ -117,48 +133,91 @@ fun RoofListView(
             .padding(8.dp)
     ) {
         roofMap.values.forEachIndexed { idx, roof ->
-            // Hent eller init slider-verdi for dette taket
-            val value = sliderValues.getOrPut(roof.fid) { 0f }
-            Column(
+            // Init default‐valg om nødvendig
+            val selectedCount = sliderValues.getOrPut(roof.fid) { 0f }
+            val selectedPanel = panelChoices.getOrPut(roof.fid) {
+                PanelsRepository.getDefaultPanel()
+            }
+
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp)
+                    .padding(vertical = 4.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
-                Text("Takflate ${idx + 1}", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
-                Text("Areal = ${"%.2f".format(roof.area)} kvm")
-                Spacer(Modifier.height(8.dp))
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text("Takflate ${idx + 1}", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
+                    Text("Areal = ${"%.2f".format(roof.area)} kvm")
+                    Spacer(Modifier.height(8.dp))
 
-                // Vis valgt slider-verdi
-                Text("Valgt: ${"%.2f".format(value)} kvm",
-                    style = MaterialTheme.typography.bodySmall)
+                    Text("Panel‐antall: ${selectedCount.toInt()}", style = MaterialTheme.typography.bodySmall)
+                    Slider(
+                        value = selectedCount,
+                        onValueChange = { sliderValues[roof.fid] = it },
+                        valueRange = 0f..roof.area.toFloat(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
-                Slider(
-                    value = value,
-                    onValueChange = { sliderValues[roof.fid] = it },
-                    valueRange = 0f..roof.area.toFloat(),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                    Spacer(Modifier.height(8.dp))
+
+                    // Dropdown for panel‐type
+                    var expanded by remember(roof.fid) { mutableStateOf(false) }
+                    ExposedDropdownMenuBox(
+                        expanded = expanded,
+                        onExpandedChange = { expanded = it }
+                    ) {
+                        TextField(
+                            readOnly = true,
+                            value = selectedPanel.name,
+                            onValueChange = {},
+                            label = { Text("Velg panel") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        ExposedDropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
+                            panelList.forEach { panel ->
+                                DropdownMenuItem(
+                                    text = { Text(panel.name) },
+                                    onClick = {
+                                        panelChoices[roof.fid] = panel
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 
-
-@SuppressLint("RememberReturnType")
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
+@SuppressLint("RememberReturnType")
 fun RoofMapScreen(
     long: Double,
     lat: Double,
     viewModel: RoofViewModel = viewModel()
 ) {
-    // Her holder vi slider-verdiene per takID
+    // Holder slider-verdier per tak
     val sliderValues = remember { mutableStateMapOf<Int, Float>() }
+    // Hent panel-lista
+    val panels = PanelsRepository.panelList
+    // State for dropdown
+    var expanded by remember { mutableStateOf(false) }
+    var selectedPanel by remember { mutableStateOf(panels.first()) }
+    // State for profilnavn
+    var profileName by remember { mutableStateOf("") }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        // 1) Kart
-        Box(modifier = Modifier.weight(1f)) {
+    Column(Modifier.fillMaxSize()) {
+        // 1) Kart-delen
+        Box(Modifier.weight(1f)) {
             MapWithPolygonClick(
                 long = long,
                 lat = lat,
@@ -167,22 +226,106 @@ fun RoofMapScreen(
             )
         }
 
-        // 2) Liste med sliders
-        RoofListView(
-            roofMap = viewModel.roofMap,
-            sliderValues = sliderValues
+        // 2) Kort med sliders per takflate
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(8.dp)
+        ) {
+            viewModel.roofMap.values.forEachIndexed { idx, roof ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            text = "Takflate ${idx + 1}",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "Areal = ${"%.2f".format(roof.area)} kvm",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        // Slider
+                        val count = sliderValues.getOrPut(roof.fid) { 0f }
+                        Text(
+                            text = "Valgt antall: ${count.toInt()}",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Slider(
+                            value = count,
+                            onValueChange = { sliderValues[roof.fid] = it },
+                            valueRange = 0f..roof.area.toFloat(),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        // 3) Dropdown for paneltype (én for alle)
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        ) {
+            TextField(
+                value = selectedPanel.name,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Velg paneltype") },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor()
+            )
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                panels.forEach { panel ->
+                    DropdownMenuItem(
+                        text = { Text(panel.name) },
+                        onClick = {
+                            selectedPanel = panel
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        // 4) Profilnavn
+        OutlinedTextField(
+            value = profileName,
+            onValueChange = { profileName = it },
+            label = { Text("Velg navn på profil") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
         )
 
-        // 3) Lagre-knapp
+        Spacer(Modifier.height(8.dp))
+
+        // 5) Lagre-knapp
         Button(
             onClick = {
-                // Gå gjennom alle valgte takflater og oppdater panelCount
                 viewModel.roofMap.values.forEachIndexed { idx, roof ->
-                    val raw = sliderValues[roof.fid] ?: 0f
-                    viewModel.updatePanelCount(
-                        fid = roof.fid,
-                        count = raw.toInt(),
-                        index = idx
+                    val panelCount = sliderValues[roof.fid]?.toInt() ?: 0
+                    Log.d(
+                        "SolarSelection",
+                        "Profil='$profileName', Takflate ${idx + 1}: $panelCount paneler av type '${selectedPanel.name}'"
                     )
                 }
             },
@@ -190,11 +333,10 @@ fun RoofMapScreen(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            Text("Lagre")
+            Text("Lagre valg")
         }
     }
 }
-
 
 
 
