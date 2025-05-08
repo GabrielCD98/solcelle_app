@@ -82,7 +82,7 @@ fun MapWithPolygonClick(
         },
         mapViewportState = rememberMapViewportState {
             setCameraOptions {
-                zoom(13.0)
+                zoom(18.3)
                 center(Point.fromLngLat(long, lat))
             }
         }

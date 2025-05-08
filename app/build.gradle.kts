@@ -139,5 +139,7 @@ dependencies {
 
     implementation("org.locationtech.jts:jts-core:1.19.0")
 
+    implementation ("androidx.constraintlayout:constraintlayout-compose:1.0.1")
+
 }
 
