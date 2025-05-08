@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.team5.ui.search
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mapbox.geojson.Point
 import com.mapbox.search.autofill.AddressAutofill
 import com.mapbox.search.autofill.AddressAutofillOptions
 import com.mapbox.search.autofill.AddressAutofillSuggestion
@@ -20,6 +21,10 @@ class SearchViewModel : ViewModel() {
 
     var selectedPlace by mutableStateOf<String?>(null)
         private set
+    // contains info about the selected place
+    var selectedPlace2 by mutableStateOf<LocationInfo?>(null)
+        private set
+
 
     private val addressAutofillOptions = AddressAutofillOptions(
         language = IsoLanguageCode("no"),
@@ -45,9 +50,38 @@ class SearchViewModel : ViewModel() {
         viewModelScope.launch {
             val result = addressAutofill.select(suggestion)
             result.onValue { place ->
-                selectedPlace = "Selected: $place"
+                selectedPlace = "$place"
+                selectedPlace2 = suggestion.toLocationInfo(place.coordinate)
                 suggestions = emptyList()
             }
         }
     }
 }
+
+fun AddressAutofillSuggestion.toLocationInfo(p: Point): LocationInfo {
+    // 1) Street + house number
+    val addressName = this.name
+
+    val latitude  = p.latitude()
+    val longitude = p.longitude()
+
+    // 3) formattedAddress is like "Kirkeveien 81, 0361 Oslo, Norge"
+    //    split on commas and pick the 2nd segment
+    val parts = this.formattedAddress
+        .split(",")
+        .map(String::trim)
+    val postalCity = parts.getOrNull(1) ?: ""
+
+    // 4) Split "0361 Oslo" into ["0361","Oslo"]
+    val postalCode = postalCity.substringBefore(" ", missingDelimiterValue = "")
+    val city       = postalCity.substringAfter(" ", missingDelimiterValue = "")
+
+    return LocationInfo(
+        addressName = addressName,
+        latitude    = latitude,
+        longitude   = longitude,
+        city        = city,
+        postalCode  = postalCode
+    )
+}
+
