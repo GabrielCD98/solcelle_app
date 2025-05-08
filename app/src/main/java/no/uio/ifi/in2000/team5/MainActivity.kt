@@ -16,15 +16,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
-import no.uio.ifi.in2000.team5.ui.frost.WeatherScreen
-import no.uio.ifi.in2000.team5.ui.home.HomeScreen
+
+
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen
 import no.uio.ifi.in2000.team5.ui.home.WeatherDataScreen
 import no.uio.ifi.in2000.team5.ui.search.SearchScreenAddress
 import no.uio.ifi.in2000.team5.ui.search.SearchViewModel
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
-
+import no.uio.ifi.in2000.team5.ui.home.WeatherDataScreen
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         // HovedSkjerm???
                         composable("SearchScreenAddress") {
-                            SearchScreenAddress(navController, searchModel)
+                            SearchScreenAddress(navController, searchModel,frostModel)
                             // eller: SearchScreenAddress(viewModel = viewModel()) om du vil bruke hented ViewModel
                         }
 
@@ -56,36 +56,25 @@ class MainActivity : ComponentActivity() {
                         }
 
                         // HovedSkjerm???
-                        composable("HomeScreen") {
-                            HomeScreen(navController, frostModel, dataViewModel)
-                        }
-
-                        // HovedSkjerm???
-                        composable("HomeScreen") {
-                            HomeScreen(navController, frostModel, dataViewModel)
-                        }
 
                         // DataInfoSkjerm
-                        composable("WeatherScreen/{loc}") { backStackEntry ->
-                            val loc = backStackEntry.arguments?.getString("loc") ?: ""
-                            WeatherScreen(loc, frostModel, dataViewModel, navController)
+                        composable("WeatherScreen"){
+                            WeatherDataScreen(frostModel)
                         }
 
                         // ProfilSkjermen
                         composable("homeProfileScreen"){
                             HomeProfileScreen(
                                 dataViewModel = dataViewModel,
-                                onWeatherClick = { navController.navigate("WeatherDataScreen") },
+                                onWeatherClick = {
+                                    frostModel.getWeatherData()
+                                    navController.navigate("WeatherScreen") },
                                 onHomeClick = { navController.navigate("HomeScreen") })
 
                         }
 
                         // VærdataSkjermen
-                        composable("WeatherDataScreen"){
-                            WeatherDataScreen(
-                                onBackClick = { navController.popBackStack() }
-                            )
-                        }
+
                     }
                 }
             }

@@ -11,9 +11,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.mapbox.search.autofill.AddressAutofillSuggestion
+import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 
 @Composable
-fun SearchScreenAddress(navController: NavHostController, viewModel: SearchViewModel = viewModel()) {
+fun SearchScreenAddress(navController: NavHostController, viewModel: SearchViewModel = viewModel(),frostModel: FrostViewModel) {
                     var query by remember { mutableStateOf("") }
 
                     // Use BoxWithConstraints to get the total available height
@@ -37,6 +38,7 @@ fun SearchScreenAddress(navController: NavHostController, viewModel: SearchViewM
                                 value = query,
                 onValueChange = {
                     query = it
+                    frostModel.setLoc(it)
                     viewModel.onQueryChange(it)
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -71,7 +73,11 @@ fun SearchScreenAddress(navController: NavHostController, viewModel: SearchViewM
             Spacer(modifier = Modifier.height(16.dp))
             Text("${it.addressName} ${it.latitude} ${it.longitude} ${it.city} ${it.postalCode} ")
         }
-
+      //Skal ikke være der altså
+      Button(onClick = {
+        navController.navigate("homeProfileScreen")
+    }
+) {Text("Vær og beregninger")}
         // "Til planlegging" button at the bottom of the screen
         Box(
             modifier = Modifier
