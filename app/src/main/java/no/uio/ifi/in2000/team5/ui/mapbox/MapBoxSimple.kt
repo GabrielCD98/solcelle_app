@@ -55,8 +55,10 @@ import com.mapbox.geojson.Polygon
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mapbox.geojson.Geometry
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
+import no.uio.ifi.in2000.team5.model.Profile.Profile
 import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
 import no.uio.ifi.in2000.team5.utility.calculations.area.PanelCalculator
+import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 
 
 // Launches a Mapbox map focusing on given coordinates, toggles roof selection on polygon click
@@ -115,108 +117,23 @@ fun MapWithPolygonClick(
 }
 
 
-
-
-// list if addresses of selected roofs
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-
-fun RoofListView(
-    roofMap: Map<Int, Roof>,
-    sliderValues: MutableMap<Int, Float>,
-    panelChoices: MutableMap<Int, SolarPanel>,
-    panelList: List<SolarPanel>
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp)
-    ) {
-        roofMap.values.forEachIndexed { idx, roof ->
-            // Init default‐valg om nødvendig
-            val selectedCount = sliderValues.getOrPut(roof.fid) { 0f }
-            val selectedPanel = panelChoices.getOrPut(roof.fid) {
-                PanelsRepository.getDefaultPanel()
-            }
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Takflate ${idx + 1}", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(4.dp))
-                    Text("Areal = ${"%.2f".format(roof.area)} kvm")
-                    Spacer(Modifier.height(8.dp))
-
-                    Text("Panel‐antall: ${selectedCount.toInt()}", style = MaterialTheme.typography.bodySmall)
-                    Slider(
-                        value = selectedCount,
-                        onValueChange = { sliderValues[roof.fid] = it },
-                        valueRange = 0f..roof.area.toFloat(),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(Modifier.height(8.dp))
-
-                    // Dropdown for panel‐type
-                    var expanded by remember(roof.fid) { mutableStateOf(false) }
-                    ExposedDropdownMenuBox(
-                        expanded = expanded,
-                        onExpandedChange = { expanded = it }
-                    ) {
-                        TextField(
-                            readOnly = true,
-                            value = selectedPanel.name,
-                            onValueChange = {},
-                            label = { Text("Velg panel") },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        ExposedDropdownMenu(
-                            expanded = expanded,
-                            onDismissRequest = { expanded = false }
-                        ) {
-                            panelList.forEach { panel ->
-                                DropdownMenuItem(
-                                    text = { Text(panel.name) },
-                                    onClick = {
-                                        panelChoices[roof.fid] = panel
-                                        expanded = false
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("RememberReturnType")
 fun RoofMapScreen(
     long: Double,
     lat: Double,
-    viewModel: RoofViewModel = viewModel()
+    viewModel: RoofViewModel = viewModel(),
+    // solarCalcViewModel: SolarCalcViewModel = viewModel()
 ) {
-    // Holder slider-verdier per tak
     val sliderValues = remember { mutableStateMapOf<Int, Float>() }
-    // Hent panel-lista
     val panels = PanelsRepository.panelList
-    // State for dropdown
     var expanded by remember { mutableStateOf(false) }
     var selectedPanel by remember { mutableStateOf(panels.first()) }
-    // State for profilnavn
     var profileName by remember { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize()) {
-        // 1) Kart-delen
+        // Kart-delen
         Box(Modifier.weight(1f)) {
             MapWithPolygonClick(
                 long = long,
@@ -226,7 +143,9 @@ fun RoofMapScreen(
             )
         }
 
-        // 2) Kort med sliders per takflate
+        Spacer(Modifier.height(8.dp))
+
+        // Sliders per takflate i Card
         Column(
             Modifier
                 .weight(1f)
@@ -235,28 +154,19 @@ fun RoofMapScreen(
         ) {
             viewModel.roofMap.values.forEachIndexed { idx, roof ->
                 Card(
-                    modifier = Modifier
+                    Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            text = "Takflate ${idx + 1}",
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                    Column(Modifier.padding(12.dp)) {
+                        Text("Takflate ${idx + 1}", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = "Areal = ${"%.2f".format(roof.area)} kvm",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        Text("Areal = ${"%.2f".format(roof.area)} kvm", style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(8.dp))
-                        // Slider
+
                         val count = sliderValues.getOrPut(roof.fid) { 0f }
-                        Text(
-                            text = "Valgt antall: ${count.toInt()}",
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        Text("Valgt antall: ${count.toInt()}", style = MaterialTheme.typography.bodySmall)
                         Slider(
                             value = count,
                             onValueChange = { sliderValues[roof.fid] = it },
@@ -270,7 +180,7 @@ fun RoofMapScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        // 3) Dropdown for paneltype (én for alle)
+        // Dropdown for paneltype
         ExposedDropdownMenuBox(
             expanded = expanded,
             onExpandedChange = { expanded = !expanded },
@@ -306,7 +216,7 @@ fun RoofMapScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        // 4) Profilnavn
+        // Profilnavn
         OutlinedTextField(
             value = profileName,
             onValueChange = { profileName = it },
@@ -318,14 +228,38 @@ fun RoofMapScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        // 5) Lagre-knapp
+        // Lagre-knapp med full logging
         Button(
             onClick = {
-                viewModel.roofMap.values.forEachIndexed { idx, roof ->
-                    val panelCount = sliderValues[roof.fid]?.toInt() ?: 0
+                // Bygg profilen, inkl. lat/long
+                val profile = Profile(
+                    name = profileName,
+                    panelType = selectedPanel,
+                    latitude = lat,
+                    longitude = long,
+                    roofs = viewModel.roofMap.values.toList()
+                )
+                // solarCalcViewModel.setProfile(profile)
+
+                // Logg hele profilen inkl. coords
+                Log.d("ProfileBuild", "Profilnavn: '${profile.name}'")
+                Log.d(
+                    "ProfileBuild",
+                    "Adressekoordinater: lat=${profile.latitude}, lon=${profile.longitude}"
+                )
+                Log.d(
+                    "ProfileBuild",
+                    "Valgt paneltype: '${profile.panelType.name}', area=${profile.panelType.area}, " +
+                            "eff=${profile.panelType.efficiency}, gamma=${profile.panelType.gamma}, Tref=${profile.panelType.Tref}"
+                )
+                profile.roofs.forEachIndexed { idx, roof ->
+                    val count = sliderValues[roof.fid]?.toInt() ?: 0
                     Log.d(
-                        "SolarSelection",
-                        "Profil='$profileName', Takflate ${idx + 1}: $panelCount paneler av type '${selectedPanel.name}'"
+                        "ProfileBuild",
+                        "Takflate ${idx + 1}: areal=${"%.2f".format(roof.area)} kvm, " +
+                                "helningMean=${"%.2f".format(roof.helningMean)}, " +
+                                "retningMean=${"%.2f".format(roof.retningMean)}, " +
+                                "panelCount=$count"
                     )
                 }
             },
