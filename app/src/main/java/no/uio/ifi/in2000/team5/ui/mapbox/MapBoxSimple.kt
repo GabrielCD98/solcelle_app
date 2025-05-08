@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team5.ui.mapbox
 
 // do not remove unused imports before checking on Markus
 
+import android.annotation.SuppressLint
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
@@ -9,12 +10,24 @@ import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.mapbox.geojson.Feature
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapboxExperimental
@@ -94,31 +107,91 @@ fun MapWithPolygonClick(
 
 // list if addresses of selected roofs
 @Composable
-fun RoofListView(roofMap: Map<Int, Roof>) {
-    Column {
-        Text("Selected Roofs (${roofMap.size}):", style = MaterialTheme.typography.titleMedium)
-        for ((_, roof) in roofMap) {
-            Text("FID ${roof.fid}, Egnethet: ${roof.egnethet}")
+fun RoofListView(
+    roofMap: Map<Int, Roof>,
+    sliderValues: MutableMap<Int, Float>
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp)
+    ) {
+        roofMap.values.forEachIndexed { idx, roof ->
+            // Hent eller init slider-verdi for dette taket
+            val value = sliderValues.getOrPut(roof.fid) { 0f }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp)
+            ) {
+                Text("Takflate ${idx + 1}", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text("Areal = ${"%.2f".format(roof.area)} kvm")
+                Spacer(Modifier.height(8.dp))
+
+                // Vis valgt slider-verdi
+                Text("Valgt: ${"%.2f".format(value)} kvm",
+                    style = MaterialTheme.typography.bodySmall)
+
+                Slider(
+                    value = value,
+                    onValueChange = { sliderValues[roof.fid] = it },
+                    valueRange = 0f..roof.area.toFloat(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }
 
 
+
+@SuppressLint("RememberReturnType")
 @Composable
 fun RoofMapScreen(
     long: Double,
     lat: Double,
     viewModel: RoofViewModel = viewModel()
 ) {
-    Column(Modifier.fillMaxSize()) {
-        // Map gets most of the screen, but not all
+    // Her holder vi slider-verdiene per takID
+    val sliderValues = remember { mutableStateMapOf<Int, Float>() }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        // 1) Kart
         Box(modifier = Modifier.weight(1f)) {
-            MapWithPolygonClick(long, lat, selectedRoofIds = viewModel.roofMap.keys,
-                onRoofClicked = viewModel::toggleRoof)
+            MapWithPolygonClick(
+                long = long,
+                lat = lat,
+                selectedRoofIds = viewModel.roofMap.keys,
+                onRoofClicked = viewModel::toggleRoof
+            )
         }
 
-        // List gets some space at the bottom
-        RoofListView(viewModel.roofMap)
+        // 2) Liste med sliders
+        RoofListView(
+            roofMap = viewModel.roofMap,
+            sliderValues = sliderValues
+        )
+
+        // 3) Lagre-knapp
+        Button(
+            onClick = {
+                // Gå gjennom alle valgte takflater og oppdater panelCount
+                viewModel.roofMap.values.forEachIndexed { idx, roof ->
+                    val raw = sliderValues[roof.fid] ?: 0f
+                    viewModel.updatePanelCount(
+                        fid = roof.fid,
+                        count = raw.toInt(),
+                        index = idx
+                    )
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Text("Lagre")
+        }
     }
 }
 

@@ -34,7 +34,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Team5_solcellerTheme {
-
                 //MapWithPolygonClick(10.757933,59.911491) SearchScreenAddress();
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
