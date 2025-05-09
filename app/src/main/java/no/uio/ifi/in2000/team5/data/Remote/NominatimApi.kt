@@ -9,7 +9,7 @@ import java.net.URLEncoder
 object NominatimApi {
 
     suspend fun fetchCoordinates(address: String): List<NominatimResponse> {
-        // URL-enkod adressen for trygg bruk i spørringen
+        //URL-encode the address for safe use in the query
         val encodedAddress = URLEncoder.encode(address, "UTF-8")
         val urlString = "https://nominatim.openstreetmap.org/search?q=$encodedAddress&format=json"
 

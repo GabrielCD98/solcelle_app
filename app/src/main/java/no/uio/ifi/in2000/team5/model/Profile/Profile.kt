@@ -1,11 +1,9 @@
 package no.uio.ifi.in2000.team5.model.Profile
-import no.uio.ifi.in2000.team5.ui.mapbox.Roof
 import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
+import no.uio.ifi.in2000.team5.ui.mapbox.Roof
 
-/**
- * En profil med navn, valgt paneltype, og de takflatene
- * brukeren har plukket (hver med sitt areal).
- */
+//A profile with a name, selected panel type, and the roofs the user has chosen
+// (each with its area).
 
 data class Profile(
     val name: String,
