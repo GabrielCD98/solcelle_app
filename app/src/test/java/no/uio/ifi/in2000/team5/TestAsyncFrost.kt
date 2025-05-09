@@ -1,18 +1,18 @@
 package no.uio.ifi.in2000.team5
 
-import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
-import no.uio.ifi.in2000.team5.data.frost.FrostRepo
-import org.junit.Test
-import io.mockk.*
 import io.mockk.coEvery
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.test.*
-import kotlinx.coroutines.test.runTest
+import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
-import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
-import org.junit.Assert.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
+import no.uio.ifi.in2000.team5.data.frost.FrostRepo
+import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
+import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 
 class TestAsyncFrost {
@@ -65,7 +65,7 @@ class TestAsyncFrost {
         //testScheduler is a virtual time scheduler that allows us to control the passage of time in our tests
         //we use it to control the delay of the coroutines
         val start = testScheduler.currentTime //get the current time
-        viewModel.getWeatherData(location)
+        viewModel.getWeatherData()
         //advanseUntilIdle() will run all the coroutines that have been scheduled
         advanceUntilIdle()
         val elapsed = testScheduler.currentTime - start
