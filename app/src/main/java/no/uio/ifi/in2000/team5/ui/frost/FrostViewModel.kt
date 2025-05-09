@@ -49,7 +49,7 @@ class FrostViewModel(
     var initialised = false
 
     @RequiresApi(Build.VERSION_CODES.O)
-    fun getWeatherData(loc: String) {
+    fun getWeatherData() {
         viewModelScope.launch(ioDispatcher) {
             if (initialised) return@launch
             initialised = true
@@ -58,10 +58,10 @@ class FrostViewModel(
                 //fetching data from the repository
                 coroutineScope {
                     //starting coroutine for each data source
-                    val dataDeferred  = async { repo.getWeatherByAdress(loc) }
-                    val tempDeferred  = async { repo.getMeanTemp(loc) }
-                    val cloudDeferred = async { repo.getMeanCloud(loc) }
-                    val snowDeferred  = async { repo.getMeanSnow(loc) }
+                    val dataDeferred  = async { repo.getWeatherByAdress(uiState.value.location) }
+                    val tempDeferred  = async { repo.getMeanTemp(uiState.value.location) }
+                    val cloudDeferred = async { repo.getMeanCloud(uiState.value.location) }
+                    val snowDeferred  = async { repo.getMeanSnow(uiState.value.location) }
 
                     //await for all the data to be fetched
                     val data  = dataDeferred.await()
@@ -82,6 +82,9 @@ class FrostViewModel(
                 initialised = false
             }
         }
+    }
+    fun setLoc(loc:String){
+        _uiState.update {it.copy(location=loc)}
     }
 }
 

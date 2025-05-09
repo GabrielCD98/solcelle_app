@@ -141,5 +141,9 @@ dependencies {
     //YCharts
     implementation("androidx.core:core-ktx:1.16.0")
     implementation ("co.yml:ycharts:2.1.0")
+    implementation("org.locationtech.jts:jts-core:1.19.0")
+
+    implementation ("androidx.constraintlayout:constraintlayout-compose:1.0.1")
+
 }
 

@@ -8,7 +8,8 @@ data class Roof(
     val area: Double,
     val perimeter: Double,
     val egnethet: Double,
-    val coordPairs: List<Pair<Double,Double>>
+    val coordPairs: List<Pair<Double,Double>>,
+    val panelCount: Int
     )
 
 
