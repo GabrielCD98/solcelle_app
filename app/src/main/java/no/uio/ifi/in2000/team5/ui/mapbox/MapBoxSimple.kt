@@ -67,19 +67,21 @@ fun MapWithPolygonClick(
         modifier = Modifier.fillMaxSize(),
         style = {
             GenericStyle(
-                style = "mapbox://styles/gabricd/cma491e7q002v01slhuhacgnn",
+                style = "mapbox://styles/gabricd/cmafm8hqw00vq01s3306fh01l",
                 styleState = rememberStyleState {
                     styleInteractionsState.onLayerClicked(
-                        id = "fargelagt-v0-wgs84-del-1-spli-6617ya copy 1"
+                        id = "fargelagt-v0-wgs84-del-1-spli-6617ya"
                     ) { feature, _ ->
                         val roof = makeRoofFromProps(feature.properties, feature.geometry)
                         val wasSelected = selectedRoofIds.contains(roof.fid)
 
                         onRoofClicked(roof) // toggles in ViewModel
 
+                        val current = feature.state.getBooleanState("state") ?: false
+
                         // Update polygon visual state based on new selection
                         feature.setFeatureState(
-                            FeatureState { addBooleanState("state", !wasSelected) }
+                            FeatureState { addBooleanState("state", !current) }
                         )
 
                         // 2) Get the raw geometry and cast to Polygon
@@ -100,7 +102,7 @@ fun MapWithPolygonClick(
         },
         mapViewportState = rememberMapViewportState {
             setCameraOptions {
-                zoom(18.3)
+                zoom(17.7)
                 center(Point.fromLngLat(long, lat))
             }
         }
