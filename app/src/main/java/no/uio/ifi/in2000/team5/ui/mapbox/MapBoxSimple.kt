@@ -63,39 +63,50 @@ fun MapWithPolygonClick(
 ) {
     val context = LocalContext.current
 
+    // List of all rooftop layer IDs
+    val layerIDs = listOf(
+        "roofPart1",
+        "roofPart2",
+        "roofPart3",
+        "roofPart4"
+    )
+
     MapboxMap(
         modifier = Modifier.fillMaxSize(),
         style = {
             GenericStyle(
                 style = "mapbox://styles/gabricd/cmafm8hqw00vq01s3306fh01l",
                 styleState = rememberStyleState {
-                    styleInteractionsState.onLayerClicked(
-                        id = "fargelagt-v0-wgs84-del-1-spli-6617ya"
-                    ) { feature, _ ->
-                        val roof = makeRoofFromProps(feature.properties, feature.geometry)
-                        val wasSelected = selectedRoofIds.contains(roof.fid)
+                    // Register click handler for each layer
+                    layerIDs.forEach { layerId ->
+                        styleInteractionsState.onLayerClicked(
+                            id = layerId
+                        ) { feature, _ ->
+                            // Convert feature to Roof
+                            val roof = makeRoofFromProps(feature.properties, feature.geometry)
+                            val wasSelected = selectedRoofIds.contains(roof.fid)
 
-                        onRoofClicked(roof) // toggles in ViewModel
+                            // Update ViewModel
+                            onRoofClicked(roof)
 
-                        val current = feature.state.getBooleanState("state") ?: false
+                            // Read current boolean state (defaults to false if unset)
+                            val current = feature.state.getBooleanState("state") ?: false
 
-                        // Update polygon visual state based on new selection
-                        feature.setFeatureState(
-                            FeatureState { addBooleanState("state", !current) }
-                        )
+                            // Push negated state to style
+                            feature.setFeatureState(
+                                FeatureState { addBooleanState("state", !current) }
+                            )
 
-                        // 2) Get the raw geometry and cast to Polygon
+                            // UX feedback
+                            val message = if (!wasSelected) {
+                                "Selected roof ID ${roof.fid}"
+                            } else {
+                                "Deselected roof ID ${roof.fid}"
+                            }
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
 
-                        // TODO this is for testing only, remove later
-                        // Show toast
-                        val message = if (!wasSelected) {
-                            "Selected roof ID ${roof.fid}"
-                        } else {
-                            "Deselected roof ID ${roof.fid}"
+                            true // consume the click
                         }
-                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-
-                        true
                     }
                 }
             )
@@ -108,6 +119,7 @@ fun MapWithPolygonClick(
         }
     )
 }
+
 
 
 @Composable
