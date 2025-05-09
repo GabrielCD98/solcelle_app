@@ -108,6 +108,7 @@ dependencies {
 
 
     // this is for testing purposes:
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 
 
     // Compose dependencies, potentially for the autofill UI, dont know really
@@ -137,6 +138,9 @@ dependencies {
 
     implementation (libs.androidx.material.icons.extended)
 
+    //YCharts
+    implementation("androidx.core:core-ktx:1.16.0")
+    implementation ("co.yml:ycharts:2.1.0")
     implementation("org.locationtech.jts:jts-core:1.19.0")
 
     implementation ("androidx.constraintlayout:constraintlayout-compose:1.0.1")
