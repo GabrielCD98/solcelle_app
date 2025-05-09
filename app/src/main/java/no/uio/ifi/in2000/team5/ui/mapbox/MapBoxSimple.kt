@@ -47,7 +47,7 @@ import com.mapbox.maps.extension.compose.style.GenericStyle
 import com.mapbox.maps.extension.compose.style.rememberStyleState
 import com.mapbox.maps.interactions.FeatureState
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
-import no.uio.ifi.in2000.team5.model.Profile.Profile
+import no.uio.ifi.in2000.team5.model.profile.Profile
 import no.uio.ifi.in2000.team5.utility.calculations.area.PanelCalculator
 import org.json.JSONObject
 
