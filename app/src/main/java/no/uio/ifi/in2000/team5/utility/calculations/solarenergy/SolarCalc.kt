@@ -2,8 +2,6 @@ package no.uio.ifi.in2000.team5.utility.calculations.solarenergy
 
 import android.util.Log
 import kotlin.math.cos
-import kotlin.math.exp
-import no.uio.ifi.in2000.team5.data.metWeather.metWeatherRepo
 
 
 object SolarCalc {
@@ -54,12 +52,4 @@ object SolarCalc {
         return Gbeam * cos(theta) + Gdiffuse + Greflected
     }
 
-    // G = Solar radiance (W/m^2) <- varies
-    suspend fun Gbeam(k: Double, Z: Double, lat: String, lon: String, repo: metWeatherRepo): Double {
-        // k = atmospheric attenuation factor (cloud cover)
-        // Go = extraterrestrial solar irradiance = 1361 W/m^2
-        // Z = solar zenith angle (radians) mathea
-        val zenith = repo.getSolarZenith(lat, lon) ?: return 0.0
-        return 1361 * exp(-k * (1 / cos(zenith)))
-    }
 }

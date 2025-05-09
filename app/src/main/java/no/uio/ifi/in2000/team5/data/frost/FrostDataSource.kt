@@ -8,13 +8,11 @@ import io.ktor.client.plugins.auth.providers.BasicAuthCredentials
 import io.ktor.client.plugins.auth.providers.basic
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
-import io.ktor.client.request.parameter
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0SourceListResponse
-import java.net.URLEncoder
 
 class FrostDataSource (
     private val ktorHttpClient: HttpClient = HttpClient {
@@ -86,7 +84,7 @@ class FrostDataSource (
             null
         }
     }
-    // Endre get til fecth ved API-kall
+
     suspend fun getMeanCloudArea(location: String): AddressFrostResponse? {
         //Daily mean cloud cover 01.01.2024 - 01.01.2025
         val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00%3A00%3A00Z%2F2025-01-01T00%3A00%3A00Z&elementids=mean(cloud_area_fraction%20P1D)&stationmunicipalities=${location}"
