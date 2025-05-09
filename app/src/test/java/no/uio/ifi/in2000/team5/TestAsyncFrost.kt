@@ -65,7 +65,7 @@ class TestAsyncFrost {
         //testScheduler is a virtual time scheduler that allows us to control the passage of time in our tests
         //we use it to control the delay of the coroutines
         val start = testScheduler.currentTime //get the current time
-        viewModel.getWeatherData(location)
+        viewModel.getWeatherData()
         //advanseUntilIdle() will run all the coroutines that have been scheduled
         advanceUntilIdle()
         val elapsed = testScheduler.currentTime - start
