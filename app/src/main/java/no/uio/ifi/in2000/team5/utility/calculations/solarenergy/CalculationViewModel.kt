@@ -23,12 +23,12 @@ import java.util.TimeZone
 
 class CalculationViewModel : ViewModel() {
 
-    // En gjenbrukbar UTC-parser
+    //A reusable UTC-parser
     private val sdfUtc = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
 
-    // Tilstandsvariabler for feil og beregnede verdier
+    //State variables for errors and computed values
     var errorMessage = mutableStateOf<String?>(null)
     var averageDailyProduction = mutableStateOf<Double?>(null)
     var hSunValue = mutableStateOf<Double?>(null)
@@ -39,15 +39,15 @@ class CalculationViewModel : ViewModel() {
     var productionDayAfterTomorrow = mutableStateOf<Double?>(null)
     var hourlyProductionList = mutableStateOf<List<HourlyProduction>>(emptyList())
 
-    // Verdi for snø: 0 (ingen snø) til 1 (full blokkering)
+    //Value for snow: 0 (no snow) to 1 (full blockage)
     var currentSnow = mutableStateOf<Double?>(0.0)
 
-    // Panelvalg
+    //Panel selection
     val allPanels = PanelsRepository.panelList
     var selectedPanel = mutableStateOf<SolarPanel>(PanelsRepository.getDefaultPanel())
         private set
 
-    // Årstall for PVGIS
+    //Years for PVGIS
     private val startYear = 2020
     private val endYear = 2020
 
@@ -55,7 +55,7 @@ class CalculationViewModel : ViewModel() {
         selectedPanel.value = panel
     }
 
-    /** Starter alt: henter koordinater, deretter soldata */
+    //Starts alternative: fetch coordinates, then solar data
     @RequiresApi(Build.VERSION_CODES.O)
     fun searchAddress(address: String) {
         errorMessage.value = null
@@ -83,21 +83,21 @@ class CalculationViewModel : ViewModel() {
         Log.d("CalculationVM", "🛰️ fetchSolarData(lat=$lat, lon=$lon) startet")
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                // 1) Hent PVGIS-data
+                // 1) Retrieve PVGIS data
                 val json = PvgisApi.fetchSolarData(lat, lon, startYear, endYear)
-                // 2) Gjennomsnittlig daglig produksjon
+                // 2) Average daily production
                 val avgProd = own_refactoring_SolarCalculationRepository
                     .calculateAverageDailyProduction(json, selectedPanel.value)
 
-                // 3) Hent og berik prognose-liste (timeliste med H_sun)
+                // 3) Fetch and enrich forecast list (hourly timeline with H_sun)
                 val forecast = own_refactoring_SolarCalculationRepository
                     .fetchHourlyForecastWithSun(lat, lon, json)
 
-                // 4) Bruk første element som "nå"-verdi for H_sun
+                // 4) Use the first element as the current value for H_sun
                 val currentHSun = forecast.firstOrNull()?.hSun
                 Log.d("CalculationVM", "H_sun nå (fra forecast) = $currentHSun")
 
-                // 5) Beregn timeproduksjon for alle prognosetimer
+                // 5) Calculate hourly production for all forecast hours
                 val productionList = own_refactoring_SolarCalculationRepository
                     .calculateHourlyProductionList(
                         forecast = forecast,
@@ -106,10 +106,10 @@ class CalculationViewModel : ViewModel() {
                     )
                 Log.d("CalculationVM", "IO: productionList size = ${'$'}{productionList.size}")
 
-                // 6) Summer produksjoner for dag 0,1,2
+                // 6) Sum productions for days 0, 1, 2
                 val (sumRest, sumTomorrow, sumDayAfter) = summarizeProduction(productionList)
 
-                // 7) Oppdater UI-state
+                // 7) Update UI state
                 updateUiStates(avgProd, currentHSun, productionList, sumRest, sumTomorrow, sumDayAfter)
             } catch (e: Exception) {
                 Log.e("CalculationVM", "Feil ved henting av solcelledata", e)
@@ -119,7 +119,7 @@ class CalculationViewModel : ViewModel() {
     }
 
 
-    /** Oppdaterer alle UI-state på Main-tråden */
+    //Updates all UI states on Main thread
     private suspend fun updateUiStates(
         avgProd: Double,
         currentHSun: Double?,
@@ -137,13 +137,13 @@ class CalculationViewModel : ViewModel() {
         productionDayAfterTomorrow.value = sumDayAfter
         hourlyProductionList.value = productionList
 
-        // Sammendrag‐logg
+        //Summary log
         Log.d("CalculationVM", "📈 Oppdatert ${productionList.size} timer med data")
         Log.d("CalculationVM", "👉 Next hour = ${nextHourProductionNY.value} W, Rest of day = ${sumRest} Wh")
         Log.d("CalculationVM", "☀️ productionTomorrow = ${productionTomorrow.value} Wh")
         Log.d("CalculationVM", "☁️ over i morgen = ${productionDayAfterTomorrow.value} Wh")
 
-        // Fullstendig logg av hver timeoppføring
+        //Complete log of each hourly entry
         productionList.forEach { entry ->
             Log.d("CalculationVM",
                 "[${entry.time}] CF=${"%.1f".format(entry.cloudFraction)}, " +
@@ -154,12 +154,12 @@ class CalculationViewModel : ViewModel() {
         }
     }
 
-    /** Viser feilmelding på Main-tråden */
+    //Shows error message on Main thread
     private suspend fun showError(message: String) = withContext(Dispatchers.Main) {
         errorMessage.value = message
     }
 
-    /** Returnerer local midnight + X dager */
+    // Returns local midnight + X days
     private fun midnight(daysAhead: Int = 0): Date = Calendar.getInstance().apply {
         set(Calendar.HOUR_OF_DAY, 0)
         set(Calendar.MINUTE, 0)
@@ -168,7 +168,7 @@ class CalculationViewModel : ViewModel() {
         add(Calendar.DAY_OF_YEAR, daysAhead)
     }.time
 
-    /** Summer productionList over tre døgn-baserte intervaller */
+    // Summarize productionList over three day-based intervals
     private fun summarizeProduction(
         productionList: List<HourlyProduction>
     ): Triple<Double, Double, Double> {

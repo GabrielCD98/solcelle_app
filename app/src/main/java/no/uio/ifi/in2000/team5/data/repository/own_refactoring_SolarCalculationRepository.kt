@@ -7,37 +7,25 @@ import androidx.annotation.RequiresApi
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecast
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecastWithSun
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
-
-import no.uio.ifi.in2000.team5.model.SolarPanel.*
+import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
 import org.json.JSONObject
-import java.util.Calendar
+import java.lang.Math.toRadians
 import kotlin.math.cos
 import kotlin.math.exp
-import java.lang.Math.toRadians
-import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
-/**
- * Repository for solenergiberegninger.
- * Inneholder metoder for å kalkulere daglig produksjon,
- * klar-himmel-irradians og neste time-produksjon.
- */
+//Repository for solar energy calculations.
+//Contains methods for calculating daily production,
+// clear-sky irradiance and next hour production.
 object own_refactoring_SolarCalculationRepository {
 
     // private const val TAG = "LocationForecastRepo"
     private const val TAG = "SolarCalcRepo"
 
-    /**
-     * Kalkulerer gjennomsnittlig daglig produksjon for et solpanel.
-     * Grupperer timelige verdier per dag og tar gjennomsnitt.
-     */
+     //Calculates the average daily production for a solar panel.
+    //Groups hourly values by day and averages them.
     fun calculateAverageDailyProduction(json: JSONObject, panel: SolarPanel): Double {
         val hours = json.getJSONObject("outputs").getJSONArray("hourly")
-        // Henter alle timeobjekter, grupperer på dato (første 8 tegn) og summerer produksjon
+        //Fetches all time objects, groups by date (first 8 characters) and sums production
         return (0 until hours.length())
             .map { hours.getJSONObject(it) }
             .groupBy { it.getString("time").substring(0, 8) }
@@ -54,28 +42,22 @@ object own_refactoring_SolarCalculationRepository {
             .average()
     }
 
-    /**
-     * Beregner klar-himmel-irradians basert på solhøyde (H_sun).
-     * Returnerer 0 hvis sol står under horisonten.
-     */
+    //Calculates clear sky irradiance based on solar altitude (H_sun).
+    //Returns 0 if the sun is below the horizon.
     fun computeIClear(hSun: Double): Double {
         val zenith = 90.0 - hSun
         if (zenith <= 0) return 0.0
         val cosZen = cos(toRadians(zenith)).takeIf { it > 0 } ?: return 0.0
         val m = 1 / cosZen
-        // 1361 er solkonstant, 0.14 er atmosfærisk koeffisient
+        //1361 is the solar constant, 0.14 is the atmospheric coefficient
         return 1361.0 * cosZen * exp(-0.14 * m)
     }
 
-    /**
-     * Beregner effektiv innkommende solenergi med hensyn på skydekke (0–100%).
-     */
+    //Calculates effective incoming solar energy considering cloud cover (0–100%).
     fun computeIncomingSolarEnergy(iClear: Double, cloudFraction: Double): Double =
         iClear * (1 - cloudFraction / 100)
 
-    /**
-     * Kalkulerer produksjon neste time basert på effektive Gi og temperatur.
-     */
+    //Calculates production for the next hour based on effective Gi and temperature.
     fun computeNextHourProduction(
         iClear: Double,
         tempNext: Double,
@@ -86,27 +68,23 @@ object own_refactoring_SolarCalculationRepository {
         return calculateHourlyProduction(effective, tempNext, panel)
     }
 
-    /**
-     * Felles metode for timeproduksjon, brukt av calculateAverageDailyProduction
-     * og computeNextHourProduction.
-     */
+    //Common method for hourly production, used by calculateAverageDailyProduction
+    // and computeNextHourProduction.
     private fun calculateHourlyProduction(gi: Double, temp: Double, panel: SolarPanel): Double =
         panel.area * gi * panel.efficiency * (1 + panel.gamma * (temp - panel.Tref))
 
 
-    /**
-     * Henter solhøyde H_sun for et gitt tidspunkt fra PVGIS-JSON.
-     * @param json PVGIS-svar med "outputs" → "hourly"
-     * @param targetTime ISO-streng nøyaktig slik som i forecast-lista, f.eks. "2025-05-05T21:00:00Z"
-     * @return H_sun i grader, eller null hvis ikke funnet
-     */
+    //Retrieve the solar altitude H_sun for a given time from PVGIS JSON.
+    //@param json PVGIS response with "outputs" -> "hourly"
+    //@param targetTime ISO string exactly as in the forecast list, e.g. "2025-05-05T21:00:00Z"
+    //@return H_sun in degrees, or null if not found
 
     @SuppressLint("DefaultLocale")
     fun getHSunForTime(json: JSONObject, targetTimeIso: String): Double? {
         val hours = json.getJSONObject("outputs").getJSONArray("hourly")
 
-        // Bygg opp PVGIS-format prefix: "YYYYMMDD:HH"
-        // f.eks. ISO "2025-05-06T15:00:00Z" → "20200506:15"
+        //Build the PVGIS-format prefix: "YYYYMMDD:HH"
+        // e.g. ISO "2025-05-06T15:00:00Z" → "20200506:15"
         val year  = 2020
         val month = targetTimeIso.substring(5, 7)
         val day   = targetTimeIso.substring(8, 10)
@@ -115,7 +93,7 @@ object own_refactoring_SolarCalculationRepository {
 
         for (i in 0 until hours.length()) {
             val entry = hours.getJSONObject(i)
-            val time  = entry.getString("time")  // f.eks. "20200506:1511"
+            val time  = entry.getString("time")  // e.g. "20200506:1511"
             if (time.startsWith(target)) {
                 val hSun = entry.optDouble("H_sun", Double.NaN)
                 return if (!hSun.isNaN()) {
@@ -138,11 +116,11 @@ object own_refactoring_SolarCalculationRepository {
         lon: Double,
         jsonObj: JSONObject
     ): List<HourlyForecastWithSun> {
-        // 1) Time-for-time-vær
+        // 1) Time-for-time-weather
         val weatherList: List<HourlyForecast> =
             LocationForecastRepository.getHourlyForecast(lat, lon)
 
-        // 2) Berik med H_sun
+        // 2) Enrich with H_sun
         val enriched = weatherList.mapNotNull { entry ->
             val hSun = getHSunForTime(jsonObj, entry.time)
             if (hSun != null) {
@@ -153,7 +131,7 @@ object own_refactoring_SolarCalculationRepository {
                     hSun = hSun
                 )
             } else {
-                // hopper over om vi ikke finner H_sun for akkurat denne timen
+                //skip if H_sun is not found for that specific hour
                 null
             }
         }
@@ -167,11 +145,8 @@ object own_refactoring_SolarCalculationRepository {
         return enriched
     }
 
-    /**
-     * Tar en liste med HourlyForecastWithSun (time, CF, T, H_sun)
-     * og beregner strømproduksjon per time med gjeldende panel- og snøparametre.
-     */
-
+    //Takes a list of HourlyForecastWithSun (time, CF, T, H_sun)
+    // and calculates hourly power production with current panel and snow parameters.
     fun calculateHourlyProductionList(
         forecast: List<HourlyForecastWithSun>,
         panel: SolarPanel,

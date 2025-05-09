@@ -4,15 +4,13 @@ import android.util.Log
 import no.uio.ifi.in2000.team5.data.Remote.LocationForecastApi
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecast
 
-/**
- * Repository for å hente timevis værdata (skydekke + temperatur).
- */
+
+//Repository for fetching hourly weather data (cloud cover + temperature).
 object LocationForecastRepository {
     private const val TAG = "LocationForecastRepo"
 
-    /**
-     * Henter time-for-time prognose fra LocationForecastApi.
-     */
+
+    //Fetched ${list.size} hourly entries from LocationForecastApi
     suspend fun getHourlyForecast(
         lat: Double,
         lon: Double

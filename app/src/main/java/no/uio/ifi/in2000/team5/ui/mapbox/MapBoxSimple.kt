@@ -2,12 +2,10 @@ package no.uio.ifi.in2000.team5.ui.mapbox
 
 // do not remove unused imports before checking on Markus
 
+
 import android.annotation.SuppressLint
 import android.util.Log
 import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
-
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -35,30 +33,23 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.mapbox.geojson.Feature
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mapbox.geojson.Geometry
 import com.mapbox.geojson.Point
+import com.mapbox.geojson.Polygon
 import com.mapbox.maps.MapboxExperimental
-import com.mapbox.maps.Style // this is needed if we decide to use the default mapbox styles
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.style.GenericStyle
-import com.mapbox.maps.extension.compose.style.MapStyle
 import com.mapbox.maps.extension.compose.style.rememberStyleState
 import com.mapbox.maps.interactions.FeatureState
-import org.json.JSONObject
-
-import com.mapbox.geojson.Polygon
-
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.mapbox.geojson.Geometry
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
 import no.uio.ifi.in2000.team5.model.Profile.Profile
-import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
 import no.uio.ifi.in2000.team5.utility.calculations.area.PanelCalculator
-import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
+import org.json.JSONObject
 
 
 // Launches a Mapbox map focusing on given coordinates, toggles roof selection on polygon click
@@ -133,7 +124,7 @@ fun RoofMapScreen(
     var profileName by remember { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize()) {
-        // Kart-delen
+        //Map section
         Box(Modifier.weight(1f)) {
             MapWithPolygonClick(
                 long = long,
@@ -145,7 +136,7 @@ fun RoofMapScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        // Sliders per takflate i Card
+        //Sliders for roof surfaces in Card
         Column(
             Modifier
                 .weight(1f)
@@ -180,7 +171,7 @@ fun RoofMapScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        // Dropdown for paneltype
+        //Dropdown for panel type
         ExposedDropdownMenuBox(
             expanded = expanded,
             onExpandedChange = { expanded = !expanded },
@@ -216,7 +207,7 @@ fun RoofMapScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        // Profilnavn
+        //Profilename
         OutlinedTextField(
             value = profileName,
             onValueChange = { profileName = it },
@@ -228,10 +219,10 @@ fun RoofMapScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        // Lagre-knapp med full logging
+        //Save button with full logging
         Button(
             onClick = {
-                // Bygg profilen, inkl. lat/long
+                //Build the profile, including lat/long
                 val profile = Profile(
                     name = profileName,
                     panelType = selectedPanel,
@@ -241,7 +232,7 @@ fun RoofMapScreen(
                 )
                 // solarCalcViewModel.setProfile(profile)
 
-                // Logg hele profilen inkl. coords
+                //Log whole profile including coordinates
                 Log.d("ProfileBuild", "Profilnavn: '${profile.name}'")
                 Log.d(
                     "ProfileBuild",
@@ -257,8 +248,8 @@ fun RoofMapScreen(
                     Log.d(
                         "ProfileBuild",
                         "Takflate ${idx + 1}: areal=${"%.2f".format(roof.area)} kvm, " +
-                                "helningMean=${"%.2f".format(roof.helningMean)}, " +
-                                "retningMean=${"%.2f".format(roof.retningMean)}, " +
+                                "slopeMean=${"%.2f".format(roof.slopeMean)}, " +
+                                "directionMean=${"%.2f".format(roof.directionMean)}, " +
                                 "panelCount=$count"
                     )
                 }
@@ -297,11 +288,11 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
     // change to props.optInt() for 0 values if the key is not present
         return Roof(
         fid = props.getInt("FID"),
-        helningMean = props.getDouble("helning_mean"),
-        retningMean = props.getDouble("retning_mean"),
+        slopeMean = props.getDouble("helning_mean"),
+        directionMean = props.getDouble("retning_mean"),
         area = props.getDouble("area"),
         perimeter = props.getDouble("perimeter"),
-        egnethet = props.getDouble("Egnethet"),
+        suitability = props.getDouble("Egnethet"),
         coordPairs = coordPairs,
         panelCount = pCount
     )

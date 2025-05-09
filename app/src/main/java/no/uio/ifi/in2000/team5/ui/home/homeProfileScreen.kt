@@ -1,5 +1,14 @@
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachMoney
@@ -9,26 +18,36 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
-import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
+import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 
-// 1) Ren UI – Content Composable med kun to dynamiske felt
+// 1) Clean UI - Content Composable with only two dynamic fields
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeProfileScreenContent(
     nextHourValue: Double?,
     annualValue: Double?,
-    restOfDayValue: Double?,           // ← ny!
+    restOfDayValue: Double?,           // ← new!
     tomorrowValue: Double?,
     datAfterTomorrowValue: Double?,
     onMenuClick: () -> Unit = {},
@@ -36,7 +55,7 @@ fun HomeProfileScreenContent(
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {}
 ) {
-    // Formater feltene eller vis "Henter data"
+    //Format the fields or display "Fetching data"
     val nextHourText = nextHourValue?.let { "%.2f Wh".format(it) } ?: "Henter data"
     val annualText   = annualValue?.let   { "%.2f Wh".format(it) } ?: "Henter data"
     val restOfDayText = restOfDayValue?.let   { "%.2f Wh".format(it) } ?: "Henter data"
@@ -79,7 +98,7 @@ fun HomeProfileScreenContent(
                 .padding(16.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            // Tittelrad
+            //Title row
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
@@ -96,11 +115,11 @@ fun HomeProfileScreenContent(
             }
             Spacer(Modifier.height(24.dp))
 
-            // Total energi-kort
+            //Total energy card
             EnergyCard()
             Spacer(Modifier.height(24.dp))
 
-            // Forventet produksjon med to dynamiske verdier
+            //Expected production with two dynamic values
             ProductionCard(
                 nextHourProduction  = nextHourText,
                 restOfDay           = restOfDayText,
@@ -115,7 +134,7 @@ fun HomeProfileScreenContent(
 
             Spacer(Modifier.height(24.dp))
 
-            // Knapp til værdata
+            //Button for weather data
             Button(
                 onClick = onWeatherClick,
                 Modifier
@@ -132,7 +151,7 @@ fun HomeProfileScreenContent(
     }
 }
 
-// 2) Container-Composable som henter fra ViewModel
+// 2) Container composable that fetches from ViewModel
 @Composable
 fun HomeProfileScreen(
     dataViewModel: CalculationViewModel,
@@ -141,7 +160,7 @@ fun HomeProfileScreen(
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {}
 ) {
-    // Nå antas nextHourProduction og averageDailyProduction er Double
+    //Now assumes nextHourProduction and averageDailyProduction are Double
     val nextHour: Double? = dataViewModel.nextHourProductionNY.value
     val annual: Double?   = dataViewModel.averageDailyProduction.value
     val tomorrow: Double? = dataViewModel.productionTomorrow.value
@@ -210,7 +229,7 @@ fun ProductionCard(
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            // Overskrift med ikon
+            //Header with icon
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.CalendarToday,
@@ -225,7 +244,7 @@ fun ProductionCard(
             }
             Spacer(Modifier.height(12.dp))
 
-            // Hver linje som egen Row
+            //Each line as its own Row
             ProductionLine(label = "Neste time", value = nextHourProduction)
             ProductionLine(label = "Resten av dagen", value = restOfDay)
             ProductionLine(label = "I morgen", value = tomorrow)
@@ -247,7 +266,7 @@ fun EconomyCard(
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            // Tittelrad med ikon
+            //Title row with icon
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.AttachMoney,
@@ -264,7 +283,7 @@ fun EconomyCard(
 
             Spacer(Modifier.height(12.dp))
 
-            // Hver linje som egen Row med label + verdi
+            //Each line as its own Row with label and value
             ProductionLine(label = "Penger spart", value = moneySaved)
             ProductionLine(label = "Total støtte", value = totalSupport)
         }
@@ -297,7 +316,7 @@ private fun ProductionLine(
 }
 
 
-// 3) Preview på Content – fungerer uten ViewModel
+// 3) Preview Content – works without ViewModel
 @Preview(showBackground = true)
 @Composable
 fun HomeProfileScreenPreview() {

@@ -12,7 +12,7 @@ object LocationForecastApi {
     private val client = OkHttpClient()
 
     /**
-     * Henter time-for-time-prognose og mapper JSON direkte til HourlyForecast.
+     * Fetches hour-by-hour forecast and maps JSON directly to HourlyForecast
      */
     suspend fun fetchHourlyForecast(lat: Double, lon: Double): List<HourlyForecast> {
         val url = "$BASE_URL?lat=$lat&lon=$lon"
