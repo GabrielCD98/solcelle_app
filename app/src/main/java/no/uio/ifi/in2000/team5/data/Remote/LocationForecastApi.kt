@@ -8,7 +8,7 @@ import org.json.JSONObject
 
 object LocationForecastApi {
     private const val TAG = "LocationForecastApi"
-    private const val BASE_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
+    private const val BASE_URL = "https://in2000.api.met.no/weatherapi/locationforecast/2.0/compact"
     private val client = OkHttpClient()
 
     /**
