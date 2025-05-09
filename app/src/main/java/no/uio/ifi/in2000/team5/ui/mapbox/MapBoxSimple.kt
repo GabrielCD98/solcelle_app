@@ -248,8 +248,8 @@ fun RoofMapScreen(
                     Log.d(
                         "ProfileBuild",
                         "Takflate ${idx + 1}: areal=${"%.2f".format(roof.area)} kvm, " +
-                                "helningMean=${"%.2f".format(roof.helningMean)}, " +
-                                "retningMean=${"%.2f".format(roof.retningMean)}, " +
+                                "slopeMean=${"%.2f".format(roof.slopeMean)}, " +
+                                "directionMean=${"%.2f".format(roof.directionMean)}, " +
                                 "panelCount=$count"
                     )
                 }
@@ -288,11 +288,11 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
     // change to props.optInt() for 0 values if the key is not present
         return Roof(
         fid = props.getInt("FID"),
-        helningMean = props.getDouble("helning_mean"),
-        retningMean = props.getDouble("retning_mean"),
+        slopeMean = props.getDouble("helning_mean"),
+        directionMean = props.getDouble("retning_mean"),
         area = props.getDouble("area"),
         perimeter = props.getDouble("perimeter"),
-        egnethet = props.getDouble("Egnethet"),
+        suitability = props.getDouble("Egnethet"),
         coordPairs = coordPairs,
         panelCount = pCount
     )

@@ -18,7 +18,7 @@ class RoofViewModel : ViewModel() {
         }
     }
 
-    /** Oppdaterer panelCount for et tak og logger resultatet. */
+    //Updates the panelCount for a roof and logs the result.
     fun updatePanelCount(fid: Int, count: Int, index: Int) {
         _roofMap[fid]?.let { oldRoof ->
             _roofMap[fid] = oldRoof.copy(panelCount = count)
