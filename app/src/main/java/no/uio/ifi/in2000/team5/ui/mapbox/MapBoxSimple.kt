@@ -97,6 +97,7 @@ fun MapWithPolygonClick(
                                 FeatureState { addBooleanState("state", !current) }
                             )
 
+                            // todo might remove or change boolean value to current
                             // UX feedback
                             val message = if (!wasSelected) {
                                 "Selected roof ID ${roof.fid}"
@@ -308,6 +309,6 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
         perimeter = props.getDouble("perimeter"),
         suitability = props.getDouble("Egnethet"),
         coordPairs = coordPairs,
-        panelCount = pCount
+        panelMaxCount = pCount
     )
 }
