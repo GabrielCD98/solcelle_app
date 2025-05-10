@@ -4,7 +4,6 @@ package no.uio.ifi.in2000.team5.ui.mapbox
 
 
 import android.annotation.SuppressLint
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import com.mapbox.geojson.Geometry
 import com.mapbox.geojson.Point
 import com.mapbox.geojson.Polygon
@@ -48,7 +48,7 @@ import com.mapbox.maps.extension.compose.style.rememberStyleState
 import com.mapbox.maps.interactions.FeatureState
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
-import no.uio.ifi.in2000.team5.model.profile.ProfilesRepository
+import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.utility.calculations.area.PanelCalculator
 import org.json.JSONObject
 
@@ -113,12 +113,12 @@ fun MapWithPolygonClick(
 @SuppressLint("RememberReturnType")
 @Composable
 fun RoofMapScreen(
+    navController: NavController,
     long: Double,
     lat: Double,
     viewModel: RoofViewModel = viewModel(),
 ) {
     val context = LocalContext.current
-
     val sliderValues = remember { mutableStateMapOf<Int, Float>() }
     val panels = PanelsRepository.panelList
     var expanded by remember { mutableStateOf(false) }
@@ -156,7 +156,6 @@ fun RoofMapScreen(
                         Spacer(Modifier.height(4.dp))
                         Text("Areal = ${"%.2f".format(roof.area)} kvm", style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(8.dp))
-
                         val count = sliderValues.getOrPut(roof.fid) { 0f }
                         Text("Valgt antall: ${count.toInt()}", style = MaterialTheme.typography.bodySmall)
                         Slider(
@@ -230,30 +229,11 @@ fun RoofMapScreen(
                 val success = ProfilesRepository.saveProfile(context, profile)
                 if (success) {
                     Toast.makeText(context, "Profil lagret", Toast.LENGTH_SHORT).show()
+                    navController.navigate("profilesList")
                 } else {
                     Toast.makeText(context, "Profilnavn finnes fra før", Toast.LENGTH_SHORT).show()
                 }
-
-                // Logg alle profiler og innhold
-                val allProfiles = ProfilesRepository.loadProfiles(context)
-                allProfiles.forEachIndexed { index, p ->
-                    Log.d(
-                        "ProfilesRepo",
-                        "Profil ${index + 1}: navn='${p.name}', paneltype='${p.panelType.name}', " +
-                                "latitude=${p.latitude}, longitude=${p.longitude}, takflater=${p.roofs.size}"
-                    )
-                    p.roofs.forEachIndexed { ridx, roof ->
-                        Log.d(
-                            "ProfilesRepo",
-                            "Takflate ${ridx + 1} (FID=${roof.fid}): area=${"%.2f".format(roof.area)}, " +
-                                    "helning=${"%.2f".format(roof.slopeMean)}, retning=${"%.2f".format(roof.directionMean)}, " +
-                                    "panelCount=${roof.panelCount}"
-                        )
-                    }
-                }
-
-                // Eksisterende logging
-                Log.d("ProfileBuild", "Profilnavn: '${profile.name}'")
+                // Logg eksisterende profiler...
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -263,7 +243,6 @@ fun RoofMapScreen(
         }
     }
 }
-
 
 
 // this returns a Roof object from a JSONObject and Geometry with all properties

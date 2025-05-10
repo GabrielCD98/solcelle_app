@@ -26,6 +26,8 @@ import no.uio.ifi.in2000.team5.ui.search.SearchViewModel
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 import no.uio.ifi.in2000.team5.ui.home.WeatherDataScreen
+import no.uio.ifi.in2000.team5.ui.profile.ProfileListScreen
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,11 +51,14 @@ class MainActivity : ComponentActivity() {
                             // eller: SearchScreenAddress(viewModel = viewModel()) om du vil bruke hented ViewModel
                         }
 
-                        composable("map/{lat}/{lng}") { backStack ->
-                            // Hent koords (strings -> Double)
-                            val lat = backStack.arguments?.getString("lat")!!.toDouble()
-                            val lng = backStack.arguments?.getString("lng")!!.toDouble()
-                            RoofMapScreen(long = lng, lat = lat)
+                        composable("map/{lat}/{lng}") { backStackEntry ->
+                            val lat = backStackEntry.arguments?.getString("lat")!!.toDouble()
+                            val lng = backStackEntry.arguments?.getString("lng")!!.toDouble()
+                            RoofMapScreen(navController, lng, lat)
+                        }
+
+                        composable("profilesList") {
+                            ProfileListScreen(navController)
                         }
 
                         // HovedSkjerm???
