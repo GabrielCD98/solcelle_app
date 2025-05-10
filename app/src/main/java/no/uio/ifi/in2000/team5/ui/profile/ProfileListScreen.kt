@@ -10,6 +10,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -79,6 +80,9 @@ fun ProfileListScreen(navController: NavController) {
                                 Toast.makeText(context, "Kunne ikke slette", Toast.LENGTH_SHORT).show()
                             }
                         },
+                        onClick = {
+                            navController.navigate("homeProfileScreen/${profile.name}")
+                        },
                         index = index,
                         hazeState = hazeState
                     )
@@ -110,7 +114,8 @@ private fun AnimatedProfileItem(
     profile: Profile,
     onDelete: () -> Unit,
     index: Int,
-    hazeState: HazeState
+    hazeState: HazeState,
+    onClick: () -> Unit,
 ) {
     val visibleState = remember {
         MutableTransitionState(false).apply { targetState = true }
@@ -125,7 +130,8 @@ private fun AnimatedProfileItem(
         ProfileItem(
             profile = profile,
             onDelete = onDelete,
-            hazeState = hazeState
+            hazeState = hazeState,
+            onClick  = onClick,
         )
     }
 }
@@ -134,7 +140,8 @@ private fun AnimatedProfileItem(
 private fun ProfileItem(
     profile: Profile,
     onDelete: () -> Unit,
-    hazeState: HazeState
+    hazeState: HazeState,
+    onClick: () -> Unit,
 ) {
     val boxShape = RoundedCornerShape(16.dp)
     val borderColor = Color.White.copy(alpha = 0.2f)
@@ -148,6 +155,7 @@ private fun ProfileItem(
             .background(Color(0xFF010634).copy(alpha = 0.6f))
             .border(BorderStroke(1.dp, borderColor), boxShape)
             .padding(horizontal = 16.dp, vertical = 12.dp)
+            .clickable { onClick() }
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(

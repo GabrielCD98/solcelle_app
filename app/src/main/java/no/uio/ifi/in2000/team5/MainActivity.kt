@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.team5
 
-import HomeProfileScreen
+
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -13,12 +13,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
+import no.uio.ifi.in2000.team5.ui.home.HomeProfileScreen
 
 
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen
@@ -34,63 +39,90 @@ class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val frostModel: FrostViewModel by viewModels()
-        val searchModel: SearchViewModel by viewModels()
-        val dataViewModel: CalculationViewModel by viewModels() // Opprett no.uio.ifi.in2000.team5.utility.calculations.solarenergy.DataViewModel-instansen
+
+        // Legg viewModels som klasse-props
+        val frostModel: FrostViewModel           by viewModels()
+        val searchModel: SearchViewModel         by viewModels()
+        val dataViewModel: CalculationViewModel  by viewModels()
+
         enableEdgeToEdge()
+
         setContent {
             Team5_solcellerTheme {
-                //MapWithPolygonClick(10.757933,59.911491) SearchScreenAddress();
-
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val navController = rememberNavController()
-                    NavHost(
 
-                        navController = navController, startDestination = "SearchScreenAddress"
+                    NavHost(
+                        navController = navController,
+                        startDestination = "SearchScreenAddress"
                     ) {
-                        // HovedSkjerm???
+                        // 1) Adresse‐søke‐skjerm
                         composable("SearchScreenAddress") {
-                            SearchScreenAddress(navController, searchModel,frostModel)
-                            // eller: SearchScreenAddress(viewModel = viewModel()) om du vil bruke hented ViewModel
+                            SearchScreenAddress(
+                                navController  = navController,
+                                viewModel      = searchModel,
+                                frostModel = frostModel
+                            )
                         }
 
-                        composable("map/{lat}/{lng}") { backStackEntry ->
-                            val lat = backStackEntry.arguments?.getString("lat")!!.toDouble()
-                            val lng = backStackEntry.arguments?.getString("lng")!!.toDouble()
+                        // 2) Kart‐skjerm med lat/lng
+                        composable(
+                            route = "map/{lat}/{lng}",
+                            arguments = listOf(
+                                navArgument("lat") { type = NavType.StringType },
+                                navArgument("lng") { type = NavType.StringType }
+                            )
+                        ) { backStackEntry ->
+                            val lat = backStackEntry.arguments!!
+                                .getString("lat")!!.toDouble()
+                            val lng = backStackEntry.arguments!!
+                                .getString("lng")!!.toDouble()
                             RoofMapScreen(navController, lng, lat)
                         }
 
+                        // 3) Profil‐liste‐skjerm
                         composable("profilesList") {
                             ProfileListScreen(navController)
                         }
 
-                        // HovedSkjerm???
+                        // 4) HomeProfile med profileName‐arg
+                        composable(
+                            route = "homeProfileScreen/{profileName}",
+                            arguments = listOf(
+                                navArgument("profileName") { type = NavType.StringType }
+                            )
+                        ) { backStackEntry ->
+                            val profileName = backStackEntry.arguments!!
+                                .getString("profileName")!!
 
-                        // DataInfoSkjerm
-                        composable("WeatherScreen"){
-                            WeatherDataScreen(frostModel)
-                        }
+                            // Slik initialiserer du per-tak-beregningen:
+                            LaunchedEffect(profileName) {
+                                dataViewModel.calculatePerRoof(profileName)
+                            }
 
-                        // ProfilSkjermen
-                        composable("homeProfileScreen"){
+                            // Vis HomeProfileScreen‐UI
                             HomeProfileScreen(
-                                dataViewModel = dataViewModel,
+                                dataViewModel  = dataViewModel,
                                 onWeatherClick = {
                                     frostModel.getWeatherData()
-                                    navController.navigate("WeatherScreen") },
-                                onHomeClick = { navController.navigate("HomeScreen") })
-
+                                    navController.navigate("WeatherScreen")
+                                },
+                                onHomeClick    = {
+                                    navController.navigate("profilesList")
+                                }
+                            )
                         }
 
-                        // VærdataSkjermen
-
+                        // 5) Værdata‐skjerm
+                        composable("WeatherScreen") {
+                            WeatherDataScreen(frostModel)
+                        }
                     }
                 }
             }
         }
     }
 }
-
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
     Text(

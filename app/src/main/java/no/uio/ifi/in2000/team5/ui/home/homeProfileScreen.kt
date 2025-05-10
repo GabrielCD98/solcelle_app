@@ -1,14 +1,6 @@
+package no.uio.ifi.in2000.team5.ui.home
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachMoney
@@ -18,20 +10,12 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,27 +25,22 @@ import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 
-// 1) Clean UI - Content Composable with only two dynamic fields
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeProfileScreenContent(
-    nextHourValue: Double?,
-    annualValue: Double?,
-    restOfDayValue: Double?,           // ← new!
-    tomorrowValue: Double?,
-    datAfterTomorrowValue: Double?,
+    nextHourValue: String,
+    restOfDayValue: String,
+    tomorrowValue: String,
+    dayAfterTomorrowValue: String,
+    annualValue: String,
+    roofOptions: List<String>,
+    selectedRoof: String,
+    onRoofSelected: (String) -> Unit,
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {}
 ) {
-    //Format the fields or display "Fetching data"
-    val nextHourText = nextHourValue?.let { "%.2f Wh".format(it) } ?: "Henter data"
-    val annualText   = annualValue?.let   { "%.2f Wh".format(it) } ?: "Henter data"
-    val restOfDayText = restOfDayValue?.let   { "%.2f Wh".format(it) } ?: "Henter data"
-    val tomorrowText = tomorrowValue?.let   { "%.2f Wh".format(it) } ?: "Henter data"
-    val afterTomorrowText = datAfterTomorrowValue?.let   { "%.2f Wh".format(it) } ?: "Henter data"
-
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -92,13 +71,13 @@ fun HomeProfileScreenContent(
         containerColor = Color(0xFF2196F3)
     ) { innerPadding ->
         Column(
-            Modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            //Title row
+            // Header row
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
@@ -115,29 +94,60 @@ fun HomeProfileScreenContent(
             }
             Spacer(Modifier.height(24.dp))
 
-            //Total energy card
+            // Dropdown for roof selection
+            var expanded by remember { mutableStateOf(false) }
+            ExposedDropdownMenuBox(
+                expanded = expanded,
+                onExpandedChange = { expanded = !expanded },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                TextField(
+                    value = selectedRoof,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Velg takflate") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    colors = ExposedDropdownMenuDefaults.textFieldColors(),
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth()
+                )
+                ExposedDropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
+                    roofOptions.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option) },
+                            onClick = {
+                                onRoofSelected(option)
+                                expanded = false
+                            }
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+
             EnergyCard()
             Spacer(Modifier.height(24.dp))
 
-            //Expected production with two dynamic values
             ProductionCard(
-                nextHourProduction  = nextHourText,
-                restOfDay           = restOfDayText,
-                tomorrow            = tomorrowText,
-                dayAfterTomorrow = afterTomorrowText,
-                annual              = annualText,
-                modifier            = Modifier.fillMaxWidth()
+                nextHourProduction = nextHourValue,
+                restOfDay = restOfDayValue,
+                tomorrow = tomorrowValue,
+                dayAfterTomorrow = dayAfterTomorrowValue,
+                annual = annualValue,
+                modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(24.dp))
 
             EconomyCard()
-
             Spacer(Modifier.height(24.dp))
 
-            //Button for weather data
             Button(
                 onClick = onWeatherClick,
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC107), contentColor = Color.Black),
@@ -151,7 +161,6 @@ fun HomeProfileScreenContent(
     }
 }
 
-// 2) Container composable that fetches from ViewModel
 @Composable
 fun HomeProfileScreen(
     dataViewModel: CalculationViewModel,
@@ -160,33 +169,70 @@ fun HomeProfileScreen(
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {}
 ) {
-    //Now assumes nextHourProduction and averageDailyProduction are Double
-    val nextHour: Double? = dataViewModel.nextHourProductionNY.value
-    val annual: Double?   = dataViewModel.averageDailyProduction.value
-    val tomorrow: Double? = dataViewModel.productionTomorrow.value
-    val dayAfterTomorrow: Double? = dataViewModel.productionDayAfterTomorrow.value
-    val restOfDay = dataViewModel.productionRestOfDay.value
+    // Collect data from ViewModel
+    val summaries = dataViewModel.roofSummaries.value
+    val productions = dataViewModel.roofProductions.value
+
+    // Dropdown options: "Alle" + "Tak <id>"
+    val options = listOf("Alle") + summaries.map { "Tak ${it.roofId}" }
+    var selected by remember { mutableStateOf("Alle") }
+
+    // Compute values based on selection
+    val nextHour = when (selected) {
+        "Alle" -> dataViewModel.nextHourProductionNY.value
+        else -> productions.find { "Tak ${it.roofId}" == selected }
+            ?.hourly?.firstOrNull()?.productionW
+    }
+    val totalWhAllRoofs = productions.sumOf { it.totalWh }
+    val restOfDay = when (selected) {
+        "Alle" -> dataViewModel.productionRestOfDay.value
+        else -> productions.find { "Tak ${it.roofId}" == selected }
+            ?.totalWh?.let { roofWh ->
+                dataViewModel.productionRestOfDay.value?.let { totalRest ->
+                    totalRest * (roofWh / totalWhAllRoofs)
+                }
+            }
+    }
+    val tomorrow = when (selected) {
+        "Alle" -> dataViewModel.productionTomorrow.value
+        else -> productions.find { "Tak ${it.roofId}" == selected }
+            ?.totalWh?.let { roofWh ->
+                dataViewModel.productionTomorrow.value?.let { totalTom ->
+                    totalTom * (roofWh / totalWhAllRoofs)
+                }
+            }
+    }
+    val dayAfter = when (selected) {
+        "Alle" -> dataViewModel.productionDayAfterTomorrow.value
+        else -> productions.find { "Tak ${it.roofId}" == selected }
+            ?.totalWh?.let { roofWh ->
+                dataViewModel.productionDayAfterTomorrow.value?.let { totalAfter ->
+                    totalAfter * (roofWh / totalWhAllRoofs)
+                }
+            }
+    }
+    val annual = dataViewModel.averageDailyProduction.value
 
     HomeProfileScreenContent(
-        nextHourValue   = nextHour,
-        restOfDayValue    = restOfDay,
-        tomorrowValue = tomorrow,
-        annualValue     = annual,
-        datAfterTomorrowValue = dayAfterTomorrow,
-        onMenuClick     = onMenuClick,
+        nextHourValue = nextHour?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        restOfDayValue = restOfDay?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        tomorrowValue = tomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        dayAfterTomorrowValue = dayAfter?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        annualValue = annual?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        roofOptions = options,
+        selectedRoof = selected,
+        onRoofSelected = { selected = it },
+        onMenuClick = onMenuClick,
         onSettingsClick = onSettingsClick,
-        onWeatherClick  = onWeatherClick,
-        onHomeClick     = onHomeClick
+        onWeatherClick = onWeatherClick,
+        onHomeClick = onHomeClick
     )
 }
-
-
 
 @Composable
 private fun EnergyCard(modifier: Modifier = Modifier) {
     Card(
-        modifier = modifier
-            .fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
@@ -215,11 +261,10 @@ private fun EnergyCard(modifier: Modifier = Modifier) {
 
 @Composable
 fun ProductionCard(
-    nextHourProduction: String = "25kWh",
+    nextHourProduction: String = "25 kWh",
     restOfDay: String = "8.5 kWh",
-    nextDays: String = "34.2 kWh",
-    tomorrow: String = "2455 kWh",
-    dayAfterTomorrow: String = "278",
+    tomorrow: String = "24.4 kWh",
+    dayAfterTomorrow: String = "8.0 kWh",
     annual: String = "3,200 kWh",
     modifier: Modifier = Modifier
 ) {
@@ -229,7 +274,6 @@ fun ProductionCard(
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            //Header with icon
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.CalendarToday,
@@ -244,7 +288,6 @@ fun ProductionCard(
             }
             Spacer(Modifier.height(12.dp))
 
-            //Each line as its own Row
             ProductionLine(label = "Neste time", value = nextHourProduction)
             ProductionLine(label = "Resten av dagen", value = restOfDay)
             ProductionLine(label = "I morgen", value = tomorrow)
@@ -266,7 +309,6 @@ fun EconomyCard(
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            //Title row with icon
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.AttachMoney,
@@ -283,7 +325,6 @@ fun EconomyCard(
 
             Spacer(Modifier.height(12.dp))
 
-            //Each line as its own Row with label and value
             ProductionLine(label = "Penger spart", value = moneySaved)
             ProductionLine(label = "Total støtte", value = totalSupport)
         }
@@ -315,22 +356,25 @@ private fun ProductionLine(
     }
 }
 
-
-// 3) Preview Content – works without ViewModel
 @Preview(showBackground = true)
 @Composable
 fun HomeProfileScreenPreview() {
     Team5_solcellerTheme {
         HomeProfileScreenContent(
-            nextHourValue   = 12.34,
-            restOfDayValue  =  8.50,
-            tomorrowValue   = 2344.0,
-            datAfterTomorrowValue = 800.0,
-            annualValue     = 3200.0,
-            onMenuClick     = {},
+            nextHourValue = "12.34 Wh",
+            restOfDayValue = "8.50 Wh",
+            tomorrowValue = "2344.00 Wh",
+            dayAfterTomorrowValue = "800.00 Wh",
+            annualValue = "3200.00 Wh",
+            roofOptions = listOf("Alle", "Tak 1", "Tak 2"),
+            selectedRoof = "Alle",
+            onRoofSelected = {},
+            onMenuClick = {},
             onSettingsClick = {},
-            onWeatherClick  = {},
-            onHomeClick     = {}
+            onWeatherClick = {},
+            onHomeClick = {}
         )
     }
 }
+
+
