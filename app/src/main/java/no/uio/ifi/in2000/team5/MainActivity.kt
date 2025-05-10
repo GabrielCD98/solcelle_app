@@ -1,11 +1,13 @@
 package no.uio.ifi.in2000.team5
 
 import HomeProfileScreen
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -29,6 +31,7 @@ import no.uio.ifi.in2000.team5.ui.home.WeatherDataScreen
 import no.uio.ifi.in2000.team5.ui.profile.ProfileListScreen
 
 class MainActivity : ComponentActivity() {
+    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val frostModel: FrostViewModel by viewModels()

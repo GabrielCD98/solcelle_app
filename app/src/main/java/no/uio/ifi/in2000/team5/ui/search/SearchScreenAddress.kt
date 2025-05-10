@@ -60,7 +60,7 @@ fun SearchScreenAddress(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(id = R.drawable.backgroundsearchadresstwo),
+            painter = painterResource(id = R.drawable.background_search_address),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
