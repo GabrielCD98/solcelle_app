@@ -4,8 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <uses-sdk
-        android:minSdkVersion="24"
-        tools:overrideLibrary="co.yml.charts.components" />
+        android:minSdkVersion="24" />
 
 
     <application
