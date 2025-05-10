@@ -4,8 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <uses-sdk
-        android:minSdkVersion="24"
-        tools:overrideLibrary="co.yml.charts.components" />
+        android:minSdkVersion="24" />
 
 
     <application
@@ -22,8 +21,11 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:label="@string/app_name"
             android:theme="@style/Theme.Team5_solceller">
+
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

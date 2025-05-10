@@ -1,0 +1,30 @@
+Navn:
+Hent gjennomsnittsdata
+Mål:
+Hente og vise gjennomsnittlige værdata som er relevant for installasjon av solcellepanel
+
+Aktør(er):
+Primæraktør: Bruker (sluttbruker av appen)
+
+Pre-betingelser:
+Brukers enhet har tilgang til internett
+
+Hovedflyt:
+- Bruker oppgir adresse
+- bruker trykker "hent værdata"
+- Systemet henter koordinater for adresse
+- systemet henter gjennomsnittlig temperatur, snø og skydekke for 
+det siste året fra API bassert på koordinatene.
+- Systemet returnerer data.
+- Systemet viser data for bruker i en tabell.
+Alternative flyter:
+Alt 1:
+Bruker oppgir ugyldig adrese.
+- Systemet returnerer null
+- bruker får relevant feilmelding.
+Alt 2:
+Systemet kan ikke hente data.
+- Systemet returnerer null
+- bruker får relevant feilmelding.
+Post-Betingelse:
+Bruker har fått tilgang på relevant data på et brukervennlig format. 

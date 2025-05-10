@@ -21,7 +21,7 @@ class RoofViewModel : ViewModel() {
     //Updates the panelCount for a roof and logs the result.
     fun updatePanelCount(fid: Int, count: Int, index: Int) {
         _roofMap[fid]?.let { oldRoof ->
-            _roofMap[fid] = oldRoof.copy(panelCount = count)
+            _roofMap[fid] = oldRoof.copy(panelMaxCount = count)
             Log.d("RoofSelection", "Takflate ${index + 1}: ${count} kvm")
         }
     }

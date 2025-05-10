@@ -18,7 +18,11 @@ firebaseCrashlyticsBuildtools = "3.0.3"
 protoliteWellKnownTypes = "18.0.0"
 navigationRuntimeAndroid = "2.9.0-alpha08"
 navigationCompose = "2.8.9"
+roomCompiler = "2.7.1"
 runtime = "1.0.0-alpha03"
+roomCommonJvm = "2.7.1"
+roomRuntimeAndroid = "2.7.1"
+coreKtxVersion = "1.6.1"
 tvMaterial = "1.0.0"
 
 [libraries]
@@ -29,6 +33,10 @@ haze = { module = "com.github.chrisbanes:Haze", version.ref = "haze" }
 haze-android = { module = "dev.chrisbanes.haze:haze-android", version.ref = "hazeAndroid" }
 haze-jetpack-compose = { module = "dev.chrisbanes.haze:haze-jetpack-compose", version.ref = "hazeJetpackCompose" }
 haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version.ref = "hazeMaterials" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomCompiler" }
+androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomCompiler" }
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomCompiler" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
@@ -51,6 +59,10 @@ androidx-runtime = { group = "androidx.xr.runtime", name = "runtime", version.re
 androidx-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version = "1.4.3" }
 ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
 androidx-tv-material = { group = "androidx.tv", name = "tv-material", version.ref = "tvMaterial" }
+androidx-room-common-jvm = { group = "androidx.room", name = "room-common-jvm", version.ref = "roomCommonJvm" }
+androidx-room-runtime-android = { group = "androidx.room", name = "room-runtime-android", version.ref = "roomRuntimeAndroid" }
+core-ktx = { group = "androidx.test", name = "core-ktx", version.ref = "coreKtxVersion" }
+
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

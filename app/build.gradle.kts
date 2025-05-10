@@ -1,12 +1,14 @@
+val roomVersion = "2.7.1"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-
-    kotlin("plugin.serialization") version "1.9.0" // Oppdater versjonen hvis nødvendig
-
-
+    id("kotlin-kapt") // ✅ Add kapt here
+    kotlin("plugin.serialization") version "1.9.0"
 }
+
+
 
 android {
     namespace = "no.uio.ifi.in2000.team5"
@@ -14,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "no.uio.ifi.in2000.team5"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
@@ -70,7 +72,13 @@ dependencies {
     implementation(libs.androidx.navigation.runtime.android)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.runtime)
+
     implementation(libs.androidx.tv.material)
+
+    implementation(libs.androidx.room.common.jvm)
+    implementation(libs.androidx.room.runtime.android)
+    implementation(libs.core.ktx)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -143,8 +151,18 @@ dependencies {
     implementation("androidx.core:core-ktx:1.16.0")
     implementation ("co.yml:ycharts:2.1.0")
     implementation("org.locationtech.jts:jts-core:1.19.0")
-
     implementation ("androidx.constraintlayout:constraintlayout-compose:1.0.1")
+//Room database
+
+    implementation("androidx.room:room-runtime:$roomVersion")
+    kapt("androidx.room:room-compiler:$roomVersion")
+
+    testImplementation(kotlin("test"))
+
+
+
+
+
 
     // Haze for backdrop-blur
     implementation("dev.chrisbanes.haze:haze-android:0.7.0")

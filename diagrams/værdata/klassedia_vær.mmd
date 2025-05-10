@@ -1,0 +1,50 @@
+classDiagram
+    class FrostViewModel {
+        - EnergyDataRepo repo
+        - MutableStateFlow _uiState
+        - StateFlow uiState
+        - Boolean initialised
+        + getData(place: String): void
+    }
+
+    class FrostRepo {
+        - FrostDataSrc src
+        
+        + calculateSavings(place: String): Double
+        + savingsForNYears(place: String, kwm: Double): Int
+    }
+
+    class FrostDataSource {
+        - HttpClient ktorHttpClient
+        + fetchWeatehrdata(place): List~WeatherResponse~?
+         + fetchMeanCloud(place): List~MonthlyData~?
+        + fetcMeanTemp(place): List~MonthlyData~?
+        + fetchMeanSnow(place): List~MonthlyData~?
+ 
+    }
+
+    class GeoLocDataSrc {
+        - HttpClient ktorHttpClient
+        + fetchCoords(place: String): GeoApiResponse?
+    }
+
+    
+    class GeoApiResponse {
+        + lat 
+        + lon
+    }
+    class WeatherResponse {
+        + observations
+    }
+    class MonthlyData{
+        + monthlyObservations
+    }
+    FrostViewModel --> FrostRepo
+    FrostRepo --> FrostDataSource
+    FrostDataSource --> GeoLocDataSrc
+    FrostDataSource --> MonthlyData
+    FrostDataSource --> MonthlyData
+    GeoLocDataSrc --> GeoApiResponse
+    FrostDataSource --> WeatherResponse
+    
+    
