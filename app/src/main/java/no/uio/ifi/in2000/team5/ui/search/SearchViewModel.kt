@@ -16,48 +16,52 @@ class SearchViewModel : ViewModel() {
 
     private val addressAutofill = AddressAutofill.create(locationProvider = null)
 
+    // contains suggestion objects given from the address autofill
     var suggestions by mutableStateOf<List<AddressAutofillSuggestion>>(emptyList())
         private set
 
-    var selectedPlace by mutableStateOf<String?>(null)
-        private set
     // contains info about the selected place
     var selectedPlace2 by mutableStateOf<LocationInfo?>(null)
         private set
 
-
+    // will be passed as argument to the address autofill suggestion function
     private val addressAutofillOptions = AddressAutofillOptions(
-        language = IsoLanguageCode("no"),
-        countries = listOf(IsoCountryCode("no"))
+        language = IsoLanguageCode("no"), // sets language to Norwegian
+        countries = listOf(IsoCountryCode("no")) // limits suggestions to Norwegian addresses
     )
 
+    // gives address suggestion when the user types in the search bar
     fun onQueryChange(queryText: String) {
+        // only gives suggestions if query is > 2 characters
         if (queryText.length < 2) {
             suggestions = emptyList()
             return
         }
 
         viewModelScope.launch {
+            // create a query object from the text
             val query = Query.create(queryText)
+            // get suggestions from the address autofill based on query and addressAutofillOptions
             val response = addressAutofill.suggestions(query!!, addressAutofillOptions)
             if (response.isValue) {
                 suggestions = response.value.orEmpty()
             }
         }
     }
-
+    // when a suggestion(address) is selected a LocationInfo object is created and saved in the viewModel
+    // then its passed to the map screen to navigate to the right address
     fun onSuggestionSelect(suggestion: AddressAutofillSuggestion) {
         viewModelScope.launch {
             val result = addressAutofill.select(suggestion)
             result.onValue { place ->
-                selectedPlace = "$place"
+
                 selectedPlace2 = suggestion.toLocationInfo(place.coordinate)
                 suggestions = emptyList()
             }
         }
     }
 }
-
+// creates locationInfo
 fun AddressAutofillSuggestion.toLocationInfo(p: Point): LocationInfo {
     // 1) Street + house number
     val addressName = this.name
