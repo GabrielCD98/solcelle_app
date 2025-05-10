@@ -92,17 +92,13 @@ class MainActivity : ComponentActivity() {
                                 navArgument("profileName") { type = NavType.StringType }
                             )
                         ) { backStackEntry ->
-                            val profileName = backStackEntry.arguments!!
-                                .getString("profileName")!!
+                            val profileName = backStackEntry.arguments!!.getString("profileName")!!
 
-                            // Slik initialiserer du per-tak-beregningen:
-                            LaunchedEffect(profileName) {
-                                dataViewModel.calculatePerRoof(profileName)
-                            }
-
-                            // Vis HomeProfileScreen‐UI
                             HomeProfileScreen(
+                                profileName    = profileName,     // ← her
                                 dataViewModel  = dataViewModel,
+                                onMenuClick    = { /* … */ },
+                                onSettingsClick= { /* … */ },
                                 onWeatherClick = {
                                     frostModel.getWeatherData()
                                     navController.navigate("WeatherScreen")

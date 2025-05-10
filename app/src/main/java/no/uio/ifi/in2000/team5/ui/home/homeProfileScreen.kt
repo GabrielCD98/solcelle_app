@@ -11,11 +11,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -77,7 +73,7 @@ fun HomeProfileScreenContent(
                 .padding(16.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            // Header row
+            // Header
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
@@ -94,7 +90,7 @@ fun HomeProfileScreenContent(
             }
             Spacer(Modifier.height(24.dp))
 
-            // Dropdown for roof selection
+            // Dropdown menu
             var expanded by remember { mutableStateOf(false) }
             ExposedDropdownMenuBox(
                 expanded = expanded,
@@ -147,9 +143,7 @@ fun HomeProfileScreenContent(
 
             Button(
                 onClick = onWeatherClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC107), contentColor = Color.Black),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -163,53 +157,49 @@ fun HomeProfileScreenContent(
 
 @Composable
 fun HomeProfileScreen(
+    profileName: String,
     dataViewModel: CalculationViewModel,
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {}
 ) {
-    // Collect data from ViewModel
+    // Trigger kalkulasjon ved profilbytte
+    LaunchedEffect(profileName) {
+        dataViewModel.calculatePerRoof(profileName)
+    }
+
+    // Hent data fra ViewModel
     val summaries = dataViewModel.roofSummaries.value
     val productions = dataViewModel.roofProductions.value
 
-    // Dropdown options: "Alle" + "Tak <id>"
+    // Dropdown-valg: Alle + Tak X
     val options = listOf("Alle") + summaries.map { "Tak ${it.roofId}" }
     var selected by remember { mutableStateOf("Alle") }
 
-    // Compute values based on selection
+    // Beregn visningsverdier
     val nextHour = when (selected) {
         "Alle" -> dataViewModel.nextHourProductionNY.value
-        else -> productions.find { "Tak ${it.roofId}" == selected }
-            ?.hourly?.firstOrNull()?.productionW
+        else    -> productions.find { "Tak ${it.roofId}" == selected }?.hourly?.firstOrNull()?.productionW
     }
-    val totalWhAllRoofs = productions.sumOf { it.totalWh }
+    val totalWhAll = productions.sumOf { it.totalWh }
     val restOfDay = when (selected) {
         "Alle" -> dataViewModel.productionRestOfDay.value
-        else -> productions.find { "Tak ${it.roofId}" == selected }
-            ?.totalWh?.let { roofWh ->
-                dataViewModel.productionRestOfDay.value?.let { totalRest ->
-                    totalRest * (roofWh / totalWhAllRoofs)
-                }
-            }
+        else    -> productions.find { "Tak ${it.roofId}" == selected }?.totalWh?.let { roofWh ->
+            dataViewModel.productionRestOfDay.value?.times(roofWh / totalWhAll)
+        }
     }
     val tomorrow = when (selected) {
         "Alle" -> dataViewModel.productionTomorrow.value
-        else -> productions.find { "Tak ${it.roofId}" == selected }
-            ?.totalWh?.let { roofWh ->
-                dataViewModel.productionTomorrow.value?.let { totalTom ->
-                    totalTom * (roofWh / totalWhAllRoofs)
-                }
-            }
+        else    -> productions.find { "Tak ${it.roofId}" == selected }?.totalWh?.let { roofWh ->
+            dataViewModel.productionTomorrow.value?.times(roofWh / totalWhAll)
+        }
     }
     val dayAfter = when (selected) {
         "Alle" -> dataViewModel.productionDayAfterTomorrow.value
-        else -> productions.find { "Tak ${it.roofId}" == selected }
-            ?.totalWh?.let { roofWh ->
-                dataViewModel.productionDayAfterTomorrow.value?.let { totalAfter ->
-                    totalAfter * (roofWh / totalWhAllRoofs)
-                }
-            }
+        else    -> productions.find { "Tak ${it.roofId}" == selected }?.totalWh?.let { roofWh ->
+            dataViewModel.productionDayAfterTomorrow.value?.times(roofWh / totalWhAll)
+        }
     }
     val annual = dataViewModel.averageDailyProduction.value
 
@@ -238,34 +228,23 @@ private fun EnergyCard(modifier: Modifier = Modifier) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Bolt,
-                    contentDescription = "Energi-ikon",
-                    tint = Color(0xFFFFA000),
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Total energi produsert",
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Icon(Icons.Default.Bolt, contentDescription = null, tint = Color(0xFFFFA000), modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Total energi produsert", style = MaterialTheme.typography.bodyMedium)
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "2,450 kWh",
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Spacer(Modifier.height(8.dp))
+            Text("2,450 kWh", style = MaterialTheme.typography.headlineMedium)
         }
     }
 }
 
 @Composable
 fun ProductionCard(
-    nextHourProduction: String = "25 kWh",
-    restOfDay: String = "8.5 kWh",
-    tomorrow: String = "24.4 kWh",
-    dayAfterTomorrow: String = "8.0 kWh",
-    annual: String = "3,200 kWh",
+    nextHourProduction: String,
+    restOfDay: String,
+    tomorrow: String,
+    dayAfterTomorrow: String,
+    annual: String,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -275,24 +254,16 @@ fun ProductionCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.CalendarToday,
-                    contentDescription = "Kalender-ikon",
-                    modifier = Modifier.size(24.dp)
-                )
+                Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "Forventet produksjon",
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Text("Forventet produksjon", style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.height(12.dp))
-
-            ProductionLine(label = "Neste time", value = nextHourProduction)
-            ProductionLine(label = "Resten av dagen", value = restOfDay)
-            ProductionLine(label = "I morgen", value = tomorrow)
-            ProductionLine(label = "Over i morgen", value = dayAfterTomorrow)
-            ProductionLine(label = "Årlig Gjennomsnitt", value = annual)
+            ProductionLine("Neste time", nextHourProduction)
+            ProductionLine("Resten av dagen", restOfDay)
+            ProductionLine("I morgen", tomorrow)
+            ProductionLine("Over i morgen", dayAfterTomorrow)
+            ProductionLine("Årlig Gjennomsnitt", annual)
         }
     }
 }
@@ -310,49 +281,26 @@ fun EconomyCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.AttachMoney,
-                    contentDescription = "Penge-ikon",
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(24.dp)
-                )
+                Icon(Icons.Default.AttachMoney, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "Økonomisk oversikt",
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Text("Økonomisk oversikt", style = MaterialTheme.typography.bodyMedium)
             }
-
             Spacer(Modifier.height(12.dp))
-
-            ProductionLine(label = "Penger spart", value = moneySaved)
-            ProductionLine(label = "Total støtte", value = totalSupport)
+            ProductionLine("Penger spart", moneySaved)
+            ProductionLine("Total støtte", totalSupport)
         }
     }
 }
 
 @Composable
-private fun ProductionLine(
-    label: String,
-    value: String
-) {
+private fun ProductionLine(label: String, value: String) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodySmall.copy(
-                fontWeight = FontWeight.Bold
-            )
-        )
+        Text(label, style = MaterialTheme.typography.bodySmall)
+        Text(value, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
     }
 }
 
