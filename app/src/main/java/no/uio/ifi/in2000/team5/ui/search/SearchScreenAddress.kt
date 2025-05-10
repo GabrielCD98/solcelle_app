@@ -19,13 +19,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.mapbox.search.autofill.AddressAutofillSuggestion
@@ -33,7 +36,19 @@ import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 
 @Composable
 fun SearchScreenAddress(navController: NavHostController, viewModel: SearchViewModel = viewModel(),frostModel: FrostViewModel) {
-                    var query by remember { mutableStateOf("") }
+
+                    // todo if time pass this to the viewmodel
+                    var query by rememberSaveable { mutableStateOf("") }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // resets state when navigating away from the screen
+    DisposableEffect(lifecycleOwner) {
+        onDispose {
+            // Dette kjører når du navigerer vekk
+            query = ""
+
+        }
+    }
 
                     // Use BoxWithConstraints to get the total available height
                     BoxWithConstraints(
