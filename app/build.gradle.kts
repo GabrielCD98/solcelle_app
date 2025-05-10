@@ -70,6 +70,7 @@ dependencies {
     implementation(libs.androidx.navigation.runtime.android)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.runtime)
+    implementation(libs.androidx.tv.material)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -144,6 +145,19 @@ dependencies {
     implementation("org.locationtech.jts:jts-core:1.19.0")
 
     implementation ("androidx.constraintlayout:constraintlayout-compose:1.0.1")
+
+    // Haze for backdrop-blur
+    implementation("dev.chrisbanes.haze:haze-android:0.7.0")
+    implementation("dev.chrisbanes.haze:haze-jetpack-compose:0.7.0")
+    implementation("dev.chrisbanes.haze:haze-materials:0.7.0")
+
+    // Ktor serialization om du trenger det
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.1")
+
+
+
+
+
 
 
 

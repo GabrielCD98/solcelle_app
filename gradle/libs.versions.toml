@@ -1,5 +1,10 @@
 [versions]
 agp = "8.8.2"
+githubCoreKtx = "2.0.2-alpha"
+haze = "1.6.0"
+hazeAndroid = "1.6.0-beta03"
+hazeJetpackCompose = "0.7.0"
+hazeMaterials = "1.6.0"
 kotlin = "2.0.0"
 coreKtx = "1.15.0"
 junit = "4.13.2"
@@ -14,10 +19,16 @@ protoliteWellKnownTypes = "18.0.0"
 navigationRuntimeAndroid = "2.9.0-alpha08"
 navigationCompose = "2.8.9"
 runtime = "1.0.0-alpha03"
+tvMaterial = "1.0.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-ui-text = { module = "androidx.compose.ui:ui-text" }
+core-ktx = { module = "com.github.prime-zs.toolkit:core-ktx", version.ref = "githubCoreKtx" }
+haze = { module = "com.github.chrisbanes:Haze", version.ref = "haze" }
+haze-android = { module = "dev.chrisbanes.haze:haze-android", version.ref = "hazeAndroid" }
+haze-jetpack-compose = { module = "dev.chrisbanes.haze:haze-jetpack-compose", version.ref = "hazeJetpackCompose" }
+haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version.ref = "hazeMaterials" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
@@ -39,6 +50,7 @@ androidx-navigation-compose = { group = "androidx.navigation", name = "navigatio
 androidx-runtime = { group = "androidx.xr.runtime", name = "runtime", version.ref = "runtime" }
 androidx-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version = "1.4.3" }
 ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
+androidx-tv-material = { group = "androidx.tv", name = "tv-material", version.ref = "tvMaterial" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
