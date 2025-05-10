@@ -1,0 +1,16 @@
+
+graph TD
+    actorUser([Bruker]) 
+
+    usecase1([oppgi adresse])
+    usecase3([Henter gjennomsnittsdata])
+    usecase4([Viser gj. temp,snø og skydekke])
+    usecase5([Feilmelding om data ikke finnes])
+    usecase6([Melding dersom ugyldig adresse])
+
+    actorUser --> usecase1
+    actorUser --> usecase2
+    actorUser --> usecase3
+    usecase3 --> usecase5
+    usecase3 --> usecase4
+    usecase4 --> usecase6
