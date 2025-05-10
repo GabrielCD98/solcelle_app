@@ -1,0 +1,55 @@
+Navn:
+Beregn antall år til  solcellepanel blir lønnsomt
+
+Mål:
+Brukeren ønsker å finne ut hvor mange år det vil ta før en investering i solcellepanel blir lønnsom basert på område og størrelse på panel.
+
+Aktør(er):
+Primær aktør: Bruker (sluttbruker av appen)
+
+Pre-betingelser:
+
+Brukeren har tilgang til internett.
+
+Det finnes tilgjengelige strømpris- og forbruksdata for valgt område.
+
+Hovedflyt:
+
+Systemet ber brukeren oppgi ønsket areal for solcellepanel i kvadratmeter (kvm).
+
+Brukeren taster inn ønsket areal.
+
+Systemet ber brukeren velge sitt geografiske område.
+
+Brukeren velger område.
+
+Brukeren trykker på "Finn antall år".
+
+Systemet henter strømprisdata for valgt område.
+
+
+Systemet beregner hvor mye strøm panelene kan dekke og penger spart per år.
+
+Systemet sammenligner spart beløp med installasjonskostnad og finner hvor mange år som kreves før investeringen blir lønnsom.
+
+Systemet returnerer resultatet til brukergrensesnittet.
+
+Brukeren får opp resultatet:
+
+Dersom antall år er mindre enn 100, vises: "Ditt solcellepanel vil være lønnsomt om X år".
+
+Dersom tallet er 100 eller mer, vises: "Solcellepanel vil ikke være lønnsomt i dette området".
+
+Alternative flyter:
+
+A1: Brukeren skriver inn 0 i arealfeltet
+
+1a. Systemet avbryter videre beregning og returnerer "0 år".
+
+A2: Ekstern API-feil
+
+6a/7a. Hvis systemet ikke klarer å hente nødvendige data, vises en feilmelding eller standardbeskjed om at data ikke er tilgjengelig.
+
+Post-Betingelse:
+Brukeren har mottatt en indikasjon på om investeringen i solcellepanel er økonomisk gunstig eller ikke.
+

@@ -1,0 +1,20 @@
+%% Aktivitetsdiagram værdata
+flowchart TD
+    A[Start] --> B[Ber bruker oppgi adresse]
+    B --> C[bruker oppgir adresse]
+    C --> D[Bruker trykker 'Hent værdata']
+    D --> E{Ugyldig adresse}
+    E -- Ja --> F[Return]
+    E -- Nei --> G[henter værdata fra API]
+    
+    G --> H{Data finnes ikke}
+    H -- Ja --> I[Return null]
+    H -- Nei --> J[henter værdata fra API]
+    
+    J --> K[resultat Formateres til månedlige gjennomsnitt]
+    K --> L[resultat vises til bruker]
+    L --> M[End]
+    F --> M
+    I --> M
+
+

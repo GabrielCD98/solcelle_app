@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant User
+    participant HomeScreen
+    participant WeatherScreen
+    participant FrostViewModel
+    participant FrostRepo
+    participant FrostDataSource
+    participant posApi as "posApi (geokoding)"
+    participant frostAPI as "frost.met.no"
+
+    User ->> HomeScreen: Input adresse
+    User ->> HomeScreen: Klikk "Hent værdata"
+    HomeScreen ->> FrostViewModel: getData(place)
+    FrostViewModel ->> FrostRepo: getData(place)
+    
+    alt Adresse finnes ikke
+        FrostRepo -->> FrostViewModel: return null
+    else Gyldig adresse
+        FrostRepo ->> FrostDataSource: fetchMeanTemp(place)
+        FrostRepo ->> FrostDataSource: fetchMeanCloud(place)
+        FrostRepo ->> FrostDataSource: fetchMeanSnow(place)
+        
+        FrostDataSource ->> posApi: GET koordinater
+        posApi -->> FrostDataSource: JSON med koordinater
+        FrostDataSource ->> frostAPI: GET værdata
+        frostAPI -->> FrostDataSource: JSON List<MetAPIResponse>
+        FrostDataSource -->> FrostRepo: Return liste med observasjoner
+        FrostRepo ->> FrostViewModel: Returnerte data
+        FrostViewModel ->> FrostViewModel: Oppdatere UI state
+    end
+
+    FrostViewModel ->> WeatherScreen: Oppdatere UI
+    WeatherScreen -->> User: Viser gjennomsnittsdata
