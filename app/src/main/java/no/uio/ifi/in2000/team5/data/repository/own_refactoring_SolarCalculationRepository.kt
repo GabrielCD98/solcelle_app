@@ -70,7 +70,7 @@ object own_refactoring_SolarCalculationRepository {
 
     //Common method for hourly production, used by calculateAverageDailyProduction
     // and computeNextHourProduction.
-    private fun calculateHourlyProduction(gi: Double, temp: Double, panel: SolarPanel): Double =
+    fun calculateHourlyProduction(gi: Double, temp: Double, panel: SolarPanel): Double =
         panel.area * gi * panel.efficiency * (1 + panel.gamma * (temp - panel.Tref))
 
 

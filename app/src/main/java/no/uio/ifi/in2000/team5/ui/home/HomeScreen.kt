@@ -1,4 +1,4 @@
-/*
+package no.uio.ifi.in2000.team5.ui.home/*
 package no.uio.ifi.in2000.team5.ui.home
 
 import androidx.compose.foundation.layout.*

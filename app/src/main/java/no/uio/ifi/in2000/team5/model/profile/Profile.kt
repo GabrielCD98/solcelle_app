@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team5.model.Profile
+package no.uio.ifi.in2000.team5.model.profile
 import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
 import no.uio.ifi.in2000.team5.ui.mapbox.Roof
 

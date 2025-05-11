@@ -1,0 +1,200 @@
+package no.uio.ifi.in2000.team5.ui.profile
+
+import android.annotation.SuppressLint
+import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
+import dev.chrisbanes.haze.hazeChild
+import no.uio.ifi.in2000.team5.R
+import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
+import no.uio.ifi.in2000.team5.model.profile.Profile
+
+@SuppressLint("UnusedBoxWithConstraintsScope")
+@Composable
+fun ProfileListScreen(navController: NavController) {
+    val context = LocalContext.current
+    var profiles by remember { mutableStateOf(ProfilesRepository.loadProfiles(context)) }
+    val hazeState = remember { HazeState() }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // 1) Bakgrunnsbilde som blur‐kilde
+        Image(
+            painter = painterResource(R.drawable.background_search_address),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .haze(
+                    state = hazeState,
+                    backgroundColor = Color.Transparent
+                )
+        )
+
+        // 2) Overlay‐container
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+            // 2a) Profil‐liste
+            LazyColumn(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .fillMaxWidth()
+            ) {
+                itemsIndexed(profiles, key = { _, p -> p.name }) { index, profile ->
+                    AnimatedProfileItem(
+                        profile = profile,
+                        onDelete = {
+                            val removed = ProfilesRepository.deleteProfile(context, profile.name)
+                            if (removed) {
+                                profiles = ProfilesRepository.loadProfiles(context)
+                            } else {
+                                Toast.makeText(context, "Kunne ikke slette", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onClick = {
+                            navController.navigate("homeProfileScreen/${profile.name}")
+                        },
+                        index = index,
+                        hazeState = hazeState
+                    )
+                }
+            }
+
+            // 2b) Legg til‐knapp
+            Button(
+                onClick = { navController.navigate("SearchScreenAddress") },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 16.dp)
+                    .widthIn(min = 200.dp, max = 300.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF010634).copy(alpha = 0.8f),
+                    contentColor = Color.White
+                ),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
+            ) {
+                Text("Legg til ny profil")
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnimatedProfileItem(
+    profile: Profile,
+    onDelete: () -> Unit,
+    index: Int,
+    hazeState: HazeState,
+    onClick: () -> Unit,
+) {
+    val visibleState = remember {
+        MutableTransitionState(false).apply { targetState = true }
+    }
+    AnimatedVisibility(
+        visibleState = visibleState,
+        enter = slideInHorizontally(
+            initialOffsetX = { fullWidth -> -fullWidth },
+            animationSpec = tween(durationMillis = 300, delayMillis = 100 * index)
+        )
+    ) {
+        ProfileItem(
+            profile = profile,
+            onDelete = onDelete,
+            hazeState = hazeState,
+            onClick  = onClick,
+        )
+    }
+}
+
+@Composable
+private fun ProfileItem(
+    profile: Profile,
+    onDelete: () -> Unit,
+    hazeState: HazeState,
+    onClick: () -> Unit,
+) {
+    val boxShape = RoundedCornerShape(16.dp)
+    val borderColor = Color.White.copy(alpha = 0.2f)
+
+    Box(
+        modifier = Modifier
+            // Blur kun bak denne
+            .hazeChild(state = hazeState)
+            .fillMaxWidth()
+            .clip(boxShape)
+            .background(Color(0xFF010634).copy(alpha = 0.6f))
+            .border(BorderStroke(1.dp, borderColor), boxShape)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .clickable { onClick() }
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = profile.name,
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Panel: ${profile.panelType.name}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.9f)
+            )
+            Text(
+                text = "Takflater: ${profile.roofs.size}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.9f)
+            )
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = onDelete,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .height(40.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF010634).copy(alpha = 0.6f),
+                    contentColor = Color.White
+                ),
+                border = BorderStroke(1.dp, borderColor),
+                elevation = ButtonDefaults.buttonElevation(0.dp)
+            ) {
+                Text("Slett profil")
+            }
+        }
+    }
+}
+
+
+
+
+

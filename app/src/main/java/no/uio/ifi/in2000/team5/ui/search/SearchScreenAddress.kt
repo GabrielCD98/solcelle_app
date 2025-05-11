@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team5.ui.search
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -8,10 +9,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -27,96 +30,80 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.mapbox.search.autofill.AddressAutofillSuggestion
+import no.uio.ifi.in2000.team5.R
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreenAddress(navController: NavHostController, viewModel: SearchViewModel = viewModel(),frostModel: FrostViewModel) {
+fun SearchScreenAddress(
+    navController: NavHostController,
+    viewModel: SearchViewModel = viewModel(),
+    frostModel: FrostViewModel
+) {
+    var query by remember { mutableStateOf("") }
+    // Definer fargen én gang for gjenbruk:
+    val boxBaseColor = Color(0xFF010634)
 
-                    // todo if time pass this to the viewmodel
-                    var query by rememberSaveable { mutableStateOf("") }
-    val lifecycleOwner = LocalLifecycleOwner.current
+    Box(modifier = Modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(id = R.drawable.background_search_address),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
 
-    // resets state when navigating away from the screen
-    DisposableEffect(lifecycleOwner) {
-        onDispose {
-            // Dette kjører når du navigerer vekk
-            query = ""
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+            val availableHeight = maxHeight
+            val searchBarHeight = 56.dp
 
-        }
-    }
-
-                    // Use BoxWithConstraints to get the total available height
-                    BoxWithConstraints(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp)
-                    ) {
-                        val availableHeight = maxHeight
-                        val searchBarHeight = 56.dp // Approximate height of TextField
-
-                        // The search bar is always exactly in the center
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .widthIn(max = 500.dp)
-                                .fillMaxWidth(0.8f)
-                                .height(searchBarHeight)
-                        ) {
-                            TextField(
-                                value = query,
+            // 1) Søke­feltet med #010634
+            TextField(
+                value = query,
                 onValueChange = {
                     query = it
                     frostModel.setLoc(it)
                     viewModel.onQueryChange(it)
                 },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Search places") },
-                singleLine = true
-            )
-        }
-
-        // Suggestions appear below the search bar
-        if (viewModel.suggestions.isNotEmpty()) {
-            val topPadding = (availableHeight / 2) + (searchBarHeight / 2) + 8.dp
-
-            LazyColumn(
                 modifier = Modifier
+                    .align(Alignment.Center)
                     .widthIn(max = 500.dp)
                     .fillMaxWidth(0.8f)
-                    .align(Alignment.TopCenter)
-                    .padding(top = topPadding)
-                    .heightIn(max = availableHeight - topPadding - 16.dp) // Leave space at bottom
-            ) {
-                items(viewModel.suggestions) { suggestion ->
-                    SuggestionAddressItem(suggestion) {
-                        query = suggestion.name
-                        viewModel.onSuggestionSelect(suggestion)
-                    }
-                }
-            }
-        }
+                    .height(searchBarHeight),
+                shape = RoundedCornerShape(8.dp),
+                colors = TextFieldDefaults.textFieldColors(
+                    containerColor          = boxBaseColor.copy(alpha = 0.8f),
+                    cursorColor             = Color.White,
+                    focusedIndicatorColor   = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                ),
+                textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+                placeholder = {
+                    Text("Skriv inn adresse", color = Color.LightGray, fontSize = 16.sp)
+                },
+                singleLine = true
+            )
 
-        // Selected place shown if available
-        viewModel.selectedPlace2?.let {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text("${it.addressName} ${it.latitude} ${it.longitude} ${it.city} ${it.postalCode} ")
-        }
-      ///Should not be here
-      Button(onClick = {
-        navController.navigate("homeProfileScreen")
-    }
-) {Text("Vær og beregninger")}
-        // "Til planlegging" button at the bottom of the screen
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp)
-        ) {
+            // 2) "Finn hus/bolig"-knappen med #010634
             Button(
                 onClick = {
                     viewModel.selectedPlace2?.let { loc ->
@@ -124,43 +111,91 @@ fun SearchScreenAddress(navController: NavHostController, viewModel: SearchViewM
                     }
                 },
                 modifier = Modifier
-                    .widthIn(min = 200.dp, max = 300.dp)
+                    .align(Alignment.Center)
+                    .offset(y = searchBarHeight + 16.dp)
+                    .widthIn(min = 200.dp, max = 300.dp),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = boxBaseColor.copy(alpha = 0.8f),
+                    contentColor   = Color.White
+                )
             ) {
-                Text("Til planlegging")
+                Text("Finn hus/bolig")
+            }
+
+            // 3) Forslagslisten med #010634
+            if (viewModel.suggestions.isNotEmpty()) {
+                val topPadding = (availableHeight / 2) + (searchBarHeight / 2) + 8.dp
+                LazyColumn(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = topPadding)
+                        .widthIn(max = 500.dp)
+                        .fillMaxWidth(0.8f)
+                        .heightIn(max = availableHeight - topPadding - 16.dp)
+                ) {
+                    items(viewModel.suggestions) { suggestion ->
+                        // FIXED: Removed outer box and just using SuggestionAddressItem with minimal spacing
+                        SuggestionAddressItem(suggestion) {
+                            query = suggestion.name
+                            viewModel.onSuggestionSelect(suggestion)
+                        }
+                    }
+                }
+            }
+
+            // 4) Profil-knappen nederst med #010634
+            Button(
+                onClick = { navController.navigate("profilesList") },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 16.dp)
+                    .widthIn(min = 200.dp, max = 300.dp),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = boxBaseColor.copy(alpha = 0.8f),
+                    contentColor   = Color.White
+                )
+            ) {
+                Text("Vis profiler")
             }
         }
     }
 }
+
 
 @Composable
 fun SuggestionAddressItem(
     suggestion: AddressAutofillSuggestion,
     onClick: () -> Unit
 ) {
-    Card(
-        onClick = onClick,
+    // Samme base-farge som resten
+    val boxBaseColor = Color(0xFF010634)
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            .padding(vertical = 0.5.dp) // Minimized spacing between items
+            .background(
+                color = boxBaseColor.copy(alpha = 1f),
+                shape = RoundedCornerShape(2.dp) // Reduced corner radius
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-        ) {
+        Column {
             Text(
                 text = suggestion.name,
-                style = MaterialTheme.typography.titleSmall,
+                fontSize = 16.sp,
+                color = Color.White,
                 maxLines = 1
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(1.dp))
             Text(
                 text = suggestion.formattedAddress,
-                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 14.sp,
+                color = Color.White.copy(alpha = 0.9f),
                 maxLines = 1
             )
         }
     }
 }
-

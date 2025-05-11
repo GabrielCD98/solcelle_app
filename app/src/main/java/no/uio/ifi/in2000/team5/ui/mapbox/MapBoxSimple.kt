@@ -4,7 +4,6 @@ package no.uio.ifi.in2000.team5.ui.mapbox
 
 
 import android.annotation.SuppressLint
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import com.mapbox.geojson.Geometry
 import com.mapbox.geojson.Point
 import com.mapbox.geojson.Polygon
@@ -47,7 +47,8 @@ import com.mapbox.maps.extension.compose.style.GenericStyle
 import com.mapbox.maps.extension.compose.style.rememberStyleState
 import com.mapbox.maps.interactions.FeatureState
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
-import no.uio.ifi.in2000.team5.model.Profile.Profile
+import no.uio.ifi.in2000.team5.model.profile.Profile
+import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.utility.calculations.area.PanelCalculator
 import org.json.JSONObject
 
@@ -123,15 +124,16 @@ fun MapWithPolygonClick(
 
 
 
-@Composable
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("RememberReturnType")
+@Composable
 fun RoofMapScreen(
+    navController: NavController,
     long: Double,
     lat: Double,
     viewModel: RoofViewModel = viewModel(),
-    // solarCalcViewModel: SolarCalcViewModel = viewModel()
 ) {
+    val context = LocalContext.current
     val sliderValues = remember { mutableStateMapOf<Int, Float>() }
     val panels = PanelsRepository.panelList
     var expanded by remember { mutableStateOf(false) }
@@ -139,7 +141,7 @@ fun RoofMapScreen(
     var profileName by remember { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize()) {
-        //Map section
+        // Kart
         Box(Modifier.weight(1f)) {
             MapWithPolygonClick(
                 long = long,
@@ -148,10 +150,9 @@ fun RoofMapScreen(
                 onRoofClicked = viewModel::toggleRoof
             )
         }
-
         Spacer(Modifier.height(8.dp))
 
-        //Sliders for roof surfaces in Card
+        // Sliders
         Column(
             Modifier
                 .weight(1f)
@@ -170,7 +171,6 @@ fun RoofMapScreen(
                         Spacer(Modifier.height(4.dp))
                         Text("Areal = ${"%.2f".format(roof.area)} kvm", style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(8.dp))
-
                         val count = sliderValues.getOrPut(roof.fid) { 0f }
                         Text("Valgt antall: ${count.toInt()}", style = MaterialTheme.typography.bodySmall)
                         Slider(
@@ -183,10 +183,9 @@ fun RoofMapScreen(
                 }
             }
         }
-
         Spacer(Modifier.height(8.dp))
 
-        //Dropdown for panel type
+        // Dropdown for paneltype
         ExposedDropdownMenuBox(
             expanded = expanded,
             onExpandedChange = { expanded = !expanded },
@@ -219,10 +218,9 @@ fun RoofMapScreen(
                 }
             }
         }
-
         Spacer(Modifier.height(8.dp))
 
-        //Profilename
+        // Profilnavn
         OutlinedTextField(
             value = profileName,
             onValueChange = { profileName = it },
@@ -231,13 +229,11 @@ fun RoofMapScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
         )
-
         Spacer(Modifier.height(8.dp))
 
-        //Save button with full logging
+        // Lagre-knapp
         Button(
             onClick = {
-                //Build the profile, including lat/long
                 val profile = Profile(
                     name = profileName,
                     panelType = selectedPanel,
@@ -245,29 +241,14 @@ fun RoofMapScreen(
                     longitude = long,
                     roofs = viewModel.roofMap.values.toList()
                 )
-                // solarCalcViewModel.setProfile(profile)
-
-                //Log whole profile including coordinates
-                Log.d("ProfileBuild", "Profilnavn: '${profile.name}'")
-                Log.d(
-                    "ProfileBuild",
-                    "Adressekoordinater: lat=${profile.latitude}, lon=${profile.longitude}"
-                )
-                Log.d(
-                    "ProfileBuild",
-                    "Valgt paneltype: '${profile.panelType.name}', area=${profile.panelType.area}, " +
-                            "eff=${profile.panelType.efficiency}, gamma=${profile.panelType.gamma}, Tref=${profile.panelType.Tref}"
-                )
-                profile.roofs.forEachIndexed { idx, roof ->
-                    val count = sliderValues[roof.fid]?.toInt() ?: 0
-                    Log.d(
-                        "ProfileBuild",
-                        "Takflate ${idx + 1}: areal=${"%.2f".format(roof.area)} kvm, " +
-                                "slopeMean=${"%.2f".format(roof.slopeMean)}, " +
-                                "directionMean=${"%.2f".format(roof.directionMean)}, " +
-                                "panelCount=$count"
-                    )
+                val success = ProfilesRepository.saveProfile(context, profile)
+                if (success) {
+                    Toast.makeText(context, "Profil lagret", Toast.LENGTH_SHORT).show()
+                    navController.navigate("profilesList")
+                } else {
+                    Toast.makeText(context, "Profilnavn finnes fra før", Toast.LENGTH_SHORT).show()
                 }
+                // Logg eksisterende profiler...
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -277,7 +258,6 @@ fun RoofMapScreen(
         }
     }
 }
-
 
 
 // this returns a Roof object from a JSONObject and Geometry with all properties

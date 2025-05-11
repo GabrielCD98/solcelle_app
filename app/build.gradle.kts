@@ -72,9 +72,13 @@ dependencies {
     implementation(libs.androidx.navigation.runtime.android)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.runtime)
+
+    implementation(libs.androidx.tv.material)
+
     implementation(libs.androidx.room.common.jvm)
     implementation(libs.androidx.room.runtime.android)
     implementation(libs.core.ktx)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -154,6 +158,21 @@ dependencies {
     kapt("androidx.room:room-compiler:$roomVersion")
 
     testImplementation(kotlin("test"))
+
+
+
+
+
+
+    // Haze for backdrop-blur
+    implementation("dev.chrisbanes.haze:haze-android:0.7.0")
+    implementation("dev.chrisbanes.haze:haze-jetpack-compose:0.7.0")
+    implementation("dev.chrisbanes.haze:haze-materials:0.7.0")
+
+    // Ktor serialization om du trenger det
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.1")
+
+
 
 
 
