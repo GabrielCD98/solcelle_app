@@ -1,5 +1,5 @@
 package no.uio.ifi.in2000.team5
-
+import no.uio.ifi.in2000.team5.ui.prices.PriceViewModel
 
 import android.os.Build
 import android.os.Bundle
@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
         val frostModel: FrostViewModel           by viewModels()
         val searchModel: SearchViewModel         by viewModels()
         val dataViewModel: CalculationViewModel  by viewModels()
+        val priceViewModel: PriceViewModel  by viewModels()
 
         enableEdgeToEdge()
 
