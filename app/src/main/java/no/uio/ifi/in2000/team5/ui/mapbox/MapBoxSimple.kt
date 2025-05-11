@@ -289,6 +289,7 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
         perimeter = props.getDouble("perimeter"),
         suitability = props.getDouble("Egnethet"),
         coordPairs = coordPairs,
+        panelCount = pCount,
         panelMaxCount = pCount
     )
 }

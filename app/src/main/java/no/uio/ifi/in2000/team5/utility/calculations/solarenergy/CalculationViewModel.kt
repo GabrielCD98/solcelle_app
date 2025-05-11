@@ -120,7 +120,7 @@ class CalculationViewModel(
 
                 // 4) Beregn timeproduksjon per takflate
                 val perRoofResults = profile.roofs.map { roof ->
-                    val roofArea = roof.panelMaxCount * profile.panelType.area
+                    val roofArea = roof.panelCount * profile.panelType.area
                     val panelForRoof = profile.panelType.copy(area = roofArea)
                     val hourlyList = forecast.map { entry ->
                         val iClear =
