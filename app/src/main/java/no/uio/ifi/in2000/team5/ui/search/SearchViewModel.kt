@@ -13,14 +13,12 @@ import com.mapbox.search.autofill.Query
 import com.mapbox.search.common.IsoCountryCode
 import com.mapbox.search.common.IsoLanguageCode
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger.logCurrentSunAzimuth
+
 
 @RequiresApi(Build.VERSION_CODES.O)
 class SearchViewModel : ViewModel() {
 
-    init {
-        logCurrentSunAzimuth()
-    }
+
 
     private val addressAutofill = AddressAutofill.create(locationProvider = null)
 

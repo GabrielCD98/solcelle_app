@@ -215,31 +215,7 @@ class CalculationViewModel(
      * og oppdaterer UI-state.
      */
     @RequiresApi(Build.VERSION_CODES.O)
-    fun fetchSolarData(
-        lat: Double,
-        lon: Double,
-        panel: SolarPanel
-    ) {
-        Log.d("CalculationVM", "Starter fetchSolarData med panel: $panel")
-        selectedPanel.value = panel
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val json = PvgisApi.fetchSolarData(lat, lon, startYear, endYear)
-                val avgProd = own_refactoring_SolarCalculationRepository.calculateAverageDailyProduction(json, panel)
-                val forecast = own_refactoring_SolarCalculationRepository.fetchHourlyForecastWithSun(lat, lon, json)
-                val currentHSun = forecast.firstOrNull()?.hSun
-                val productionList = own_refactoring_SolarCalculationRepository.calculateHourlyProductionList(
-                    forecast = forecast,
-                    panel = panel,
-                    snowFraction = currentSnow.value ?: 0.0
-                )
-                val (sumRest, sumTomorrow, sumDayAfter) = summarizeProduction(productionList)
-                updateUiStates(avgProd, currentHSun, productionList, sumRest, sumTomorrow, sumDayAfter)
-            } catch (e: Exception) {
-                showError(e.message ?: "Feil ved henting av data")
-            }
-        }
-    }
+
 
     // Oppdaterer alle mutableStateOf-verdier på Main-thread
     private suspend fun updateUiStates(

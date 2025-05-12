@@ -13,51 +13,38 @@ import java.time.ZonedDateTime
  * Can be invoked from anywhere in the app to output the current solar direction.
  */
 object SolarPositionLogger {
-    const val TAG = "SolarPosition"
+    private const val TAG = "SolarPosition"
 
     /**
-     * Calculates and logs the current solar azimuth for Oslo.
-     * Uses fixed coordinates for Oslo city center.
-     * Zenith is currently logged as a constant placeholder value.
-     *
-     * Requires API level 26 (Android O) or higher due to ZonedDateTime usage.
+     * Returnerer solens azimut (grader fra nord, med klokken)
+     * for gitt ISO-tidsstempel og posisjon (lat, lon).
      */
     @RequiresApi(Build.VERSION_CODES.O)
-    fun logCurrentSunAzimuth() {
-        // Geographic coordinates for Oslo, Norway
-        val latitude  = 59.9111    // Latitude in decimal degrees
-        val longitude = 10.7579    // Longitude in decimal degrees
-        val elevationM = 190.0     // Elevation above sea level in meters
+    fun getAzimuth(timeIso: String, lat: Double, lon: Double): Double {
+        // Parse ISO-tidspunkt
+        val dateTime = ZonedDateTime.parse(timeIso)
 
-        // Get the current date and time in UTC
-        val dateTime = ZonedDateTime.now()
-
-        // Estimate DeltaT (difference between Terrestrial Time and UT1)
+        // Beregn DeltaT for nøyaktighet
         val deltaT = DeltaT.estimate(dateTime.toLocalDate())
 
-        // Standard atmospheric conditions for refraction correction
-        val pressure = 1010.0  // Mean sea-level pressure in hPa
-        val tempC    = 10.0    // Mean temperature in degrees Celsius
+        // Standard atmosfærisk korreksjon
+        val pressure = 1013.25  // hPa
+        val tempC    = 15.0     // °C
+        val elevationM = 0.0    // bruk 0m hvis du ikke har høyde
 
-        // Calculate full solar position to retrieve the azimuth
-        // The other values are required for the SPA calculation but are not used
-        // in further calculations
+        // SPA-kalkulasjon
         val position = SPA.calculateSolarPosition(
             dateTime,
-            latitude,
-            longitude,
+            lat,
+            lon,
             elevationM,
             deltaT,
             pressure,
             tempC
         )
 
-        // Extract the azimuth angle from north (clockwise)
         val azimuthDeg = position.azimuth
-
-        // Log the results to Logcat at DEBUG level
-        Log.d(TAG, "Azimuth: %.2f°".format(
-            azimuthDeg,
-        ))
+        Log.d(TAG, "Azimuth for $timeIso @($lat,$lon) = %.2f°".format(azimuthDeg))
+        return azimuthDeg
     }
 }
