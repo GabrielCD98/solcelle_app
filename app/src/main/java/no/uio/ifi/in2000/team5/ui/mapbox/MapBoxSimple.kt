@@ -270,9 +270,12 @@ fun RoofMapScreen(
 // Also, Constructs a roof data object from GeoJSON properties and geometry,
 // enriching if with precomputed radian and normal vector values.
 
+/**
+ * Constructs a Roof data object from GeoJSON properties and geometry,
+ * enriching it with precomputed radian values and normal vector components.
+ * Adjusts azimuth so that 0° corresponds to north (mathematical bearing).
+ */
 fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
-
-
     // Extract the outer ring of coordinates if geometry is a Polygon
     val outerRing = if (geom is Polygon) geom.coordinates().firstOrNull() ?: emptyList()
     else emptyList()
@@ -284,35 +287,38 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
     val pCount = PanelCalculator.estimatePanelsFromPolygon(coordPairs)
 
     // Core properties from JSON
-    val fid           = props.getInt("FID")
-    val slopeMeanDeg  = props.getDouble("helning_mean")
-    val directionMeanDeg = props.getDouble("retning_mean")
-    val area          = props.getDouble("area")
-    val perimeter     = props.getDouble("perimeter")
-    val suitability    = props.getDouble("Egnethet")
+    val fid               = props.getInt("FID")
+    val slopeMeanDeg      = props.getDouble("helning_mean")
+    val directionMeanDeg  = props.getDouble("retning_mean")
+    val area              = props.getDouble("area")
+    val perimeter         = props.getDouble("perimeter")
+    val suitability        = props.getDouble("Egnethet")
+
+    // 'retning_mean' gives the roof's facing direction in degrees clockwise from north
+    val correctedAzimuthDeg = directionMeanDeg
 
     // Precompute radian values
-    val slopeRad   = toRadians(slopeMeanDeg)      // slope in radians
-    val azimuthRad = toRadians(directionMeanDeg)  // roof azimuth in radians
+    val slopeRad   = toRadians(slopeMeanDeg)             // slope in radians
+    val azimuthRad = toRadians(correctedAzimuthDeg)      // roof azimuth in radians (0=north)      // corrected azimuth in radians (0=north)
 
     // Compute roof normal vector components
     val normalX = sin(slopeRad) * sin(azimuthRad)
     val normalY = sin(slopeRad) * cos(azimuthRad)
     val normalZ = cos(slopeRad)
 
-    // For testing purposes
+    // Log computed geometry for verification
     Log.d(
         "RoofCalc",
-        "Roof ID $fid → slopeRad=${"%.4f".format(slopeRad)}, " +
-                "azimuthRad=${"%.4f".format(azimuthRad)}, " +
-                "normal=(${"%.4f".format(normalX)}, ${"%.4f".format(normalY)}, ${"%.4f".format(normalZ)})"
+        "Roof ID $fid → slope=${"%.1f".format(slopeMeanDeg)}°, " +
+                "rawAz=${"%.1f".format(directionMeanDeg)}°, corrAz=${"%.1f".format(correctedAzimuthDeg)}°, " +
+                "normal=(x=${"%.3f".format(normalX)}, y=${"%.3f".format(normalY)}, z=${"%.3f".format(normalZ)})"
     )
 
     // Build and return the enriched Roof object
     return Roof(
         fid = fid,
         slopeMean = slopeMeanDeg,
-        directionMean = directionMeanDeg,
+        directionMean = correctedAzimuthDeg,
         area = area,
         perimeter = perimeter,
         suitability = suitability,
@@ -326,3 +332,5 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
         normalZ = normalZ
     )
 }
+
+
