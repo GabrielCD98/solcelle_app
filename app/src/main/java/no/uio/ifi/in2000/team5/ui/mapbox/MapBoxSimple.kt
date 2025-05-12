@@ -176,12 +176,21 @@ fun RoofMapScreen(
                         Spacer(Modifier.height(4.dp))
                         Text("Areal = ${"%.2f".format(roof.area)} kvm", style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(8.dp))
-                        val count = sliderValues.getOrPut(roof.fid) { 0f }
+
+                        // Les det valgte antall fra roof.panelCount
+                        val count = roof.panelCount.toFloat()
                         Text("Valgt antall: ${count.toInt()}", style = MaterialTheme.typography.bodySmall)
+
                         Slider(
                             value = count,
-                            onValueChange = { sliderValues[roof.fid] = it },
-                            valueRange = 0f..roof.area.toFloat(),
+                            onValueChange = { newFloat ->
+                                val newCount = newFloat.toInt()
+                                // 1) oppdater UI-slideren ved å skrive tilbake til modellen
+                                viewModel.updatePanelCount(roof.fid, newCount)
+                            },
+                            // Lar deg velge fra 0 til maks antall paneler
+                            valueRange = 0f..roof.panelMaxCount.toFloat(),
+                            steps = roof.panelMaxCount - 1,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

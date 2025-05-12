@@ -166,13 +166,24 @@ class CalculationViewModel(
                 // 7) Oppsummer produksjon i tre intervaller: resten av dagen, i morgen, over i morgen
                 val (sumRest, sumTomorrow, sumDayAfter) = summarizeProduction(flattened)
 
+                // Nytt: summer neste time på samme måte som de andre intervallene
+                val now           = Date()
+                val oneHourLater  = Date(now.time + 60 * 60 * 1000)
+                val sumNextHour = flattened.asSequence()
+                    .mapNotNull { entry ->
+                        sdfUtc.parse(entry.time)
+                            ?.takeIf { !it.before(now) && it.before(oneHourLater) }
+                            ?.let { entry.productionW }
+                    }
+                    .sum()
+
                 // 8) Oppdater UI-state på hovedtråden
                 withContext(Dispatchers.Main) {
                     roofProductions.value      = perRoofResults
                     roofSummaries.value        = summaries
                     hourlyProductionList.value = flattened
 
-                    nextHourProductionNY.value      = flattened.firstOrNull()?.productionW
+                    nextHourProductionNY.value      = sumNextHour
                     productionRestOfDay.value       = sumRest
                     productionTomorrow.value        = sumTomorrow
                     productionDayAfterTomorrow.value= sumDayAfter
@@ -250,10 +261,10 @@ class CalculationViewModel(
         hourlyProductionList.value       = productionList
 
         // Logging for oversikt
-        Log.d("CalculationVM", "📈 Oppdatert ${productionList.size} timer med data")
-        Log.d("CalculationVM", "👉 Neste time = ${nextHourProductionNY.value} W, Rest av dag = ${sumRest} Wh")
-        Log.d("CalculationVM", "☀️ i morgen = ${productionTomorrow.value} Wh")
-        Log.d("CalculationVM", "☁️ over i morgen = ${productionDayAfterTomorrow.value} Wh")
+        Log.d("CalculationVM", "📈 Oppdatert ${'$'}{productionList.size} timer med data")
+        Log.d("CalculationVM", "👉 Neste time = ${'$'}{nextHourProductionNY.value} W, Rest av dag = ${'$'}{sumRest} Wh")
+        Log.d("CalculationVM", "☀️ i morgen = ${'$'}{productionTomorrow.value} Wh")
+        Log.d("CalculationVM", "☁️ over i morgen = ${'$'}{productionDayAfterTomorrow.value} Wh")
 
         productionList.forEach { entry ->
             Log.d("CalculationVM",
