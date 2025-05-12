@@ -110,45 +110,29 @@ class CalculationViewModel(
                 )
 
                 // 3) Hent forecast med H_sun
-                val forecast: List<HourlyForecastWithSun> =
-                    own_refactoring_SolarCalculationRepository
-                        .fetchHourlyForecastWithSun(
-                            profile.latitude,
-                            profile.longitude,
-                            json
-                        )
+                val forecast = own_refactoring_SolarCalculationRepository
+                    .fetchHourlyForecastWithSun(
+                        profile.latitude,
+                        profile.longitude,
+                        json
+                    )
 
-                // 4) Beregn timeproduksjon per takflate
+                // 4) Beregn timeproduksjon per takflate med vinkelkorreksjon
                 val perRoofResults = profile.roofs.map { roof ->
-                    val roofArea = roof.panelCount * profile.panelType.area
-                    val panelForRoof = profile.panelType.copy(area = roofArea)
-                    val hourlyList = forecast.map { entry ->
-                        val iClear =
-                            own_refactoring_SolarCalculationRepository.computeIClear(entry.hSun)
-                        val gi =
-                            own_refactoring_SolarCalculationRepository.computeIncomingSolarEnergy(
-                                iClear,
-                                entry.cloudFraction
-                            )
-                        val productionW =
-                            own_refactoring_SolarCalculationRepository.calculateHourlyProduction(
-                                gi,
-                                entry.airTemperature,
-                                panelForRoof
-                            )
-                        HourlyProduction(
-                            time          = entry.time,
-                            cloudFraction = entry.cloudFraction,
-                            airTemperature= entry.airTemperature,
-                            hSun          = entry.hSun,
-                            productionW   = productionW
+                    val hourlyList = own_refactoring_SolarCalculationRepository
+                        .calculateHourlyProductionList(
+                            forecast      = forecast,
+                            roof          = roof,
+                            panel         = profile.panelType,
+                            snowFraction  = currentSnow.value ?: 0.0,
+                            lat           = profile.latitude,
+                            lon           = profile.longitude
                         )
-                    }
                     val totalWh = hourlyList.sumOf { it.productionW }
                     RoofProduction(
                         roofId  = roof.fid,
-                        hourly   = hourlyList,
-                        totalWh  = totalWh
+                        hourly  = hourlyList,
+                        totalWh = totalWh
                     )
                 }
 
@@ -179,14 +163,14 @@ class CalculationViewModel(
 
                 // 8) Oppdater UI-state på hovedtråden
                 withContext(Dispatchers.Main) {
-                    roofProductions.value      = perRoofResults
-                    roofSummaries.value        = summaries
-                    hourlyProductionList.value = flattened
+                    roofProductions.value       = perRoofResults
+                    roofSummaries.value         = summaries
+                    hourlyProductionList.value  = flattened
 
-                    nextHourProductionNY.value      = sumNextHour
-                    productionRestOfDay.value       = sumRest
-                    productionTomorrow.value        = sumTomorrow
-                    productionDayAfterTomorrow.value= sumDayAfter
+                    nextHourProductionNY.value       = sumNextHour
+                    productionRestOfDay.value        = sumRest
+                    productionTomorrow.value         = sumTomorrow
+                    productionDayAfterTomorrow.value = sumDayAfter
 
                     // 9) Logging per tak og total
                     summaries.forEach { summary ->
