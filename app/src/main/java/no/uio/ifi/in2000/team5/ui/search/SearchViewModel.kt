@@ -1,5 +1,7 @@
 package no.uio.ifi.in2000.team5.ui.search
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,7 +14,11 @@ import com.mapbox.search.common.IsoCountryCode
 import com.mapbox.search.common.IsoLanguageCode
 import kotlinx.coroutines.launch
 
+
+@RequiresApi(Build.VERSION_CODES.O)
 class SearchViewModel : ViewModel() {
+
+
 
     private val addressAutofill = AddressAutofill.create(locationProvider = null)
 

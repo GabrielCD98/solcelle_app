@@ -169,12 +169,12 @@ dependencies {
     implementation("dev.chrisbanes.haze:haze-jetpack-compose:0.7.0")
     implementation("dev.chrisbanes.haze:haze-materials:0.7.0")
 
-    // Ktor serialization om du trenger det
+    // Ktor, not sure if nessecary.
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.1")
 
 
-
-
+    // Used to find solar azimuth
+    implementation(libs.solarpositioning)
 
 
 

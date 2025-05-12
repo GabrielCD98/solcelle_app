@@ -4,6 +4,7 @@ package no.uio.ifi.in2000.team5.ui.mapbox
 
 
 import android.annotation.SuppressLint
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,8 +50,12 @@ import com.mapbox.maps.interactions.FeatureState
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
+import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
 import no.uio.ifi.in2000.team5.utility.calculations.area.PanelCalculator
 import org.json.JSONObject
+import java.lang.Math.toRadians
+import kotlin.math.cos
+import kotlin.math.sin
 
 
 // Launches a Mapbox map focusing on given coordinates, toggles roof selection on polygon click
@@ -171,12 +176,21 @@ fun RoofMapScreen(
                         Spacer(Modifier.height(4.dp))
                         Text("Areal = ${"%.2f".format(roof.area)} kvm", style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(8.dp))
-                        val count = sliderValues.getOrPut(roof.fid) { 0f }
+
+                        // Les det valgte antall fra roof.panelCount
+                        val count = roof.panelCount.toFloat()
                         Text("Valgt antall: ${count.toInt()}", style = MaterialTheme.typography.bodySmall)
+
                         Slider(
                             value = count,
-                            onValueChange = { sliderValues[roof.fid] = it },
-                            valueRange = 0f..roof.area.toFloat(),
+                            onValueChange = { newFloat ->
+                                val newCount = newFloat.toInt()
+                                // 1) oppdater UI-slideren ved å skrive tilbake til modellen
+                                viewModel.updatePanelCount(roof.fid, newCount)
+                            },
+                            // Lar deg velge fra 0 til maks antall paneler
+                            valueRange = 0f..roof.panelMaxCount.toFloat(),
+                            steps = roof.panelMaxCount - 1,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -262,33 +276,70 @@ fun RoofMapScreen(
 
 // this returns a Roof object from a JSONObject and Geometry with all properties
 // We get the JSONObject when clicking the polygon in mapbox map
-fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
+// Also, Constructs a roof data object from GeoJSON properties and geometry,
+// enriching if with precomputed radian and normal vector values.
 
-    // Check if the geometry is a Polygon}
-    val outerRing = if(geom is Polygon) geom.coordinates().firstOrNull() ?: emptyList()
+/**
+ * Constructs a Roof data object from GeoJSON properties and geometry,
+ * enriching it with precomputed radian values and normal vector components.
+ * Adjusts azimuth so that 0° corresponds to north (mathematical bearing).
+ */
+fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
+    // Extract the outer ring of coordinates if geometry is a Polygon
+    val outerRing = if (geom is Polygon) geom.coordinates().firstOrNull() ?: emptyList()
     else emptyList()
 
+    // Convert coordinate pairs to a list of longitude-latitude pairs
+    val coordPairs = outerRing.map { pt -> pt.longitude() to pt.latitude() }
 
-
-    // Extract geometry coords
-    // this can be tweaked later if necessary
-    val coordPairs = outerRing.map { pt ->
-        pt.longitude() to pt.latitude()
-    }
-
-    // count of how many panels fit in the polygon
+    // Estimate how many panels fit on the roof
     val pCount = PanelCalculator.estimatePanelsFromPolygon(coordPairs)
 
+    // Core properties from JSON
+    val fid               = props.getInt("FID")
+    val slopeMeanDeg      = props.getDouble("helning_mean")
+    val directionMeanDeg  = props.getDouble("retning_mean")
+    val area              = props.getDouble("area")
+    val perimeter         = props.getDouble("perimeter")
+    val suitability        = props.getDouble("Egnethet")
 
-    // change to props.optInt() for 0 values if the key is not present
-        return Roof(
-        fid = props.getInt("FID"),
-        slopeMean = props.getDouble("helning_mean"),
-        directionMean = props.getDouble("retning_mean"),
-        area = props.getDouble("area"),
-        perimeter = props.getDouble("perimeter"),
-        suitability = props.getDouble("Egnethet"),
+    // 'retning_mean' gives the roof's facing direction in degrees clockwise from north
+    val correctedAzimuthDeg = directionMeanDeg
+
+    // Precompute radian values
+    val slopeRad   = toRadians(slopeMeanDeg)             // slope in radians
+    val azimuthRad = toRadians(correctedAzimuthDeg)      // roof azimuth in radians (0=north)      // corrected azimuth in radians (0=north)
+
+    // Compute roof normal vector components
+    val normalX = sin(slopeRad) * sin(azimuthRad)
+    val normalY = sin(slopeRad) * cos(azimuthRad)
+    val normalZ = cos(slopeRad)
+
+    // Log computed geometry for verification
+    Log.d(
+        "RoofCalc",
+        "Roof ID $fid → slope=${"%.1f".format(slopeMeanDeg)}°, " +
+                "rawAz=${"%.1f".format(directionMeanDeg)}°, corrAz=${"%.1f".format(correctedAzimuthDeg)}°, " +
+                "normal=(x=${"%.3f".format(normalX)}, y=${"%.3f".format(normalY)}, z=${"%.3f".format(normalZ)})"
+    )
+
+    // Build and return the enriched Roof object
+    return Roof(
+        fid = fid,
+        slopeMean = slopeMeanDeg,
+        directionMean = correctedAzimuthDeg,
+        area = area,
+        perimeter = perimeter,
+        suitability = suitability,
         coordPairs = coordPairs,
-        panelMaxCount = pCount
+        panelCount = pCount,
+        panelMaxCount = pCount,
+        slopeRad = slopeRad,
+        azimuthRad = azimuthRad,
+        normalX = normalX,
+        normalY = normalY,
+        normalZ = normalZ
     )
 }
+
+

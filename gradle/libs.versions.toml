@@ -1,5 +1,5 @@
 [versions]
-agp = "8.9.1"
+agp = "8.8.2"
 githubCoreKtx = "2.0.2-alpha"
 haze = "1.6.0"
 hazeAndroid = "1.6.0-beta03"
@@ -23,6 +23,8 @@ runtime = "1.0.0-alpha03"
 roomCommonJvm = "2.7.1"
 roomRuntimeAndroid = "2.7.1"
 coreKtxVersion = "1.6.1"
+solarpositioning = "0.1.10"
+suncalc = "0.1.0"
 tvMaterial = "1.0.0"
 
 [libraries]
@@ -57,10 +59,13 @@ androidx-navigation-runtime-android = { group = "androidx.navigation", name = "n
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-runtime = { group = "androidx.xr.runtime", name = "runtime", version.ref = "runtime" }
 androidx-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version = "1.4.3" }
+solarpositioning = { module = "net.e175.klaus:solarpositioning", version.ref = "solarpositioning" }
+suncalc = { module = "com.luckycatlabs:suncalc", version.ref = "suncalc" }
 ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
 androidx-tv-material = { group = "androidx.tv", name = "tv-material", version.ref = "tvMaterial" }
 androidx-room-common-jvm = { group = "androidx.room", name = "room-common-jvm", version.ref = "roomCommonJvm" }
 androidx-room-runtime-android = { group = "androidx.room", name = "room-runtime-android", version.ref = "roomRuntimeAndroid" }
+
 
 
 [plugins]
