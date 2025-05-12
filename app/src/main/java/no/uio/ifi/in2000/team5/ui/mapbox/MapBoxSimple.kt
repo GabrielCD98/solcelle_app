@@ -4,6 +4,7 @@ package no.uio.ifi.in2000.team5.ui.mapbox
 
 
 import android.annotation.SuppressLint
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,8 +50,12 @@ import com.mapbox.maps.interactions.FeatureState
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
+import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
 import no.uio.ifi.in2000.team5.utility.calculations.area.PanelCalculator
 import org.json.JSONObject
+import java.lang.Math.toRadians
+import kotlin.math.cos
+import kotlin.math.sin
 
 
 // Launches a Mapbox map focusing on given coordinates, toggles roof selection on polygon click
@@ -262,34 +267,62 @@ fun RoofMapScreen(
 
 // this returns a Roof object from a JSONObject and Geometry with all properties
 // We get the JSONObject when clicking the polygon in mapbox map
+// Also, Constructs a roof data object from GeoJSON properties and geometry,
+// enriching if with precomputed radian and normal vector values.
+
 fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
 
-    // Check if the geometry is a Polygon}
-    val outerRing = if(geom is Polygon) geom.coordinates().firstOrNull() ?: emptyList()
+
+    // Extract the outer ring of coordinates if geometry is a Polygon
+    val outerRing = if (geom is Polygon) geom.coordinates().firstOrNull() ?: emptyList()
     else emptyList()
 
+    // Convert coordinate pairs to a list of longitude-latitude pairs
+    val coordPairs = outerRing.map { pt -> pt.longitude() to pt.latitude() }
 
-
-    // Extract geometry coords
-    // this can be tweaked later if necessary
-    val coordPairs = outerRing.map { pt ->
-        pt.longitude() to pt.latitude()
-    }
-
-    // count of how many panels fit in the polygon
+    // Estimate how many panels fit on the roof
     val pCount = PanelCalculator.estimatePanelsFromPolygon(coordPairs)
 
+    // Core properties from JSON
+    val fid           = props.getInt("FID")
+    val slopeMeanDeg  = props.getDouble("helning_mean")
+    val directionMeanDeg = props.getDouble("retning_mean")
+    val area          = props.getDouble("area")
+    val perimeter     = props.getDouble("perimeter")
+    val suitability    = props.getDouble("Egnethet")
 
-    // change to props.optInt() for 0 values if the key is not present
-        return Roof(
-        fid = props.getInt("FID"),
-        slopeMean = props.getDouble("helning_mean"),
-        directionMean = props.getDouble("retning_mean"),
-        area = props.getDouble("area"),
-        perimeter = props.getDouble("perimeter"),
-        suitability = props.getDouble("Egnethet"),
+    // Precompute radian values
+    val slopeRad   = toRadians(slopeMeanDeg)      // slope in radians
+    val azimuthRad = toRadians(directionMeanDeg)  // roof azimuth in radians
+
+    // Compute roof normal vector components
+    val normalX = sin(slopeRad) * sin(azimuthRad)
+    val normalY = sin(slopeRad) * cos(azimuthRad)
+    val normalZ = cos(slopeRad)
+
+    // For testing purposes
+    Log.d(
+        "RoofCalc",
+        "Roof ID $fid → slopeRad=${"%.4f".format(slopeRad)}, " +
+                "azimuthRad=${"%.4f".format(azimuthRad)}, " +
+                "normal=(${"%.4f".format(normalX)}, ${"%.4f".format(normalY)}, ${"%.4f".format(normalZ)})"
+    )
+
+    // Build and return the enriched Roof object
+    return Roof(
+        fid = fid,
+        slopeMean = slopeMeanDeg,
+        directionMean = directionMeanDeg,
+        area = area,
+        perimeter = perimeter,
+        suitability = suitability,
         coordPairs = coordPairs,
         panelCount = pCount,
-        panelMaxCount = pCount
+        panelMaxCount = pCount,
+        slopeRad = slopeRad,
+        azimuthRad = azimuthRad,
+        normalX = normalX,
+        normalY = normalY,
+        normalZ = normalZ
     )
 }

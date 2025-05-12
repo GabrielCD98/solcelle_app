@@ -13,7 +13,7 @@ import java.time.ZonedDateTime
  * Can be invoked from anywhere in the app to output the current solar direction.
  */
 object SolarPositionLogger {
-    private const val TAG = "SolarPosition"
+    const val TAG = "SolarPosition"
 
     /**
      * Calculates and logs the current solar azimuth for Oslo.
