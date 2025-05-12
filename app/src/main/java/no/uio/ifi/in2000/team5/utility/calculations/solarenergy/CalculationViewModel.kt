@@ -24,8 +24,9 @@ import java.util.TimeZone
 import androidx.compose.runtime.mutableStateOf
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
 
+
 /**
- * Holder timeproduksjon og total produksjon for én takflate
+ * Holds hourly production and total energy output for a single roof.
  */
 data class RoofProduction(
     val roofId: Int,
@@ -34,7 +35,7 @@ data class RoofProduction(
 )
 
 /**
- * Sammenfatning av total produksjon per takflate
+ * Summary of total production per roof.
  */
 data class RoofSummary(
     val roofId: Int,
@@ -45,13 +46,12 @@ class CalculationViewModel(
     application: Application
 ) : AndroidViewModel(application) {
 
-    // A reusable UTC-parser
+    // Parser for UTC timestamps
     private val sdfUtc = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
 
-    // State variables for errors and computed values
-    // State variables for errors and computed values
+    // State variables for error messages and computed values
     var errorMessage                = mutableStateOf<String?>(null)
     var averageDailyProduction     = mutableStateOf<Double?>(null)
     var hSunValue                   = mutableStateOf<Double?>(null)
@@ -62,14 +62,14 @@ class CalculationViewModel(
     var productionDayAfterTomorrow = mutableStateOf<Double?>(null)
     var hourlyProductionList       = mutableStateOf<List<HourlyProduction>>(emptyList())
 
-    // State: produksjon per takflate
+    // State: production per roof
     var roofProductions             = mutableStateOf<List<RoofProduction>>(emptyList())
         private set
-    // State: oppsummering per takflate
+    // State: summary per roof
     var roofSummaries               = mutableStateOf<List<RoofSummary>>(emptyList())
         private set
 
-    // Value for snow: 0 (no snow) to 1 (full blockage)
+    // Snow fraction state: 0 = no snow, 1 = full blockage
     var currentSnow = mutableStateOf<Double?>(0.0)
 
     // Panel selection
@@ -77,31 +77,31 @@ class CalculationViewModel(
     var selectedPanel = mutableStateOf<SolarPanel>(PanelsRepository.getDefaultPanel())
         private set
 
-    // Years for PVGIS
+    // PVGIS year range
     private val startYear = 2020
     private val endYear   = 2020
 
-    // Application context for repository calls
+    // Application context for repository
     private val ctx get() = getApplication<Application>()
 
     /**
-     * Kjører beregning for hver takflate i profilen,
-     * og oppdaterer total produksjon for ulike tidsintervaller.
+     * Runs production calculations for each roof in the profile
+     * and updates state for various time intervals.
      */
     @RequiresApi(Build.VERSION_CODES.O)
     fun calculatePerRoof(profileName: String) {
-        // 1) Hent profil
+        // 1) Load profile by name
         val profile = ProfilesRepository
             .loadProfiles(ctx)
             .firstOrNull { it.name == profileName }
             ?: run {
-                errorMessage.value = "Fant ikke profil: $profileName"
+                errorMessage.value = "Profile not found: $profileName"
                 return
             }
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                // 2) Hent PVGIS-JSON
+                // 2) Fetch PVGIS JSON data
                 val json = PvgisApi.fetchSolarData(
                     profile.latitude,
                     profile.longitude,
@@ -109,50 +109,34 @@ class CalculationViewModel(
                     endYear
                 )
 
-                // 3) Hent forecast med H_sun
-                val forecast: List<HourlyForecastWithSun> =
-                    own_refactoring_SolarCalculationRepository
-                        .fetchHourlyForecastWithSun(
-                            profile.latitude,
-                            profile.longitude,
-                            json
-                        )
+                // 3) Fetch hourly forecast enriched with sun altitude
+                val forecast = own_refactoring_SolarCalculationRepository
+                    .fetchHourlyForecastWithSun(
+                        profile.latitude,
+                        profile.longitude,
+                        json
+                    )
 
-                // 4) Beregn timeproduksjon per takflate
+                // 4) Calculate hourly production per roof with tilt/orientation adjustment
                 val perRoofResults = profile.roofs.map { roof ->
-                    val roofArea = roof.panelMaxCount * profile.panelType.area
-                    val panelForRoof = profile.panelType.copy(area = roofArea)
-                    val hourlyList = forecast.map { entry ->
-                        val iClear =
-                            own_refactoring_SolarCalculationRepository.computeIClear(entry.hSun)
-                        val gi =
-                            own_refactoring_SolarCalculationRepository.computeIncomingSolarEnergy(
-                                iClear,
-                                entry.cloudFraction
-                            )
-                        val productionW =
-                            own_refactoring_SolarCalculationRepository.calculateHourlyProduction(
-                                gi,
-                                entry.airTemperature,
-                                panelForRoof
-                            )
-                        HourlyProduction(
-                            time          = entry.time,
-                            cloudFraction = entry.cloudFraction,
-                            airTemperature= entry.airTemperature,
-                            hSun          = entry.hSun,
-                            productionW   = productionW
+                    val hourlyList = own_refactoring_SolarCalculationRepository
+                        .calculateHourlyProductionList(
+                            forecast     = forecast,
+                            roof         = roof,
+                            panel        = profile.panelType,
+                            snowFraction = currentSnow.value ?: 0.0,
+                            lat          = profile.latitude,
+                            lon          = profile.longitude
                         )
-                    }
                     val totalWh = hourlyList.sumOf { it.productionW }
                     RoofProduction(
                         roofId  = roof.fid,
-                        hourly   = hourlyList,
-                        totalWh  = totalWh
+                        hourly  = hourlyList,
+                        totalWh = totalWh
                     )
                 }
 
-                // 5) Sammendrag per takflate
+                // 5) Summarize total production per roof
                 val summaries = perRoofResults.map {
                     RoofSummary(
                         roofId  = it.roofId,
@@ -160,77 +144,59 @@ class CalculationViewModel(
                     )
                 }
 
-                // 6) Agreger timeproduksjon over alle takflater
+                // 6) Flatten hourly lists across all roofs
                 val flattened = perRoofResults.flatMap { it.hourly }
 
-                // 7) Oppsummer produksjon i tre intervaller: resten av dagen, i morgen, over i morgen
+                // 7) Summarize production for: remainder of today, tomorrow, day after tomorrow
                 val (sumRest, sumTomorrow, sumDayAfter) = summarizeProduction(flattened)
 
-                // 8) Oppdater UI-state på hovedtråden
+                // New: calculate sum for the next hour
+                val now          = Date()
+                val oneHourLater = Date(now.time + 60 * 60 * 1000)
+                val sumNextHour = flattened.asSequence()
+                    .mapNotNull { entry ->
+                        sdfUtc.parse(entry.time)
+                            ?.takeIf { !it.before(now) && it.before(oneHourLater) }
+                            ?.let { entry.productionW }
+                    }
+                    .sum()
+
+                // 8) Update UI state on main thread
                 withContext(Dispatchers.Main) {
-                    roofProductions.value      = perRoofResults
-                    roofSummaries.value        = summaries
-                    hourlyProductionList.value = flattened
+                    roofProductions.value       = perRoofResults
+                    roofSummaries.value         = summaries
+                    hourlyProductionList.value  = flattened
 
-                    nextHourProductionNY.value      = flattened.firstOrNull()?.productionW
-                    productionRestOfDay.value       = sumRest
-                    productionTomorrow.value        = sumTomorrow
-                    productionDayAfterTomorrow.value= sumDayAfter
+                    nextHourProductionNY.value       = sumNextHour
+                    productionRestOfDay.value        = sumRest
+                    productionTomorrow.value         = sumTomorrow
+                    productionDayAfterTomorrow.value = sumDayAfter
 
-                    // 9) Logging per tak og total
+                    // 9) Log per-roof and grand total
                     summaries.forEach { summary ->
                         Log.d(
                             "CalculationVM",
-                            "Tak ${summary.roofId}: total=${summary.totalWh} Wh"
+                            "Roof ${summary.roofId}: total=${summary.totalWh} Wh"
                         )
                     }
                     val grandTotal = summaries.sumOf { it.totalWh }
                     Log.d(
                         "CalculationVM",
-                        "Total produksjon alle tak: $grandTotal Wh"
+                        "Total production all roofs: $grandTotal Wh"
                     )
                 }
 
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    errorMessage.value = e.message ?: "Feil ved per-tak-beregning"
+                    errorMessage.value = e.message ?: "Error during per-roof calculation"
                 }
             }
         }
     }
 
     /**
-     * Hovedmetode som henter PVGIS-data, kjører produksjonsberegninger,
-     * og oppdaterer UI-state.
+     * Updates all mutable state values on the main thread.
      */
-    @RequiresApi(Build.VERSION_CODES.O)
-    fun fetchSolarData(
-        lat: Double,
-        lon: Double,
-        panel: SolarPanel
-    ) {
-        Log.d("CalculationVM", "Starter fetchSolarData med panel: $panel")
-        selectedPanel.value = panel
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val json = PvgisApi.fetchSolarData(lat, lon, startYear, endYear)
-                val avgProd = own_refactoring_SolarCalculationRepository.calculateAverageDailyProduction(json, panel)
-                val forecast = own_refactoring_SolarCalculationRepository.fetchHourlyForecastWithSun(lat, lon, json)
-                val currentHSun = forecast.firstOrNull()?.hSun
-                val productionList = own_refactoring_SolarCalculationRepository.calculateHourlyProductionList(
-                    forecast = forecast,
-                    panel = panel,
-                    snowFraction = currentSnow.value ?: 0.0
-                )
-                val (sumRest, sumTomorrow, sumDayAfter) = summarizeProduction(productionList)
-                updateUiStates(avgProd, currentHSun, productionList, sumRest, sumTomorrow, sumDayAfter)
-            } catch (e: Exception) {
-                showError(e.message ?: "Feil ved henting av data")
-            }
-        }
-    }
-
-    // Oppdaterer alle mutableStateOf-verdier på Main-thread
     private suspend fun updateUiStates(
         avgProd: Double,
         currentHSun: Double?,
@@ -249,11 +215,11 @@ class CalculationViewModel(
         productionDayAfterTomorrow.value = sumDayAfter
         hourlyProductionList.value       = productionList
 
-        // Logging for oversikt
-        Log.d("CalculationVM", "📈 Oppdatert ${productionList.size} timer med data")
-        Log.d("CalculationVM", "👉 Neste time = ${nextHourProductionNY.value} W, Rest av dag = ${sumRest} Wh")
-        Log.d("CalculationVM", "☀️ i morgen = ${productionTomorrow.value} Wh")
-        Log.d("CalculationVM", "☁️ over i morgen = ${productionDayAfterTomorrow.value} Wh")
+        // Logging summary for overview
+        Log.d("CalculationVM", "Updated ${'$'}{productionList.size} hours of data")
+        Log.d("CalculationVM", "Next hour = ${'$'}{nextHourProductionNY.value} W, Rest of day = ${'$'}{sumRest} Wh")
+        Log.d("CalculationVM", "Tomorrow = ${'$'}{productionTomorrow.value} Wh")
+        Log.d("CalculationVM", "Day after tomorrow = ${'$'}{productionDayAfterTomorrow.value} Wh")
 
         productionList.forEach { entry ->
             Log.d("CalculationVM",
@@ -265,12 +231,12 @@ class CalculationViewModel(
         }
     }
 
-    // Viser feilmelding på Main-thread
+    // Displays error messages on the main thread
     private suspend fun showError(message: String) = withContext(Dispatchers.Main) {
         errorMessage.value = message
     }
 
-    // Hjelpemetode: returnerer lokal midnatt + x dager
+    // Helper: returns local midnight plus specified days ahead
     private fun midnight(daysAhead: Int = 0): Date = Calendar.getInstance().apply {
         set(Calendar.HOUR_OF_DAY, 0)
         set(Calendar.MINUTE, 0)
@@ -279,7 +245,7 @@ class CalculationViewModel(
         add(Calendar.DAY_OF_YEAR, daysAhead)
     }.time
 
-    // Summerer produksjonsliste over tre dagintervaller: resten av i dag, i morgen, dagen etter i morgen
+    // Summarizes productionList over three intervals: rest of today, tomorrow, day after tomorrow
     private fun summarizeProduction(
         productionList: List<HourlyProduction>
     ): Triple<Double, Double, Double> {

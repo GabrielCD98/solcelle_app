@@ -8,24 +8,28 @@ import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecast
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecastWithSun
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
 import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
+import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
+import no.uio.ifi.in2000.team5.ui.mapbox.Roof
 import org.json.JSONObject
 import java.lang.Math.toRadians
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.max
+import kotlin.math.sin
 
 //Repository for solar energy calculations.
 //Contains methods for calculating daily production,
 // clear-sky irradiance and next hour production.
+// Repository for solar energy calculations.
+// Contains methods for calculating daily production, clear-sky irradiance, and hourly output per roof.
 object own_refactoring_SolarCalculationRepository {
 
-    // private const val TAG = "LocationForecastRepo"
     private const val TAG = "SolarCalcRepo"
 
-     //Calculates the average daily production for a solar panel.
-    //Groups hourly values by day and averages them.
+    // Calculates the average daily energy output for a single panel:
+    // Groups hourly PVGIS values by date and averages the daily sums.
     fun calculateAverageDailyProduction(json: JSONObject, panel: SolarPanel): Double {
         val hours = json.getJSONObject("outputs").getJSONArray("hourly")
-        //Fetches all time objects, groups by date (first 8 characters) and sums production
         return (0 until hours.length())
             .map { hours.getJSONObject(it) }
             .groupBy { it.getString("time").substring(0, 8) }
@@ -42,22 +46,21 @@ object own_refactoring_SolarCalculationRepository {
             .average()
     }
 
-    //Calculates clear sky irradiance based on solar altitude (H_sun).
-    //Returns 0 if the sun is below the horizon.
+    // Computes clear-sky irradiance based on the sun's altitude (H_sun).
+    // Uses the Kasten and Young air mass approximation and an exponential decay.
     fun computeIClear(hSun: Double): Double {
         val zenith = 90.0 - hSun
         if (zenith <= 0) return 0.0
         val cosZen = cos(toRadians(zenith)).takeIf { it > 0 } ?: return 0.0
         val m = 1 / cosZen
-        //1361 is the solar constant, 0.14 is the atmospheric coefficient
         return 1361.0 * cosZen * exp(-0.14 * m)
     }
 
-    //Calculates effective incoming solar energy considering cloud cover (0–100%).
+    // Applies cloud cover fraction to the clear-sky irradiance.
     fun computeIncomingSolarEnergy(iClear: Double, cloudFraction: Double): Double =
         iClear * (1 - cloudFraction / 100)
 
-    //Calculates production for the next hour based on effective Gi and temperature.
+    // Legacy method for next-hour output; superseded by angle-corrected logic below.
     fun computeNextHourProduction(
         iClear: Double,
         tempNext: Double,
@@ -68,102 +71,120 @@ object own_refactoring_SolarCalculationRepository {
         return calculateHourlyProduction(effective, tempNext, panel)
     }
 
-    //Common method for hourly production, used by calculateAverageDailyProduction
-    // and computeNextHourProduction.
+    // Core formula for hourly electrical output of a panel:
+    // area × irradiance × efficiency × temperature correction factor
     fun calculateHourlyProduction(gi: Double, temp: Double, panel: SolarPanel): Double =
         panel.area * gi * panel.efficiency * (1 + panel.gamma * (temp - panel.Tref))
 
-
-    //Retrieve the solar altitude H_sun for a given time from PVGIS JSON.
-    //@param json PVGIS response with "outputs" -> "hourly"
-    //@param targetTime ISO string exactly as in the forecast list, e.g. "2025-05-05T21:00:00Z"
-    //@return H_sun in degrees, or null if not found
-
+    // Extracts the sun altitude (H_sun) for a given ISO timestamp from PVGIS JSON.
     @SuppressLint("DefaultLocale")
     fun getHSunForTime(json: JSONObject, targetTimeIso: String): Double? {
         val hours = json.getJSONObject("outputs").getJSONArray("hourly")
-
-        //Build the PVGIS-format prefix: "YYYYMMDD:HH"
-        // e.g. ISO "2025-05-06T15:00:00Z" → "20200506:15"
         val year  = 2020
         val month = targetTimeIso.substring(5, 7)
         val day   = targetTimeIso.substring(8, 10)
         val hour  = targetTimeIso.substring(11, 13)
         val target = "$year$month$day:$hour"
-
         for (i in 0 until hours.length()) {
             val entry = hours.getJSONObject(i)
-            val time  = entry.getString("time")  // e.g. "20200506:1511"
+            val time  = entry.getString("time")
             if (time.startsWith(target)) {
                 val hSun = entry.optDouble("H_sun", Double.NaN)
                 return if (!hSun.isNaN()) {
                     Log.d(TAG, "H_sun for $targetTimeIso ($time) = $hSun")
                     hSun
-                } else {
-                    Log.d(TAG, "Fant entry for $time men H_sun var NaN")
-                    null
-                }
+                } else null
             }
         }
-
-        Log.d(TAG, "Ingen H_sun funnet for $targetTimeIso (søkte på prefix $target)")
+        Log.d(TAG, "No H_sun entry found for $targetTimeIso (searched prefix $target)")
         return null
     }
 
+    // Fetches hourly weather data and enriches with PVGIS sun altitude (H_sun).
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun fetchHourlyForecastWithSun(
         lat: Double,
         lon: Double,
         jsonObj: JSONObject
     ): List<HourlyForecastWithSun> {
-        // 1) Time-for-time-weather
         val weatherList: List<HourlyForecast> =
             LocationForecastRepository.getHourlyForecast(lat, lon)
-
-        // 2) Enrich with H_sun
         val enriched = weatherList.mapNotNull { entry ->
             val hSun = getHSunForTime(jsonObj, entry.time)
-            if (hSun != null) {
-                HourlyForecastWithSun(
-                    time = entry.time,
-                    cloudFraction = entry.cloudFraction,
-                    airTemperature = entry.airTemperature,
-                    hSun = hSun
-                )
-            } else {
-                //skip if H_sun is not found for that specific hour
-                null
-            }
+            hSun?.let { HourlyForecastWithSun(entry.time, entry.cloudFraction, entry.airTemperature, it) }
         }
-
-        // 3) Logging
-        Log.d(TAG, "Beriket ${enriched.size} timer med solhøyde")
+        Log.d(TAG, "Enriched ${enriched.size} hours with sun altitude")
         enriched.forEach { e ->
             Log.d(TAG, "[${e.time}] CF=${e.cloudFraction}, T=${e.airTemperature}, H_sun=${e.hSun}")
         }
-
         return enriched
     }
 
-    //Takes a list of HourlyForecastWithSun (time, CF, T, H_sun)
-    // and calculates hourly power production with current panel and snow parameters.
+    /**
+     * Calculates hourly production for each roof.
+     * Steps:
+     * 1) Compute clear-sky and cloud-corrected irradiance.
+     * 2) Retrieve sun azimuth via SolarPositionLogger for given time and location.
+     * 3) Build sun direction vector from altitude and azimuth.
+     * 4) Retrieve roof normal vector (normalX, normalY, normalZ).
+     * 5) Compute angle factor = max(0, dot(normal, sunVector)).
+     * 6) Apply snow correction to irradiance.
+     * 7) Scale panel area by panelCount.
+     * 8) Use calculateHourlyProduction to get power output.
+     */
+    @RequiresApi(Build.VERSION_CODES.O)
     fun calculateHourlyProductionList(
         forecast: List<HourlyForecastWithSun>,
+        roof: Roof,
         panel: SolarPanel,
-        snowFraction: Double
+        snowFraction: Double,
+        lat: Double,
+        lon: Double
     ): List<HourlyProduction> {
-        return forecast.map { entry ->
-            val zenith = 90.0 - entry.hSun
+        return forecast.mapNotNull { entry ->
+            // 1) Compute clear-sky and cloud-corrected irradiance
             val iClear = computeIClear(entry.hSun)
-            val gi     = computeIncomingSolarEnergy(iClear, entry.cloudFraction)
-            val power  = computeNextHourProduction(gi, entry.airTemperature, snowFraction, panel)
+            val gi = computeIncomingSolarEnergy(iClear, entry.cloudFraction)
+
+            // 2) Retrieve sun azimuth (degrees from North)
+            val sunAzimuthDeg = SolarPositionLogger.getAzimuth(entry.time, lat, lon)
+            Log.d(TAG, "Azimuth for ${entry.time} = $sunAzimuthDeg°")
+
+            // 3) Construct sun direction vector
+            val altRad = toRadians(entry.hSun)
+            val aziRad = toRadians(sunAzimuthDeg)
+            val sunX = cos(altRad) * sin(aziRad)
+            val sunY = cos(altRad) * cos(aziRad)
+            val sunZ = sin(altRad)
+
+            // 4) Roof normal vector components
+            val nx = roof.normalX
+            val ny = roof.normalY
+            val nz = roof.normalZ
+
+            // 5) Angle correction factor = dot(normal, sunVector)
+            val dot = nx * sunX + ny * sunY + nz * sunZ
+            val angleFactor = max(0.0, dot)
+
+            // 6) Effective irradiance on the panel surface
+            val giEff = gi * angleFactor
+            val effective = giEff * (1 - snowFraction)
+
+            // 7) Total panel area = number of panels × area per panel
+            val totalArea = roof.panelCount * panel.area
+            val adjPanel = panel.copy(area = totalArea)
+
+            // 8) Compute  hourly output using core formula
+            val power = calculateHourlyProduction(effective, entry.airTemperature, adjPanel)
+
             HourlyProduction(
                 time = entry.time,
-                cloudFraction   = entry.cloudFraction,
-                airTemperature  = entry.airTemperature,
-                hSun            = entry.hSun,
-                productionW     = power
+                cloudFraction = entry.cloudFraction,
+                airTemperature = entry.airTemperature,
+                hSun = entry.hSun,
+                productionW = power
             )
         }
     }
 }
+
