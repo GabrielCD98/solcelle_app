@@ -3,10 +3,6 @@ package no.uio.ifi.in2000.team5
 import kotlinx.coroutines.runBlocking
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
-import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
-import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
-import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
-import no.uio.ifi.in2000.team5.model.location.*
 //import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
 import no.uio.ifi.in2000.team5.data.avarages.WeatherData
 

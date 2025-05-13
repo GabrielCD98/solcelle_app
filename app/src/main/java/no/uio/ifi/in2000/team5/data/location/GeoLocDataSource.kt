@@ -16,7 +16,7 @@ class GeoLocDataSource (
         install(ContentNegotiation) { json()}
     }
 ) {
-    suspend fun getByAddress(address: String): AddressLocation? {
+    suspend fun fetchByAddress(address: String): AddressLocation? {
         return try {
             val url = "https://geocode.maps.co/search?q=${address}&api_key=67dd6a572f8fe334294524sla4d9c08"
             val response: List<AddressLocation> = ktorHttpClient.get(url).body()
