@@ -1,7 +1,5 @@
 package no.uio.ifi.in2000.team5.ui.home
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -20,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team5.ui.SavingsViewModel
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 
@@ -35,8 +32,6 @@ fun HomeProfileScreenContent(
     roofOptions: List<String>,
     selectedRoof: String,
     onRoofSelected: (String) -> Unit,
-    moneySaved: String,
-    annualSaved: String,
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
@@ -143,30 +138,16 @@ fun HomeProfileScreenContent(
             )
             Spacer(Modifier.height(24.dp))
 
-            EconomyCard(
-                monthlySaved = moneySaved,
-                annualSaved = annualSaved,
-                modifier = Modifier.fillMaxWidth()
-            )
+            EconomyCard()
             Spacer(Modifier.height(24.dp))
 
             Button(
                 onClick = onWeatherClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFFFC107),
-                    contentColor = Color.Black
-                ),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC107), contentColor = Color.Black),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Icon(
-                    Icons.Default.Cloud,
-                    contentDescription = null,
-                    Modifier.size(20.dp),
-                    tint = Color.Black
-                )
+                Icon(Icons.Default.Cloud, contentDescription = null, Modifier.size(20.dp), tint = Color.Black)
                 Spacer(Modifier.width(8.dp))
                 Text("Se værdata")
             }
@@ -174,12 +155,10 @@ fun HomeProfileScreenContent(
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeProfileScreen(
     profileName: String,
     dataViewModel: CalculationViewModel,
-    savingsViewModel: SavingsViewModel,
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
@@ -190,14 +169,7 @@ fun HomeProfileScreen(
         dataViewModel.calculatePerRoof(profileName)
     }
 
-    // Hardkodet årsproduksjon i kWh (testverdi eller hent fra annen kilde)
-    val annualProductionKwh = 7_800.0
-    // Kjør sparing-beregning med parameterisert årsproduksjon
-    LaunchedEffect(annualProductionKwh) {
-        savingsViewModel.computeSavings(annualProductionKwh)
-    }
-
-    // Hent produksjonsdata fra ViewModel
+    // Hent data fra ViewModel
     val summaries = dataViewModel.roofSummaries.value
     val productions = dataViewModel.roofProductions.value
 
@@ -229,30 +201,21 @@ fun HomeProfileScreen(
             dataViewModel.productionDayAfterTomorrow.value?.times(roofWh / totalWhAll)
         }
     }
-    val dailyWh = dataViewModel.averageDailyProduction.value
-    val annualProductionWh = dailyWh?.times(365)
-    val annualWhText = annualProductionWh?.let { "%.2f Wh".format(it) } ?: "Henter data"
-
-    // Hent sparingestate
-    val savingsState by savingsViewModel.uiState.collectAsState()
-    val monthlySavedText = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.monthlySavings)} kr/mnd"
-    val annualSavedText  = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.annualSavings)} kr/år"
+    val annual = dataViewModel.averageDailyProduction.value
 
     HomeProfileScreenContent(
-        nextHourValue           = nextHour?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        restOfDayValue          = restOfDay?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        tomorrowValue           = tomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        dayAfterTomorrowValue   = dayAfter?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        annualValue             = annualWhText,
-        roofOptions             = options,
-        selectedRoof            = selected,
-        onRoofSelected          = { selected = it },
-        moneySaved              = monthlySavedText,
-        annualSaved             = annualSavedText,
-        onMenuClick             = onMenuClick,
-        onSettingsClick         = onSettingsClick,
-        onWeatherClick          = onWeatherClick,
-        onHomeClick             = onHomeClick
+        nextHourValue = nextHour?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        restOfDayValue = restOfDay?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        tomorrowValue = tomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        dayAfterTomorrowValue = dayAfter?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        annualValue = annual?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        roofOptions = options,
+        selectedRoof = selected,
+        onRoofSelected = { selected = it },
+        onMenuClick = onMenuClick,
+        onSettingsClick = onSettingsClick,
+        onWeatherClick = onWeatherClick,
+        onHomeClick = onHomeClick
     )
 }
 
@@ -307,8 +270,8 @@ fun ProductionCard(
 
 @Composable
 fun EconomyCard(
-    monthlySaved: String,
-    annualSaved: String,
+    moneySaved: String = "4,900 NOK",
+    totalSupport: String = "12,500 NOK",
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -323,8 +286,8 @@ fun EconomyCard(
                 Text("Økonomisk oversikt", style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.height(12.dp))
-            ProductionLine("Månedlig sparing", monthlySaved)
-            ProductionLine("Årlig sparing", annualSaved)
+            ProductionLine("Penger spart", moneySaved)
+            ProductionLine("Total støtte", totalSupport)
         }
     }
 }
@@ -332,9 +295,7 @@ fun EconomyCard(
 @Composable
 private fun ProductionLine(label: String, value: String) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -356,8 +317,6 @@ fun HomeProfileScreenPreview() {
             roofOptions = listOf("Alle", "Tak 1", "Tak 2"),
             selectedRoof = "Alle",
             onRoofSelected = {},
-            moneySaved = "525 kr/mnd",
-            annualSaved = "6300 kr/år",
             onMenuClick = {},
             onSettingsClick = {},
             onWeatherClick = {},
@@ -365,8 +324,5 @@ fun HomeProfileScreenPreview() {
         )
     }
 }
-
-
-
 
 

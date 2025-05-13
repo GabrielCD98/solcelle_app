@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,11 +18,8 @@ import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
-import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
+import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 
 data class FrostUiState(
     val data: List<TSeries>? = emptyList(),

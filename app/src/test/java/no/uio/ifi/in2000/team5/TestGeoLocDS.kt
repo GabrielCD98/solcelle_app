@@ -52,7 +52,7 @@ class TestGeoLocDS {
         val geoloc = ds(fakeJson)
 
         //Act
-        val result = geoloc.getByAddress("Oslo")
+        val result = geoloc.fetchByAddress("Oslo")
 
         //Assert
         assertNotNull(result)
@@ -67,7 +67,7 @@ class TestGeoLocDS {
         val geoloc = ds("[]")
 
         //Act
-        val result = geoloc.getByAddress("Nowhere")
+        val result = geoloc.fetchByAddress("Nowhere")
 
         //Assert
         assertNull(result)
@@ -81,7 +81,7 @@ class TestGeoLocDS {
         val geoloc = ds("[]", status = HttpStatusCode.InternalServerError)
 
         //Act
-        val result = geoloc.getByAddress("Errorville")
+        val result = geoloc.fetchByAddress("Errorville")
 
         //Assert
         assertNull(result)

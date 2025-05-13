@@ -14,7 +14,7 @@ class TestGeoAPI {
         val source = GeoLocDataSource()
         val src2 = FrostDataSource()
         runBlocking{
-            val locData: AddressLocation? =source.getByAddress("tjuvåsen+5")
+            val locData: AddressLocation? =source.fetchByAddress("tjuvåsen+5")
             if (locData!=null){
                 val result: AddressFrostResponse? = src2.fetchByCoords(locData.lat,locData.lon)
                 println(result)

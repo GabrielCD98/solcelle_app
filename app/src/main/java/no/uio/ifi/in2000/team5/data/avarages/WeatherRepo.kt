@@ -2,10 +2,6 @@ package no.uio.ifi.in2000.team5.data.avarages
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
-import java.time.ZonedDateTime
-
-import java.time.Month
 
 import java.time.LocalDate
 
