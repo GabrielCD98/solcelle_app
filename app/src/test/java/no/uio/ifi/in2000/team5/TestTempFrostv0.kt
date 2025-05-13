@@ -14,9 +14,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
-import no.uio.ifi.in2000.team5.model.location.AddressLocation
 import no.uio.ifi.in2000.team5.model.frostV0Response.*
-import no.uio.ifi.in2000.team5.data.avarages.WeatherData
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import java.time.LocalDate
 
@@ -109,7 +107,7 @@ class TestTempFrostv0 {
         val datasource = FrostDataSource(client)
 
         //ACT
-        val response: V0ObservationResponse? = datasource.getMeanTemp("SN18810")
+        val response: V0ObservationResponse? = datasource.fetchMeanTemp("SN18810")
 
         //ASSERT
         //check that the url is correct with v0

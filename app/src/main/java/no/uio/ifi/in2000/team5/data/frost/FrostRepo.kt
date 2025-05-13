@@ -4,13 +4,11 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import no.uio.ifi.in2000.team5.data.avarages.WeatherData
 import no.uio.ifi.in2000.team5.data.avarages.mapFrostResponseToWeatherData
+import no.uio.ifi.in2000.team5.data.avarages.mapV0ResponseToWeatherData
 import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
-import no.uio.ifi.in2000.team5.model.*
 import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
 import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 import no.uio.ifi.in2000.team5.model.location.AddressLocation
-import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
-import no.uio.ifi.in2000.team5.data.avarages.mapV0ResponseToWeatherData
 
 class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), private val geoSource: GeoLocDataSource = GeoLocDataSource()) {
     val locDataSrc = GeoLocDataSource()
@@ -18,7 +16,7 @@ class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), priv
     suspend fun getWeatherByAdress(address:String): List<TSeries>? {
         val new:String  = address.lowercase().replace(" ","+")
 
-        val location: AddressLocation? = locDataSrc.getByAddress(new)
+        val location: AddressLocation? = locDataSrc.fetchByAddress(new)
         Log.d("FrostRepo","Location retrieved , ${new},${location}")
 
         if (location != null){
@@ -43,11 +41,11 @@ class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), priv
     suspend fun getMeanTemp(address:String): List<WeatherData>? {
         val clean = address.lowercase().replace(" ","+")
         //geocode -> lat/ lon
-        val loc = geoSource.getByAddress(clean) ?: return null
+        val loc = geoSource.fetchByAddress(clean) ?: return null
         //find nearest station id
         val stationId = dataSource.findNearestTempStationId(loc.lat.toDouble(), loc.lon.toDouble()) ?: return null
         //fetch v0 observation data
-        val v0 = dataSource.getMeanTemp(stationId) ?: return null
+        val v0 = dataSource.fetchMeanTemp(stationId) ?: return null
         val list = mapV0ResponseToWeatherData(v0)
         Log.d("FrostRepo", "Parsed ${list.size} daily temps, first 5 = ${list.take(5)}")
 
@@ -60,13 +58,13 @@ class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), priv
 
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun getMeanCloud(loc: String): List<WeatherData>? {
-        val response = dataSource.getMeanCloudArea(loc)
+        val response = dataSource.fetchMeanCloudArea(loc)
         return response?.let { mapFrostResponseToWeatherData(it, "cloud") }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun getMeanSnow(loc: String): List<WeatherData>? {
-        val response = dataSource.getSnowThickness(loc)
+        val response = dataSource.fetchSnowThickness(loc)
         return response?.let { mapFrostResponseToWeatherData(it, "snow") }
     }
 }
