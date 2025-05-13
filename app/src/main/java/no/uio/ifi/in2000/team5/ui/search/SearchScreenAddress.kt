@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.team5.ui.search
 
 import android.os.Build
+import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -44,13 +46,16 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 
+
+
 // todo refactor?
-@RequiresApi(Build.VERSION_CODES.O)
+//@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreenAddress(
@@ -60,6 +65,7 @@ fun SearchScreenAddress(
 ) {
     val selectedPlace = viewModel.selectedPlace2
     val isEnabled = selectedPlace != null
+    val context = LocalContext.current
 
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager      = LocalFocusManager.current
@@ -119,7 +125,12 @@ fun SearchScreenAddress(
 
             // 2) "Finn hus/bolig"-knappen med #010634
             Button(
+
                 onClick = {
+                    if (!isEnabled) {
+                        Toast.makeText(context, "Ingen adresse valgt", Toast.LENGTH_SHORT).show()
+                        return@Button
+                    }
                     viewModel.selectedPlace2?.let { loc ->
                         navController.navigate("map/${loc.latitude}/${loc.longitude}")
                     }
@@ -218,6 +229,9 @@ fun SuggestionAddressItem(
                 color = Color.White.copy(alpha = 0.9f),
                 maxLines = 1
             )
+
         }
     }
 }
+
+
