@@ -1,9 +1,7 @@
 package no.uio.ifi.in2000.team5.ui.search
 
-import android.os.Build
-import android.widget.TextView
+
 import android.widget.Toast
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -63,6 +61,7 @@ fun SearchScreenAddress(
     viewModel: SearchViewModel = viewModel(),
     frostModel: FrostViewModel
 ) {
+    // for toast function
     val selectedPlace = viewModel.selectedPlace2
     val isEnabled = selectedPlace != null
     val context = LocalContext.current
@@ -92,7 +91,6 @@ fun SearchScreenAddress(
             val searchBarHeight = 56.dp
 
             // 1) Søke­feltet med #010634
-            val containerColor = boxBaseColor.copy(alpha = 0.8f)
             TextField(
                 value = query,
                 onValueChange = {
@@ -134,6 +132,7 @@ fun SearchScreenAddress(
                     viewModel.selectedPlace2?.let { loc ->
                         navController.navigate("map/${loc.latitude}/${loc.longitude}")
                     }
+                    viewModel.resetSearchVM()
                 },
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -190,7 +189,7 @@ fun SearchScreenAddress(
                     contentColor   = Color.White
                 )
             ) {
-                Text("Vis profiler")
+                Text("Vis mine hjem")
             }
         }
     }

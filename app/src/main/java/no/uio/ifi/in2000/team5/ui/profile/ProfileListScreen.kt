@@ -30,13 +30,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.haze
 import dev.chrisbanes.haze.hazeChild
 import no.uio.ifi.in2000.team5.R
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
 
-@SuppressLint("UnusedBoxWithConstraintsScope")
+@SuppressLint("UnusedBoxWithConstraintsScope", "MutableCollectionMutableState")
 @Composable
 fun ProfileListScreen(navController: NavController) {
     val context = LocalContext.current
@@ -53,9 +54,14 @@ fun ProfileListScreen(navController: NavController) {
                 .fillMaxSize()
                 .haze(
                     state = hazeState,
-                    backgroundColor = Color.Transparent
+                    style = HazeStyle(
+                        tint = Color.Transparent,      // ingen farget “scrim” over innholdet
+                        blurRadius = 20.dp,
+                        noiseFactor = 0.15f
+                    )
                 )
         )
+
 
         // 2) Overlay‐container
         BoxWithConstraints(
@@ -104,7 +110,7 @@ fun ProfileListScreen(navController: NavController) {
                 ),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
             ) {
-                Text("Legg til ny profil")
+                Text("Tibake")
             }
         }
     }
