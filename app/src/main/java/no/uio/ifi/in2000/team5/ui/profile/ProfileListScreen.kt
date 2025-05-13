@@ -30,18 +30,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.haze
 import dev.chrisbanes.haze.hazeChild
 import no.uio.ifi.in2000.team5.R
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
 
-@SuppressLint("UnusedBoxWithConstraintsScope")
+@SuppressLint("UnusedBoxWithConstraintsScope", "MutableCollectionMutableState")
 @Composable
 fun ProfileListScreen(navController: NavController) {
     val context = LocalContext.current
     var profiles by remember { mutableStateOf(ProfilesRepository.loadProfiles(context)) }
     val hazeState = remember { HazeState() }
+    val verticalPaddingButton = 8.dp
 
     Box(modifier = Modifier.fillMaxSize()) {
         // 1) Bakgrunnsbilde som blur‐kilde
@@ -53,9 +55,14 @@ fun ProfileListScreen(navController: NavController) {
                 .fillMaxSize()
                 .haze(
                     state = hazeState,
-                    backgroundColor = Color.Transparent
+                    style = HazeStyle(
+                        tint = Color.Transparent,      // ingen farget “scrim” over innholdet
+                        blurRadius = 20.dp,
+                        noiseFactor = 0.15f
+                    )
                 )
         )
+
 
         // 2) Overlay‐container
         BoxWithConstraints(
@@ -68,6 +75,9 @@ fun ProfileListScreen(navController: NavController) {
                 modifier = Modifier
                     .align(Alignment.Center)
                     .fillMaxWidth()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(bottom = verticalPaddingButton + 72.dp)
             ) {
                 itemsIndexed(profiles, key = { _, p -> p.name }) { index, profile ->
                     AnimatedProfileItem(
@@ -94,8 +104,9 @@ fun ProfileListScreen(navController: NavController) {
                 onClick = { navController.navigate("SearchScreenAddress") },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 16.dp)
-                    .widthIn(min = 200.dp, max = 300.dp),
+                    .navigationBarsPadding()          // ← ensure safe distance from nav bar
+                    .padding(horizontal = 16.dp, vertical = verticalPaddingButton)
+                    .fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF010634).copy(alpha = 0.8f),
@@ -103,7 +114,7 @@ fun ProfileListScreen(navController: NavController) {
                 ),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
             ) {
-                Text("Legg til ny profil")
+                Text("Tibake")
             }
         }
     }

@@ -66,6 +66,11 @@ class SearchViewModel : ViewModel() {
             }
         }
     }
+
+    fun resetSearchVM() {
+        selectedPlace2 = null
+        suggestions = emptyList()
+    }
 }
 // creates locationInfo
 fun AddressAutofillSuggestion.toLocationInfo(p: Point): LocationInfo {
