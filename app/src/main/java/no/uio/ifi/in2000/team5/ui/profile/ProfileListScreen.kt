@@ -43,6 +43,7 @@ fun ProfileListScreen(navController: NavController) {
     val context = LocalContext.current
     var profiles by remember { mutableStateOf(ProfilesRepository.loadProfiles(context)) }
     val hazeState = remember { HazeState() }
+    val verticalPaddingButton = 8.dp
 
     Box(modifier = Modifier.fillMaxSize()) {
         // 1) Bakgrunnsbilde som blur‐kilde
@@ -74,6 +75,9 @@ fun ProfileListScreen(navController: NavController) {
                 modifier = Modifier
                     .align(Alignment.Center)
                     .fillMaxWidth()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(bottom = verticalPaddingButton + 72.dp)
             ) {
                 itemsIndexed(profiles, key = { _, p -> p.name }) { index, profile ->
                     AnimatedProfileItem(
@@ -101,7 +105,7 @@ fun ProfileListScreen(navController: NavController) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()          // ← ensure safe distance from nav bar
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = 16.dp, vertical = verticalPaddingButton)
                     .fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
