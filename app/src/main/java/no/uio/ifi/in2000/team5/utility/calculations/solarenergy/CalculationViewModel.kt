@@ -23,6 +23,8 @@ import java.util.Locale
 import java.util.TimeZone
 import androidx.compose.runtime.mutableStateOf
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
+import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
+import org.json.JSONObject
 
 
 /**
@@ -61,6 +63,66 @@ class CalculationViewModel(
     var productionTomorrow         = mutableStateOf<Double?>(null)
     var productionDayAfterTomorrow = mutableStateOf<Double?>(null)
     var hourlyProductionList       = mutableStateOf<List<HourlyProduction>>(emptyList())
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val lat = 59.91  // Oslo
+                val lon = 10.75
+
+                // Hent PVGIS-data for år 2020
+                val json = PvgisApi.fetchSolarData(
+                    lat = lat,
+                    lon = lon,
+                    startYear = 2020,
+                    endYear = 2020
+                )
+
+                // Gå gjennom hver timeoppføring og hent tid, H_sun og azimuth
+                val hourlyArray = json.getJSONObject("outputs").getJSONArray("hourly")
+                val sunData = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    (0 until hourlyArray.length()).mapNotNull { i ->
+                        val entry = hourlyArray.getJSONObject(i)
+                        val rawTime = entry.getString("time")  // Format: YYYYMMDD:HH
+                        // Konverter til ISO-8601: YYYY-MM-DDTHH:00:00Z
+                        val year = rawTime.substring(0, 4)
+                        val month = rawTime.substring(4, 6)
+                        val day = rawTime.substring(6, 8)
+                        val hour = rawTime.substring(9, 11)
+                        val isoTime = "${year}-${month}-${day}T${hour}:00:00Z"
+
+                        // Hent H_sun
+                        val hSun = entry.optDouble("H_sun", Double.NaN).takeIf { !it.isNaN() }
+                            ?: return@mapNotNull null
+
+                        // Hent azimuth
+                        val azimuth = SolarPositionLogger.getAzimuth(isoTime, lat, lon)
+
+                        Triple(isoTime, hSun, azimuth)
+                    }
+                } else {
+                    Log.w("CalculationVM", "Pre-O enheter kan ikke parse tid; hopper over sunData.")
+                    emptyList()
+                }
+
+                // Oppdater UI-tråd med antall og eventuelt logg første og siste oppføring
+                withContext(Dispatchers.Main) {
+                    Log.d("CalculationVM", "Sun data entries: ${sunData.size}")
+                    if (sunData.isNotEmpty()) {
+                        val first = sunData.first()
+                        val last = sunData.last()
+                        Log.d("CalculationVM", "Første: time=${first.first}, H_sun=${first.second}, azimuth=${first.third}")
+                        Log.d("CalculationVM", "Siste: time=${last.first}, H_sun=${last.second}, azimuth=${last.third}")
+                    }
+                }
+
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Log.e("CalculationVM", "Error extracting solar data: ${e.message}")
+                }
+            }
+        }
+    }
 
     // State: production per roof
     var roofProductions             = mutableStateOf<List<RoofProduction>>(emptyList())
