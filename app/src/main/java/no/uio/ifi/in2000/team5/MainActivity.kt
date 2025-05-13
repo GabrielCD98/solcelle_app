@@ -9,9 +9,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavType
@@ -19,6 +21,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
+import no.uio.ifi.in2000.team5.ui.SavingsViewModel
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import no.uio.ifi.in2000.team5.ui.home.HomeProfileScreen
 
@@ -41,7 +45,8 @@ class MainActivity : ComponentActivity() {
         val frostModel: FrostViewModel           by viewModels()
         val searchModel: SearchViewModel         by viewModels()
         val dataViewModel: CalculationViewModel  by viewModels()
-        val priceViewModel: PriceViewModel  by viewModels()
+        val priceViewModel: PriceViewModel  by viewModels() // brukes ikke enda.
+        val savingsViedModel: SavingsViewModel by viewModels()
 
         enableEdgeToEdge()
 
@@ -95,6 +100,7 @@ class MainActivity : ComponentActivity() {
                             HomeProfileScreen(
                                 profileName    = profileName,     // ← her
                                 dataViewModel  = dataViewModel,
+                                savingsViewModel = savingsViedModel,
                                 onMenuClick    = { /* … */ },
                                 onSettingsClick= { /* … */ },
                                 onWeatherClick = {
@@ -104,7 +110,7 @@ class MainActivity : ComponentActivity() {
                                 onHomeClick    = {
                                     navController.navigate("profilesList")
                                 }
-                            , priceModel =priceViewModel)
+                            )
                         }
 
                         // 5) Værdata‐skjerm
