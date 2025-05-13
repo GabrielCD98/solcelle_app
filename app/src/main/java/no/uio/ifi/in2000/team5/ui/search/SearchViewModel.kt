@@ -15,7 +15,6 @@ import com.mapbox.search.common.IsoLanguageCode
 import kotlinx.coroutines.launch
 
 
-@RequiresApi(Build.VERSION_CODES.O)
 class SearchViewModel : ViewModel() {
 
 

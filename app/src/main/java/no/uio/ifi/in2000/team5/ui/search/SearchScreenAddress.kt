@@ -48,13 +48,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 
 
 
 // todo refactor?
-//@RequiresApi(Build.VERSION_CODES.O)
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreenAddress(
     navController: NavHostController,
@@ -75,12 +74,7 @@ fun SearchScreenAddress(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.background_search_address),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
+        BackgroundImage()
 
         BoxWithConstraints(
             modifier = Modifier
@@ -90,10 +84,9 @@ fun SearchScreenAddress(
             val availableHeight = maxHeight
             val searchBarHeight = 56.dp
 
-            // 1) Søke­feltet med #010634
-            TextField(
-                value = query,
-                onValueChange = {
+            AddressSearchTextField(
+                query = query,
+                onQueryChange = {
                     query = it
                     frostModel.setLoc(it)
                     viewModel.onQueryChange(it)
@@ -104,93 +97,56 @@ fun SearchScreenAddress(
                     .widthIn(max = 500.dp)
                     .fillMaxWidth(0.8f)
                     .height(searchBarHeight),
-                shape = RoundedCornerShape(8.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor   = Color(0xFF010634).copy(alpha = 0.8f),
-                    unfocusedContainerColor = Color(0xFF010634).copy(alpha = 0.8f),
-                    cursorColor = Color.White,
-
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-
-                ),
-                textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
-                placeholder = {
-                    Text("Skriv inn adresse", color = Color.LightGray, fontSize = 16.sp)
-                },
-                singleLine = true
+                baseColor = boxBaseColor
             )
 
             // 2) "Finn hus/bolig"-knappen med #010634
-            Button(
-
+            FindHomeButton(
                 onClick = {
                     if (!isEnabled) {
                         Toast.makeText(context, "Ingen adresse valgt", Toast.LENGTH_SHORT).show()
-                        return@Button
+                        return@FindHomeButton
                     }
                     viewModel.selectedPlace2?.let { loc ->
                         navController.navigate("map/${loc.latitude}/${loc.longitude}")
                     }
                     viewModel.resetSearchVM()
                 },
+                enabled = isEnabled,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .offset(y = searchBarHeight + 16.dp)
                     .widthIn(min = 200.dp, max = 300.dp),
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = boxBaseColor.copy(alpha = 0.8f),
-                    contentColor   = Color.White
-                )
-            ) {
-                Text("Finn bolig")
-            }
+                baseColor = boxBaseColor
+            )
 
-            // 3) Forslagslisten med #010634
-            if (viewModel.suggestions.isNotEmpty()) {
-                val suggestionOffset = 20.dp
-                LazyColumn(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .statusBarsPadding()
-                        .padding(top = searchBarHeight - 16.dp)
-                        .offset(y = suggestionOffset)   // ← here!
-                        .widthIn(max = 500.dp)
-                        .fillMaxWidth(0.8f)
-                        .heightIn(max = availableHeight - suggestionOffset - 16.dp)
-                ) {
-                    // shows the 4 most related suggestions
-                    items(viewModel.suggestions.take(4)) { suggestion ->
-                        // FIXED: Removed outer box and just using SuggestionAddressItem with minimal spacing
-                        SuggestionAddressItem(suggestion) {
-                            // 1) clear focus so the TextField is no longer "active"
-                            focusManager.clearFocus()
-                            // 2) tell the keyboard to hide
-                            keyboardController?.hide()
-                            query = suggestion.name
-                            viewModel.onSuggestionSelect(suggestion)
-                        }
-                    }
-                }
-            }
-
+            // 3) Suggested addresses
+            AddressSuggestionsList(
+                suggestions = viewModel.suggestions,
+                onSuggestionClick = { suggestion ->
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                    query = suggestion.name
+                    viewModel.onSuggestionSelect(suggestion)
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = searchBarHeight - 16.dp)
+                    .widthIn(max = 500.dp)
+                    .fillMaxWidth(0.8f)
+                    .heightIn(max = availableHeight - 36.dp)
+            )
             // 4) Profil-knappen nederst med #010634
-            Button(
+            ShowHomesButton(
                 onClick = { navController.navigate("profilesList") },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()          // ← ensure safe distance from nav bar
+                    .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = boxBaseColor.copy(alpha = 0.8f),
-                    contentColor   = Color.White
-                )
-            ) {
-                Text("Vis mine hjem")
-            }
+                baseColor = boxBaseColor
+            )
         }
     }
 }
@@ -231,6 +187,113 @@ fun SuggestionAddressItem(
 
         }
     }
+
 }
 
+
+@Composable
+fun BackgroundImage() {
+    Image(
+        painter = painterResource(id = R.drawable.background_search_address),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize()
+    )
+}
+
+// in SearchComponents.kt (or wherever you like)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddressSearchTextField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    baseColor: Color = Color(0xFF010634),
+    placeholderText: String = "Skriv inn adresse"
+) {
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor   = baseColor.copy(alpha = 0.8f),
+            unfocusedContainerColor = baseColor.copy(alpha = 0.8f),
+            cursorColor             = Color.White,
+            focusedIndicatorColor   = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+        ),
+        textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+        placeholder = {
+            Text(placeholderText, color = Color.LightGray, fontSize = 16.sp)
+        },
+        singleLine = true
+    )
+}
+
+
+@Composable
+fun FindHomeButton(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    baseColor: Color = Color(0xFF010634),
+    text: String = "Finn bolig"
+) {
+    Button(
+        onClick = onClick,
+
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        colors = ButtonDefaults.buttonColors(
+             containerColor = baseColor.copy(alpha = if(enabled) 0.8f else 0.5f),
+            contentColor   = Color.White
+        )
+    ) {
+        Text(text)
+    }
+}
+
+
+@Composable
+fun AddressSuggestionsList(
+    suggestions: List<AddressAutofillSuggestion>,
+    onSuggestionClick: (AddressAutofillSuggestion) -> Unit,
+    modifier: Modifier = Modifier,
+    maxItems: Int = 4,
+    suggestionOffset: Dp = 20.dp
+) {
+    if (suggestions.isEmpty()) return
+
+    LazyColumn(
+        modifier = modifier
+            .offset(y = suggestionOffset)
+    ) {
+        items(suggestions.take(maxItems)) { suggestion ->
+            SuggestionAddressItem(suggestion) {
+                onSuggestionClick(suggestion)
+            }
+        }
+    }
+}
+
+@Composable
+fun ShowHomesButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    baseColor: Color = Color(0xFF010634),
+    text: String = "Vis mine hjem"
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = baseColor.copy(alpha = 0.8f),
+            contentColor   = Color.White
+        )
+    ) {
+        Text(text)
+    }
+}
 
