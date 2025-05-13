@@ -123,6 +123,7 @@ fun SearchScreenAddress(
                 Text("Finn hus/bolig")
             }
 
+
             // 3) Forslagslisten med #010634
             if (viewModel.suggestions.isNotEmpty()) {
                 val topPadding = (availableHeight / 2) + (searchBarHeight / 2) + 8.dp
