@@ -94,8 +94,9 @@ fun ProfileListScreen(navController: NavController) {
                 onClick = { navController.navigate("SearchScreenAddress") },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 16.dp)
-                    .widthIn(min = 200.dp, max = 300.dp),
+                    .navigationBarsPadding()          // ← ensure safe distance from nav bar
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF010634).copy(alpha = 0.8f),

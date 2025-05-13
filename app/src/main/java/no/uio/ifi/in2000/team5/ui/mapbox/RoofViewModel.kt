@@ -10,6 +10,7 @@ class RoofViewModel : ViewModel() {
     private val _roofMap = mutableStateMapOf<Int, Roof>()
     val roofMap: Map<Int, Roof> get() = _roofMap
 
+    // Toggles the selection of a roof when mapbox registers a click
     fun toggleRoof(roof: Roof) {
         if (_roofMap.containsKey(roof.fid)) {
             _roofMap.remove(roof.fid)

@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team5.ui.mapbox
 
-// do not remove unused imports before checking on Markus
 
 
 import android.annotation.SuppressLint
@@ -50,7 +49,6 @@ import com.mapbox.maps.interactions.FeatureState
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
-import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
 import no.uio.ifi.in2000.team5.utility.calculations.area.PanelCalculator
 import org.json.JSONObject
 import java.lang.Math.toRadians
@@ -64,10 +62,8 @@ import kotlin.math.sin
 fun MapWithPolygonClick(
     long: Double,
     lat: Double,
-    selectedRoofIds: Set<Int>,
     onRoofClicked: (Roof) -> Unit
 ) {
-    val context = LocalContext.current
 
     // List of all rooftop layer IDs
     val layerIDs = listOf(
@@ -90,27 +86,19 @@ fun MapWithPolygonClick(
                         ) { feature, _ ->
                             // Convert feature to Roof
                             val roof = makeRoofFromProps(feature.properties, feature.geometry)
-                            val wasSelected = selectedRoofIds.contains(roof.fid)
 
-                            // Update ViewModel
+                            // Update ViewModel with toggleRoof function
                             onRoofClicked(roof)
 
                             // Read current boolean state (defaults to false if unset)
                             val current = feature.state.getBooleanState("state") ?: false
 
-                            // Push negated state to style
+                            // marks roof as clickec/unclicked
                             feature.setFeatureState(
                                 FeatureState { addBooleanState("state", !current) }
                             )
 
-                            // todo might remove or change boolean value to current
-                            // UX feedback
-                            val message = if (!wasSelected) {
-                                "Selected roof ID ${roof.fid}"
-                            } else {
-                                "Deselected roof ID ${roof.fid}"
-                            }
-                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+
 
                             true // consume the click
                         }
@@ -151,7 +139,6 @@ fun RoofMapScreen(
             MapWithPolygonClick(
                 long = long,
                 lat = lat,
-                selectedRoofIds = viewModel.roofMap.keys,
                 onRoofClicked = viewModel::toggleRoof
             )
         }
