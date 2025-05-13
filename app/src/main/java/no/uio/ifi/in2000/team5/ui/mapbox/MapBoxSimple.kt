@@ -64,7 +64,7 @@ fun MapWithPolygonClick(
     lat: Double,
     onRoofClicked: (Roof) -> Unit
 ) {
-
+    val context = LocalContext.current
     // List of all rooftop layer IDs
     val layerIDs = listOf(
         "roofPart1",
@@ -86,7 +86,11 @@ fun MapWithPolygonClick(
                         ) { feature, _ ->
                             // Convert feature to Roof
                             val roof = makeRoofFromProps(feature.properties, feature.geometry)
+                            if(roof.panelMaxCount == 0) {
+                                Toast.makeText(context, "Ikke plass til solcellepaneler på dette taket", Toast.LENGTH_SHORT).show()
 
+                                return@onLayerClicked false // skip if no panels fit
+                            }
                             // Update ViewModel with toggleRoof function
                             onRoofClicked(roof)
 
@@ -281,7 +285,7 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
 
     // Estimate how many panels fit on the roof
     val pCount = PanelCalculator.estimatePanelsFromPolygon(coordPairs)
-
+    Log.d("Penis", "Panel count: $pCount")
     // Core properties from JSON
     val fid               = props.getInt("FID")
     val slopeMeanDeg      = props.getDouble("helning_mean")
