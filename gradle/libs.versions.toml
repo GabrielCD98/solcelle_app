@@ -1,5 +1,5 @@
 [versions]
-agp = "8.9.1"
+agp = "8.8.2"
 githubCoreKtx = "2.0.2-alpha"
 haze = "1.6.0"
 hazeAndroid = "1.6.0-beta03"

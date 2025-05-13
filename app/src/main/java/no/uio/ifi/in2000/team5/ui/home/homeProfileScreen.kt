@@ -1,4 +1,5 @@
 package no.uio.ifi.in2000.team5.ui.home
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -17,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team5.ui.prices.PriceViewModel
+import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,10 +35,8 @@ fun HomeProfileScreenContent(
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
-    onHomeClick: () -> Unit = {},priceModel:PriceViewModel
+    onHomeClick: () -> Unit = {}
 ) {
-    //PriceArea: model/energy/EnergyPrices
-    priceModel.getSavings("Kristiansand / Sør-Norge",50.0)
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -139,7 +138,7 @@ fun HomeProfileScreenContent(
             )
             Spacer(Modifier.height(24.dp))
 
-            EconomyCard(priceModel)
+            EconomyCard()
             Spacer(Modifier.height(24.dp))
 
             Button(
@@ -163,8 +162,7 @@ fun HomeProfileScreen(
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
-    onHomeClick: () -> Unit = {},
-    priceModel: Any
+    onHomeClick: () -> Unit = {}
 ) {
     // Trigger kalkulasjon ved profilbytte
     LaunchedEffect(profileName) {
@@ -217,8 +215,7 @@ fun HomeProfileScreen(
         onMenuClick = onMenuClick,
         onSettingsClick = onSettingsClick,
         onWeatherClick = onWeatherClick,
-        onHomeClick = onHomeClick,
-        priceModel = PriceViewModel()
+        onHomeClick = onHomeClick
     )
 }
 
@@ -273,11 +270,25 @@ fun ProductionCard(
 
 @Composable
 fun EconomyCard(
-    priceModel: PriceViewModel) {
-    val uiState by priceModel.uiState.collectAsState()
-    Column {
-        Text("Antall år til positiv avkastning")
-        Text("${uiState.years}")
+    moneySaved: String = "4,900 NOK",
+    totalSupport: String = "12,500 NOK",
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.AttachMoney, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Økonomisk oversikt", style = MaterialTheme.typography.bodyMedium)
+            }
+            Spacer(Modifier.height(12.dp))
+            ProductionLine("Penger spart", moneySaved)
+            ProductionLine("Total støtte", totalSupport)
+        }
     }
 }
 
@@ -296,23 +307,22 @@ private fun ProductionLine(label: String, value: String) {
 @Preview(showBackground = true)
 @Composable
 fun HomeProfileScreenPreview() {
-
-    HomeProfileScreenContent(
-        nextHourValue = "12.34 Wh",
-        restOfDayValue = "8.50 Wh",
-        tomorrowValue = "2344.00 Wh",
-        dayAfterTomorrowValue = "800.00 Wh",
-        annualValue = "3200.00 Wh",
-        roofOptions = listOf("Alle", "Tak 1", "Tak 2"),
-        selectedRoof = "Alle",
-        onRoofSelected = {},
-        onMenuClick = {},
-        onSettingsClick = {},
-        onWeatherClick = {},
-        onHomeClick = {},
-        priceModel = PriceViewModel()
-    )
-
+    Team5_solcellerTheme {
+        HomeProfileScreenContent(
+            nextHourValue = "12.34 Wh",
+            restOfDayValue = "8.50 Wh",
+            tomorrowValue = "2344.00 Wh",
+            dayAfterTomorrowValue = "800.00 Wh",
+            annualValue = "3200.00 Wh",
+            roofOptions = listOf("Alle", "Tak 1", "Tak 2"),
+            selectedRoof = "Alle",
+            onRoofSelected = {},
+            onMenuClick = {},
+            onSettingsClick = {},
+            onWeatherClick = {},
+            onHomeClick = {}
+        )
+    }
 }
 
 
