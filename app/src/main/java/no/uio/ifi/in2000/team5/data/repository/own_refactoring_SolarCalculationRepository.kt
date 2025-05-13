@@ -26,6 +26,7 @@ object own_refactoring_SolarCalculationRepository {
 
     private const val TAG = "SolarCalcRepo"
 
+
     // Calculates the average daily energy output for a single panel:
     // Groups hourly PVGIS values by date and averages the daily sums.
     fun calculateAverageDailyProduction(json: JSONObject, panel: SolarPanel): Double {
@@ -185,6 +186,19 @@ object own_refactoring_SolarCalculationRepository {
                 productionW = power
             )
         }
+    }
+
+    // kode for årlig produksjon
+
+    fun extractHSunValues(json: JSONObject): List<Double> {
+        val hours = json.getJSONObject("outputs").getJSONArray("hourly")
+        val hSuns = (0 until hours.length()).mapNotNull { i ->
+            val entry = hours.getJSONObject(i)
+            val hSun = entry.optDouble("H_sun", Double.NaN)
+            if (!hSun.isNaN()) hSun else null
+        }
+        Log.d(TAG, "Extracted H_sun count = ${'$'}{hSuns.size}")
+        return hSuns
     }
 }
 
