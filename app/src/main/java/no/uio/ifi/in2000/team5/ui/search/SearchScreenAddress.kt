@@ -23,9 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -43,6 +41,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -60,15 +59,16 @@ fun SearchScreenAddress(
     viewModel: SearchViewModel = viewModel(),
     frostModel: FrostViewModel
 ) {
-    // for toast function
     val selectedPlace = viewModel.selectedPlace2
     val isEnabled = selectedPlace != null
     val context = LocalContext.current
 
     val keyboardController = LocalSoftwareKeyboardController.current
-    val focusManager      = LocalFocusManager.current
-    var query by remember { mutableStateOf("") }
-    // Definer fargen én gang for gjenbruk:
+    val focusManager = LocalFocusManager.current
+
+
+    val query by viewModel.query.collectAsState()
+
     val boxBaseColor = Color(0xFF010634)
 
     Box(
@@ -87,7 +87,6 @@ fun SearchScreenAddress(
             AddressSearchTextField(
                 query = query,
                 onQueryChange = {
-                    query = it
                     frostModel.setLoc(it)
                     viewModel.onQueryChange(it)
                 },
@@ -99,6 +98,7 @@ fun SearchScreenAddress(
                     .height(searchBarHeight),
                 baseColor = boxBaseColor
             )
+
 
             // 2) "Finn hus/bolig"-knappen med #010634
             FindHomeButton(
@@ -126,7 +126,7 @@ fun SearchScreenAddress(
                 onSuggestionClick = { suggestion ->
                     focusManager.clearFocus()
                     keyboardController?.hide()
-                    query = suggestion.name
+
                     viewModel.onSuggestionSelect(suggestion)
                 },
                 modifier = Modifier
