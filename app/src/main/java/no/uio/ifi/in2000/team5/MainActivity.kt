@@ -14,6 +14,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavType
@@ -23,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
+import no.uio.ifi.in2000.team5.ui.guide.GuideScreen
 import no.uio.ifi.in2000.team5.ui.home.HomeProfileScreen
 
 
@@ -50,6 +55,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             Team5_solcellerTheme {
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val navController = rememberNavController()
 
@@ -62,7 +68,7 @@ class MainActivity : ComponentActivity() {
                             SearchScreenAddress(
                                 navController  = navController,
                                 viewModel      = searchModel,
-                                frostModel = frostModel
+
                             )
                         }
 

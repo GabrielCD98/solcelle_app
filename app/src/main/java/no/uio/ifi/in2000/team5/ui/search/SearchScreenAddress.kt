@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team5.ui.search
 
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -37,11 +38,19 @@ import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -49,45 +58,56 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
-
+import androidx.tv.material3.IconButton
+import no.uio.ifi.in2000.team5.ui.guide.GuideScreen
 
 
 // todo refactor?
 @Composable
 fun SearchScreenAddress(
     navController: NavHostController,
-    viewModel: SearchViewModel = viewModel(),
-    frostModel: FrostViewModel
+    viewModel: SearchViewModel = viewModel()
 ) {
+
     val selectedPlace = viewModel.selectedPlace2
+    // tells if the "Finn bolig"-button should be enabled or not
     val isEnabled = selectedPlace != null
     val context = LocalContext.current
-
+    // for hiding the keyboard
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-
+    // query is the text in the search bar and used to get suggestions
     val query by viewModel.query.collectAsState()
 
     val boxBaseColor = Color(0xFF010634)
 
+    // Control whether guide is showing
+    var showGuide by rememberSaveable { mutableStateOf(false) }
+
+    // Exit guide handler
+    val handleGuideFinish = { showGuide = false }
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        BackgroundImage()
+        BackgroundImage() // sets background image
 
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            val availableHeight = maxHeight
+            val availableHeight = maxHeight //
             val searchBarHeight = 56.dp
 
+            // Info icon to open guide
+
+
+            // Search bar
             AddressSearchTextField(
                 query = query,
                 onQueryChange = {
-                    frostModel.setLoc(it)
                     viewModel.onQueryChange(it)
                 },
                 modifier = Modifier
@@ -100,17 +120,20 @@ fun SearchScreenAddress(
             )
 
 
-            // 2) "Finn hus/bolig"-knappen med #010634
+            // find home button that takes you to next screen when a address is selected
             FindHomeButton(
                 onClick = {
+
+                    // error message if no address is selected
                     if (!isEnabled) {
                         Toast.makeText(context, "Ingen adresse valgt", Toast.LENGTH_SHORT).show()
                         return@FindHomeButton
+                    } else {
+                        viewModel.selectedPlace2?.let { loc ->
+                            navController.navigate("map/${loc.latitude}/${loc.longitude}")
+                        }
+                        viewModel.resetSearchVM()
                     }
-                    viewModel.selectedPlace2?.let { loc ->
-                        navController.navigate("map/${loc.latitude}/${loc.longitude}")
-                    }
-                    viewModel.resetSearchVM()
                 },
                 enabled = isEnabled,
                 modifier = Modifier
@@ -120,10 +143,11 @@ fun SearchScreenAddress(
                 baseColor = boxBaseColor
             )
 
-            // 3) Suggested addresses
+            // Suggested addresses list
             AddressSuggestionsList(
                 suggestions = viewModel.suggestions,
                 onSuggestionClick = { suggestion ->
+                    // hides keyboard when a suggestion is selected
                     focusManager.clearFocus()
                     keyboardController?.hide()
 
@@ -137,7 +161,7 @@ fun SearchScreenAddress(
                     .fillMaxWidth(0.8f)
                     .heightIn(max = availableHeight - 36.dp)
             )
-            // 4) Profil-knappen nederst med #010634
+            // button to show profiles
             ShowHomesButton(
                 onClick = { navController.navigate("profilesList") },
                 modifier = Modifier
@@ -147,17 +171,26 @@ fun SearchScreenAddress(
                     .fillMaxWidth(),
                 baseColor = boxBaseColor
             )
+
+            // Overlay the GuideScreen when toggled
+
+
+            if(showGuide) {
+                // Show the guide screen
+                GuideScreen(onFinish = handleGuideFinish)
+            }
         }
+
     }
 }
 
-
+// Item for address suggestions
 @Composable
 fun SuggestionAddressItem(
     suggestion: AddressAutofillSuggestion,
     onClick: () -> Unit
 ) {
-    // Samme base-farge som resten
+
     val boxBaseColor = Color(0xFF010634)
     Box(
         modifier = Modifier
@@ -190,7 +223,7 @@ fun SuggestionAddressItem(
 
 }
 
-
+// Background image for the search screen
 @Composable
 fun BackgroundImage() {
     Image(
@@ -201,8 +234,7 @@ fun BackgroundImage() {
     )
 }
 
-// in SearchComponents.kt (or wherever you like)
-@OptIn(ExperimentalMaterial3Api::class)
+// textfield for searching for addresses
 @Composable
 fun AddressSearchTextField(
     query: String,
@@ -231,7 +263,8 @@ fun AddressSearchTextField(
     )
 }
 
-
+// find home button that takes you to next screen
+// wont click if no address is selected
 @Composable
 fun FindHomeButton(
     onClick: () -> Unit,
@@ -246,7 +279,7 @@ fun FindHomeButton(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
         colors = ButtonDefaults.buttonColors(
-             containerColor = baseColor.copy(alpha = if(enabled) 0.8f else 0.5f),
+             containerColor = baseColor.copy(alpha = if(enabled) 0.8f else 0.5f), //
             contentColor   = Color.White
         )
     ) {
@@ -254,7 +287,7 @@ fun FindHomeButton(
     }
 }
 
-
+// list of SuggestionAddressItem
 @Composable
 fun AddressSuggestionsList(
     suggestions: List<AddressAutofillSuggestion>,
@@ -277,6 +310,7 @@ fun AddressSuggestionsList(
     }
 }
 
+// Button that takes you to the profile list
 @Composable
 fun ShowHomesButton(
     onClick: () -> Unit,
