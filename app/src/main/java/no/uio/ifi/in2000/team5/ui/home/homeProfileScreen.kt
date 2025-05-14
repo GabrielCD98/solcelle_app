@@ -1,7 +1,5 @@
 package no.uio.ifi.in2000.team5.ui.home
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -22,7 +20,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team5.ui.SavingsViewModel
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
-import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
+import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
+import no.uio.ifi.in2000.team5.ui.calculation.LoadOption
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,29 +35,15 @@ fun HomeProfileScreenContent(
     roofOptions: List<String>,
     selectedRoof: String,
     onRoofSelected: (String) -> Unit,
-    moneySaved: String,
-    annualSaved: String,
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
-    onHomeClick: () -> Unit = {}
+    onHomeClick: () -> Unit = {},
+    monthlySaved: String,
+    savedAnnually: String,
+    loadDurations: List<Pair<LoadOption, Double>>
 ) {
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Hjem - strøm") },
-                navigationIcon = {
-                    IconButton(onClick = onMenuClick) {
-                        Icon(Icons.Default.Menu, contentDescription = "Meny")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onSettingsClick) {
-                        Icon(Icons.Default.Settings, contentDescription = "Innstillinger")
-                    }
-                }
-            )
-        },
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
@@ -90,7 +76,11 @@ fun HomeProfileScreenContent(
                 )
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = onSettingsClick) {
-                    Icon(Icons.Default.Settings, contentDescription = "Innstillinger", tint = Color.White)
+                    Icon(
+                        Icons.Default.Settings,
+                        contentDescription = "Innstillinger",
+                        tint = Color.White
+                    )
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -143,12 +133,14 @@ fun HomeProfileScreenContent(
             )
             Spacer(Modifier.height(24.dp))
 
+            // Kall EconomyCard med de nye parameterne
             EconomyCard(
-                monthlySaved = moneySaved,
-                annualSaved = annualSaved,
+                monthlySaved    = monthlySaved,
+                savedAnnually   = savedAnnually,
+                loadDurations  = loadDurations,
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(80.dp))
 
             Button(
                 onClick = onWeatherClick,
@@ -174,7 +166,6 @@ fun HomeProfileScreenContent(
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeProfileScreen(
     profileName: String,
@@ -188,71 +179,79 @@ fun HomeProfileScreen(
     // Trigger kalkulasjon ved profilbytte
     LaunchedEffect(profileName) {
         dataViewModel.calculatePerRoof(profileName)
+        dataViewModel.loadAnnualAverageForProfile(profileName)
     }
 
-    // Hardkodet årsproduksjon i kWh (testverdi eller hent fra annen kilde)
-    val annualProductionKwh = 7_800.0
-    // Kjør sparing-beregning med parameterisert årsproduksjon
-    LaunchedEffect(annualProductionKwh) {
-        savingsViewModel.computeSavings(annualProductionKwh)
-    }
-
-    // Hent produksjonsdata fra ViewModel
-    val summaries = dataViewModel.roofSummaries.value
+    // Dropdown + produksjons-tall...
+    val summaries   = dataViewModel.roofSummaries.value
     val productions = dataViewModel.roofProductions.value
-
-    // Dropdown-valg: Alle + Tak X
     val options = listOf("Alle") + summaries.map { "Tak ${it.roofId}" }
     var selected by remember { mutableStateOf("Alle") }
 
-    // Beregn visningsverdier
     val nextHour = when (selected) {
         "Alle" -> dataViewModel.nextHourProductionNY.value
-        else    -> productions.find { "Tak ${it.roofId}" == selected }?.hourly?.firstOrNull()?.productionW
+        else   -> productions.find { "Tak ${it.roofId}" == selected }
+            ?.hourly?.firstOrNull()?.productionW
     }
     val totalWhAll = productions.sumOf { it.totalWh }
     val restOfDay = when (selected) {
         "Alle" -> dataViewModel.productionRestOfDay.value
-        else    -> productions.find { "Tak ${it.roofId}" == selected }?.totalWh?.let { roofWh ->
-            dataViewModel.productionRestOfDay.value?.times(roofWh / totalWhAll)
-        }
+        else   -> productions.find { "Tak ${it.roofId}" == selected }
+            ?.totalWh
+            ?.let { roofWh -> dataViewModel.productionRestOfDay.value?.times(roofWh / totalWhAll) }
     }
     val tomorrow = when (selected) {
         "Alle" -> dataViewModel.productionTomorrow.value
-        else    -> productions.find { "Tak ${it.roofId}" == selected }?.totalWh?.let { roofWh ->
-            dataViewModel.productionTomorrow.value?.times(roofWh / totalWhAll)
-        }
+        else   -> productions.find { "Tak ${it.roofId}" == selected }
+            ?.totalWh?.let { roofWh -> dataViewModel.productionTomorrow.value?.times(roofWh / totalWhAll) }
     }
     val dayAfter = when (selected) {
         "Alle" -> dataViewModel.productionDayAfterTomorrow.value
-        else    -> productions.find { "Tak ${it.roofId}" == selected }?.totalWh?.let { roofWh ->
-            dataViewModel.productionDayAfterTomorrow.value?.times(roofWh / totalWhAll)
+        else   -> productions.find { "Tak ${it.roofId}" == selected }
+            ?.totalWh?.let { roofWh -> dataViewModel.productionDayAfterTomorrow.value?.times(roofWh / totalWhAll) }
+    }
+    val annual = when (selected) {
+        "Alle" -> dataViewModel.averageAnnualProduction.value
+        else   -> dataViewModel.roofAnnualSummaries.value
+            .find { "Tak ${it.roofId}" == selected }?.averageDailyWh
+    }
+
+    // Les driftstidene fra ViewModel
+    val loadDurations by dataViewModel.loadDurations
+
+    // Når annual er klart, kall computeSavings
+    LaunchedEffect(annual) {
+        annual?.let { dailyWh ->
+            val annualKwh = dailyWh * 365 / 1000.0
+            savingsViewModel.computeSavings(annualKwh)
         }
     }
-    val dailyWh = dataViewModel.averageDailyProduction.value
-    val annualProductionWh = dailyWh?.times(365)
-    val annualWhText = annualProductionWh?.let { "%.2f Wh".format(it) } ?: "Henter data"
 
-    // Hent sparingestate
+
+    // Bygg sparingstekst
     val savingsState by savingsViewModel.uiState.collectAsState()
-    val monthlySavedText = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.monthlySavings)} kr/mnd"
-    val annualSavedText  = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.annualSavings)} kr/år"
+    val monthlySavedText = if (savingsState.isLoading) "Laster..."
+    else "${"%.0f".format(savingsState.monthlySavings)} kr/mnd"
+    val annualSavedText  = if (savingsState.isLoading) "Laster..."
+    else "${"%.0f".format(savingsState.annualSavings)} kr/år"
 
     HomeProfileScreenContent(
         nextHourValue           = nextHour?.let { "%.2f Wh".format(it) } ?: "Henter data",
         restOfDayValue          = restOfDay?.let { "%.2f Wh".format(it) } ?: "Henter data",
         tomorrowValue           = tomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
         dayAfterTomorrowValue   = dayAfter?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        annualValue             = annualWhText,
+        annualValue             = annual?.let { "%.2f Wh".format(it) } ?: "Henter data",
         roofOptions             = options,
         selectedRoof            = selected,
         onRoofSelected          = { selected = it },
-        moneySaved              = monthlySavedText,
-        annualSaved             = annualSavedText,
         onMenuClick             = onMenuClick,
         onSettingsClick         = onSettingsClick,
         onWeatherClick          = onWeatherClick,
-        onHomeClick             = onHomeClick
+        onHomeClick             = onHomeClick,
+        monthlySaved   = monthlySavedText,
+        savedAnnually  = annualSavedText,
+        loadDurations  = loadDurations
+
     )
 }
 
@@ -286,45 +285,56 @@ fun ProductionCard(
 ) {
     Card(
         modifier = modifier,
-        shape = CardDefaults.shape,
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.8f))
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(24.dp))
+                Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(24.dp), tint = Color.Black)
                 Spacer(Modifier.width(8.dp))
-                Text("Forventet produksjon", style = MaterialTheme.typography.bodyMedium)
+                Text("Expected production", style = MaterialTheme.typography.bodyMedium, color = Color.Black)
             }
-            Spacer(Modifier.height(12.dp))
-            ProductionLine("Neste time", nextHourProduction)
-            ProductionLine("Resten av dagen", restOfDay)
-            ProductionLine("I morgen", tomorrow)
-            ProductionLine("Over i morgen", dayAfterTomorrow)
-            ProductionLine("Årlig Gjennomsnitt", annual)
+            ProductionLine("Next hour", nextHourProduction)
+            ProductionLine("Rest of day", restOfDay)
+            ProductionLine("Tomorrow", tomorrow)
+            ProductionLine("Day after tomorrow", dayAfterTomorrow)
+            ProductionLine("Annual average (per day)", annual)
         }
     }
 }
 
 @Composable
+
 fun EconomyCard(
     monthlySaved: String,
-    annualSaved: String,
+    savedAnnually: String,
+    loadDurations: List<Pair<LoadOption, Double>>,  // ← nytt
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+    Card(modifier = modifier, /* … styling … */) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // — Din eksisterende økonomi‐oversikt —
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.AttachMoney, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
+
                 Spacer(Modifier.width(8.dp))
-                Text("Økonomisk oversikt", style = MaterialTheme.typography.bodyMedium)
+                Text("Financial Overview", /* … */)
             }
-            Spacer(Modifier.height(12.dp))
-            ProductionLine("Månedlig sparing", monthlySaved)
-            ProductionLine("Årlig sparing", annualSaved)
+            ProductionLine("Money saved", monthlySaved)
+            ProductionLine("Annual support", savedAnnually)
+
+            Spacer(Modifier.height(16.dp))
+
+            // — Ny seksjon: driftstider —
+            Text("Eksempel på driftstider", style = MaterialTheme.typography.bodyMedium)
+            loadDurations.forEach { (load, hours) ->
+                ProductionLine(
+                    label = load.name,
+                    value = "${"%.1f".format(hours)} t"
+                )
+            }
         }
     }
 }
@@ -346,6 +356,12 @@ private fun ProductionLine(label: String, value: String) {
 @Preview(showBackground = true)
 @Composable
 fun HomeProfileScreenPreview() {
+    val sampleLoads = listOf(
+        LoadOption("LED-lys", 10)      to 2000.0,  // 2000 timer lys
+        LoadOption("Kjøleskap", 100)   to 200.0,   // 200 timer kjøleskap
+        LoadOption("Mobil­lading", 10)  to 2000.0,  // 2000 ladinger
+        LoadOption("Laptop", 60)       to 333.0    // 333 timer PC
+    )
     Team5_solcellerTheme {
         HomeProfileScreenContent(
             nextHourValue = "12.34 Wh",
@@ -356,14 +372,16 @@ fun HomeProfileScreenPreview() {
             roofOptions = listOf("Alle", "Tak 1", "Tak 2"),
             selectedRoof = "Alle",
             onRoofSelected = {},
-            moneySaved = "525 kr/mnd",
-            annualSaved = "6300 kr/år",
             onMenuClick = {},
             onSettingsClick = {},
             onWeatherClick = {},
-            onHomeClick = {}
+            onHomeClick = {},
+            monthlySaved = "4 900 kr/mnd",
+            savedAnnually = "12 500 kr/år",
+            loadDurations           = sampleLoads
         )
     }
 }
+
 
 

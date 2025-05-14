@@ -4,12 +4,13 @@ import android.annotation.SuppressLint
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecast
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecastWithSun
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
-import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
+import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
 import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
-import no.uio.ifi.in2000.team5.ui.mapbox.Roof
+import no.uio.ifi.in2000.team5.model.roof.Roof
 import org.json.JSONObject
 import java.lang.Math.toRadians
 import kotlin.math.cos
@@ -185,6 +186,56 @@ object own_refactoring_SolarCalculationRepository {
                 productionW = power
             )
         }
+    }
+
+
+    fun calculateAnnualProduction(
+        sunData: List<Triple<String, Double, Double>>,
+        monthlyTemp: List<MonthlyData>,
+        monthlyCloud: List<MonthlyData>,
+        monthlySnow: List<MonthlyData>,
+        roof: Roof,
+        panel: SolarPanel
+    ): Pair<Double, Double> {
+        var totalWh = 0.0
+        sunData.forEach { (timeIso, hSun, azimuthDeg) ->
+            // month key "MM"
+            val monthKey = timeIso.substring(5,7)
+            val Tavg     = monthlyTemp.first  { it.month == monthKey }.sum
+            val Cavg     = monthlyCloud.first { it.month == monthKey }.sum
+            val rawSnow  = monthlySnow.first { it.month == monthKey }.sum
+
+            // konverter snø fra mm til [0..1]
+            val snowFrac = (rawSnow / 100.0).coerceIn(0.0, 1.0)
+
+            // clear-sky og skykorreksjon
+            val iClear = computeIClear(hSun)
+            val gi     = computeIncomingSolarEnergy(iClear, Cavg)
+
+            // sol-vektor
+            val altRad = toRadians(hSun)
+            val aziRad = toRadians(azimuthDeg)
+            val sunX   = cos(altRad) * sin(aziRad)
+            val sunY   = cos(altRad) * cos(aziRad)
+            val sunZ   = sin(altRad)
+
+            // taknormal-vektor
+            val dot = roof.normalX * sunX + roof.normalY * sunY + roof.normalZ * sunZ
+            val angleFactor = max(0.0, dot)
+
+            // effektiv irradians på panelet, med snøkorreksjon
+            val giEff = gi * angleFactor * (1 - snowFrac)
+
+            // juster total panel-areal
+            val totalArea = roof.panelCount * panel.area
+            val adjPanel  = panel.copy(area = totalArea)
+
+            // produksjon denne timen
+            val p = calculateHourlyProduction(giEff, Tavg, adjPanel)
+            totalWh += p
+        }
+        val avgDaily = totalWh / 365.0
+        return Pair(totalWh, avgDaily)
     }
 }
 

@@ -58,11 +58,10 @@ fun ProfileListScreen(navController: NavController) {
                     style = HazeStyle(
                         tint = Color.Transparent,      // ingen farget “scrim” over innholdet
                         blurRadius = 20.dp,
-                        noiseFactor = 0.15f
+                        noiseFactor = 0.05f
                     )
                 )
         )
-
 
         // 2) Overlay‐container
         BoxWithConstraints(
@@ -91,6 +90,9 @@ fun ProfileListScreen(navController: NavController) {
                             }
                         },
                         onClick = {
+                            navController.navigate("map/${profile.latitude}/${profile.longitude}/${profile.city}/${profile.name}")
+                        },
+                        onOverviewClick = {
                             navController.navigate("homeProfileScreen/${profile.name}")
                         },
                         index = index,
@@ -99,12 +101,12 @@ fun ProfileListScreen(navController: NavController) {
                 }
             }
 
-            // 2b) Legg til‐knapp
+            // 2b) Tilbake-knapp
             Button(
                 onClick = { navController.navigate("SearchScreenAddress") },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()          // ← ensure safe distance from nav bar
+                    .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = verticalPaddingButton)
                     .fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -114,7 +116,7 @@ fun ProfileListScreen(navController: NavController) {
                 ),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
             ) {
-                Text("Tibake")
+                Text("Tilbake")
             }
         }
     }
@@ -124,9 +126,10 @@ fun ProfileListScreen(navController: NavController) {
 private fun AnimatedProfileItem(
     profile: Profile,
     onDelete: () -> Unit,
+    onClick: () -> Unit,
+    onOverviewClick: () -> Unit,
     index: Int,
     hazeState: HazeState,
-    onClick: () -> Unit,
 ) {
     val visibleState = remember {
         MutableTransitionState(false).apply { targetState = true }
@@ -141,8 +144,9 @@ private fun AnimatedProfileItem(
         ProfileItem(
             profile = profile,
             onDelete = onDelete,
-            hazeState = hazeState,
-            onClick  = onClick,
+            onClick = onClick,
+            onOverviewClick = onOverviewClick,
+            hazeState = hazeState
         )
     }
 }
@@ -151,24 +155,25 @@ private fun AnimatedProfileItem(
 private fun ProfileItem(
     profile: Profile,
     onDelete: () -> Unit,
-    hazeState: HazeState,
     onClick: () -> Unit,
+    onOverviewClick: () -> Unit,
+    hazeState: HazeState,
 ) {
     val boxShape = RoundedCornerShape(16.dp)
     val borderColor = Color.White.copy(alpha = 0.2f)
 
     Box(
         modifier = Modifier
-            // Blur kun bak denne
             .hazeChild(state = hazeState)
             .fillMaxWidth()
             .clip(boxShape)
             .background(Color(0xFF010634).copy(alpha = 0.6f))
             .border(BorderStroke(1.dp, borderColor), boxShape)
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .clickable { onClick() }
+            .clickable { onClick() },
+        contentAlignment = Alignment.TopStart
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.align(Alignment.TopStart)) {
             Text(
                 text = profile.name,
                 style = MaterialTheme.typography.titleLarge,
@@ -185,12 +190,27 @@ private fun ProfileItem(
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.9f)
             )
-            Spacer(Modifier.height(8.dp))
+        }
+        Column(
+            modifier = Modifier.align(Alignment.TopEnd),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = onOverviewClick,
+                modifier = Modifier.height(40.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF010634).copy(alpha = 0.6f),
+                    contentColor = Color.White
+                ),
+                border = BorderStroke(1.dp, borderColor),
+                elevation = ButtonDefaults.buttonElevation(0.dp)
+            ) {
+                Text("Til oversikt")
+            }
             Button(
                 onClick = onDelete,
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .height(40.dp),
+                modifier = Modifier.height(40.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF010634).copy(alpha = 0.6f),
@@ -204,6 +224,8 @@ private fun ProfileItem(
         }
     }
 }
+
+
 
 
 

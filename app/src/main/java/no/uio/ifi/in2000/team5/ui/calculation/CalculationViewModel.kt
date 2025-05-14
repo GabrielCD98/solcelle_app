@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team5.utility.calculations.solarenergy
+package no.uio.ifi.in2000.team5.ui.calculation
 
 import android.app.Application
 import android.os.Build
@@ -12,17 +12,22 @@ import kotlinx.coroutines.withContext
 import no.uio.ifi.in2000.team5.data.Remote.PvgisApi
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.data.repository.own_refactoring_SolarCalculationRepository
-import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecastWithSun
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
-import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
-import no.uio.ifi.in2000.team5.ui.mapbox.Roof
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.async
+import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
+import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
+import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
+import no.uio.ifi.in2000.team5.model.roof.Roof
+import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
+import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
+
 
 
 /**
@@ -42,14 +47,32 @@ data class RoofSummary(
     val totalWh: Double
 )
 
-class CalculationViewModel(
-    application: Application
+data class RoofAnnualSummary(
+    val roofId: Int,
+    val averageDailyWh: Double
+)
+
+
+data class LoadOption(
+    val name: String,
+    val powerW: Int
+)
+
+class CalculationViewModel @JvmOverloads constructor(
+    application: Application,
+    private val frostRepo: FrostRepo = FrostRepo(),
+    private val weatherRepo: WeatherRepo = WeatherRepo()
 ) : AndroidViewModel(application) {
 
     // Parser for UTC timestamps
     private val sdfUtc = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
+
+    // State variables for frost-based monthly climate data
+    var monthlyTempData        = mutableStateOf<List<MonthlyData>?>(null)
+    var monthlyCloudData       = mutableStateOf<List<MonthlyData>?>(null)
+    var monthlySnowData        = mutableStateOf<List<MonthlyData>?>(null)
 
     // State variables for error messages and computed values
     var errorMessage                = mutableStateOf<String?>(null)
@@ -61,6 +84,85 @@ class CalculationViewModel(
     var productionTomorrow         = mutableStateOf<Double?>(null)
     var productionDayAfterTomorrow = mutableStateOf<Double?>(null)
     var hourlyProductionList       = mutableStateOf<List<HourlyProduction>>(emptyList())
+    var sunDataList: List<Triple<String, Double, Double>> = emptyList()
+    var roofAnnualSummaries     = mutableStateOf<List<RoofAnnualSummary>>(emptyList())
+    var averageAnnualProduction = mutableStateOf<Double?>(null)
+    var loadDurations = mutableStateOf<List<Pair<LoadOption, Double>>>(emptyList())
+        private set
+
+    // To calculate what we can do with estimated power production
+    val loadOptions = listOf(
+        LoadOption("LED-lys", 10),
+        LoadOption("Kjøleskap", 100),
+        LoadOption("Mobil­lading", 10),
+        LoadOption("Laptop", 60),
+        LoadOption("Vannpumpe", 200),
+        LoadOption("TV", 100),
+        LoadOption("Kaffetrakter", 1200),
+        LoadOption("Mikrobølgeovn", 800)
+    )
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val lat = 59.91  // Oslo
+                val lon = 10.75
+
+                // Hent PVGIS-data for år 2020
+                val json = PvgisApi.fetchSolarData(
+                    lat = lat,
+                    lon = lon,
+                    startYear = 2019,
+                    endYear = 2019
+                )
+
+                // Gå gjennom hver timeoppføring og hent tid, H_sun og azimuth
+                val hourlyArray = json.getJSONObject("outputs").getJSONArray("hourly")
+                sunDataList = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    (0 until hourlyArray.length()).mapNotNull { i ->
+                        val entry = hourlyArray.getJSONObject(i)
+                        val rawTime = entry.getString("time")  // Format: YYYYMMDD:HH
+                        // Konverter til ISO-8601: YYYY-MM-DDTHH:00:00Z
+                        val year = rawTime.substring(0, 4)
+                        val month = rawTime.substring(4, 6)
+                        val day = rawTime.substring(6, 8)
+                        val hour = rawTime.substring(9, 11)
+                        val isoTime = "${year}-${month}-${day}T${hour}:00:00Z"
+
+                        // Hent H_sun
+                        val hSun = entry.optDouble("H_sun", Double.NaN).takeIf { !it.isNaN() }
+                            ?: return@mapNotNull null
+
+                        // Hent azimuth
+                        val azimuth = SolarPositionLogger.getAzimuth(isoTime, lat, lon)
+
+                        Triple(isoTime, hSun, azimuth)
+                    }
+                } else {
+                    Log.w("CalculationVM", "Pre-O enheter kan ikke parse tid; hopper over sunData.")
+                    emptyList()
+                }
+
+                // Oppdater UI-tråd med antall og eventuelt logg første og siste oppføring
+                withContext(Dispatchers.Main) {
+                    Log.d("CalculationVM", "Sun data entries: ${sunDataList.size}")
+                    if (sunDataList.isNotEmpty()) {
+                        val first = sunDataList.first()
+                        val last  = sunDataList.last()
+                        Log.d("CalculationVM", "Første: time=${first.first}, H_sun=${first.second}, azimuth=${first.third}")
+                        Log.d("CalculationVM", "Siste: time=${last.first}, H_sun=${last.second}, azimuth=${last.third}")
+                    }
+                }
+
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Log.e("CalculationVM", "Error extracting solar data: ${e.message}")
+                }
+            }
+        }
+    }
+
+
 
     // State: production per roof
     var roofProductions             = mutableStateOf<List<RoofProduction>>(emptyList())
@@ -81,8 +183,10 @@ class CalculationViewModel(
     private val startYear = 2020
     private val endYear   = 2020
 
+
     // Application context for repository
     private val ctx get() = getApplication<Application>()
+
 
     /**
      * Runs production calculations for each roof in the profile
@@ -172,6 +276,10 @@ class CalculationViewModel(
                     productionTomorrow.value         = sumTomorrow
                     productionDayAfterTomorrow.value = sumDayAfter
 
+                    productionTomorrow.value?.let { totalWh ->
+                        loadDurations.value = calculateDurations(totalWh)
+                    }
+
                     // 9) Log per-roof and grand total
                     summaries.forEach { summary ->
                         Log.d(
@@ -192,48 +300,6 @@ class CalculationViewModel(
                 }
             }
         }
-    }
-
-    /**
-     * Updates all mutable state values on the main thread.
-     */
-    private suspend fun updateUiStates(
-        avgProd: Double,
-        currentHSun: Double?,
-        productionList: List<HourlyProduction>,
-        sumRest: Double,
-        sumTomorrow: Double,
-        sumDayAfter: Double
-    ) = withContext(Dispatchers.Main) {
-        averageDailyProduction.value     = avgProd
-        currentHSun?.let { hSunValue.value = it }
-        iClearValue.value                = hSunValue.value
-            ?.let { own_refactoring_SolarCalculationRepository.computeIClear(it) }
-        nextHourProductionNY.value       = productionList.firstOrNull()?.productionW
-        productionRestOfDay.value        = sumRest
-        productionTomorrow.value         = sumTomorrow
-        productionDayAfterTomorrow.value = sumDayAfter
-        hourlyProductionList.value       = productionList
-
-        // Logging summary for overview
-        Log.d("CalculationVM", "Updated ${'$'}{productionList.size} hours of data")
-        Log.d("CalculationVM", "Next hour = ${'$'}{nextHourProductionNY.value} W, Rest of day = ${'$'}{sumRest} Wh")
-        Log.d("CalculationVM", "Tomorrow = ${'$'}{productionTomorrow.value} Wh")
-        Log.d("CalculationVM", "Day after tomorrow = ${'$'}{productionDayAfterTomorrow.value} Wh")
-
-        productionList.forEach { entry ->
-            Log.d("CalculationVM",
-                "[${entry.time}] CF=${"%.1f".format(entry.cloudFraction)}, " +
-                        "T=${"%.1f".format(entry.airTemperature)}, " +
-                        "H_sun=${"%.1f".format(entry.hSun)}, " +
-                        "P=${"%.1f".format(entry.productionW)} W"
-            )
-        }
-    }
-
-    // Displays error messages on the main thread
-    private suspend fun showError(message: String) = withContext(Dispatchers.Main) {
-        errorMessage.value = message
     }
 
     // Helper: returns local midnight plus specified days ahead
@@ -267,6 +333,60 @@ class CalculationViewModel(
         }
 
         return Triple(sums[0], sums[1], sums[2])
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun loadAnnualAverageForProfile(profileName: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val profile = ProfilesRepository
+                    .loadProfiles(ctx)
+                    .firstOrNull { it.name == profileName }
+                    ?: throw IllegalArgumentException("Profile not found: $profileName")
+
+                // Hent klima-data parallelt
+                val tempDeferred  = async { frostRepo.getMeanTemp(profile.city) }
+                val cloudDeferred = async { frostRepo.getMeanCloud(profile.city) }
+                val snowDeferred  = async { frostRepo.getMeanSnow(profile.city) }
+
+                val temps  = weatherRepo.getMonthlyData(tempDeferred.await() ?: error("Temp ikke tilgjengelig"))
+                val clouds = weatherRepo.getMonthlyData(cloudDeferred.await() ?: error("Sky ikke tilgjengelig"))
+                val snows  = weatherRepo.getMonthlyData(snowDeferred.await() ?: error("Snø ikke tilgjengelig"))
+
+                require(sunDataList.isNotEmpty()) { "Soldata ikke lastet" }
+
+                // Beregn kun daglig gj.snitt per tak
+                val results = profile.roofs.map { roof ->
+                    val (_, avgDailyWh) =
+                        own_refactoring_SolarCalculationRepository.calculateAnnualProduction(
+                            sunDataList, temps, clouds, snows, roof, profile.panelType
+                        )
+                    RoofAnnualSummary(
+                        roofId         = roof.fid,
+                        averageDailyWh = avgDailyWh
+                    )
+                }
+
+                // Summer total daglig gj.snitt over alle tak
+                val totalDailyAvg = results.sumOf { it.averageDailyWh }
+
+                withContext(Dispatchers.Main) {
+                    roofAnnualSummaries.value     = results
+                    averageAnnualProduction.value = totalDailyAvg
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    errorMessage.value = "Kunne ikke laste årlig gj.snitt: ${e.message}"
+                }
+            }
+        }
+    }
+
+    fun calculateDurations(totalWh: Double): List<Pair<LoadOption, Double>> {
+        return loadOptions.map { load ->
+            val hours = totalWh / load.powerW
+            load to hours
+        }
     }
 }
 

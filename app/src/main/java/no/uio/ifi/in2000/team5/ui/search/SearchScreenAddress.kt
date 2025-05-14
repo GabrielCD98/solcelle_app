@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.team5.ui.search
 
 
+import android.annotation.SuppressLint
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -54,6 +56,7 @@ import androidx.compose.ui.unit.sp
 
 // todo refactor?
 //@RequiresApi(Build.VERSION_CODES.O)
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreenAddress(
@@ -130,7 +133,11 @@ fun SearchScreenAddress(
                         return@Button
                     }
                     viewModel.selectedPlace2?.let { loc ->
-                        navController.navigate("map/${loc.latitude}/${loc.longitude}")
+                        val cityEncoded = Uri.encode(loc.city)
+
+                        navController.navigate("map/${loc.latitude}/${loc.longitude}/$cityEncoded")
+//                        navController.navigate("map")
+//                            navController.navigate("map/${loc.latitude}/${loc.longitude}/")
                     }
                     viewModel.resetSearchVM()
                 },

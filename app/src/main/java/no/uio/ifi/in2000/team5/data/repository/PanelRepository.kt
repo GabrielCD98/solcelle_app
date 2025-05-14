@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.team5.data.repository
 
-import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
+import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
 
 
 object PanelsRepository{

@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
-import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
+import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 
 
 @Composable

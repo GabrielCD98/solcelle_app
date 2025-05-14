@@ -54,17 +54,17 @@ import org.json.JSONObject
 import java.lang.Math.toRadians
 import kotlin.math.cos
 import kotlin.math.sin
+import no.uio.ifi.in2000.team5.model.roof.Roof
 
-
-// Launches a Mapbox map focusing on given coordinates, toggles roof selection on polygon click
-@OptIn(MapboxExperimental::class)
 @Composable
-fun MapWithPolygonClick(
+fun MapWithPolygonClick2(
     long: Double,
     lat: Double,
-    onRoofClicked: (Roof) -> Unit
+    selectedRoofIds: Set<Int>,
+    onRoofClicked : (Roof) -> Unit
 ) {
     val context = LocalContext.current
+
     // List of all rooftop layer IDs
     val layerIDs = listOf(
         "roofPart1",
@@ -86,23 +86,18 @@ fun MapWithPolygonClick(
                         ) { feature, _ ->
                             // Convert feature to Roof
                             val roof = makeRoofFromProps(feature.properties, feature.geometry)
-                            if(roof.panelMaxCount == 0) {
-                                Toast.makeText(context, "Ikke plass til solcellepaneler på dette taket", Toast.LENGTH_SHORT).show()
+                            val wasSelected = selectedRoofIds.contains(roof.fid)
 
-                                return@onLayerClicked false // skip if no panels fit
-                            }
-                            // Update ViewModel with toggleRoof function
+                            // Update ViewModel
                             onRoofClicked(roof)
 
                             // Read current boolean state (defaults to false if unset)
                             val current = feature.state.getBooleanState("state") ?: false
 
-                            // marks roof as clickec/unclicked
+                            // Push negated state to style
                             feature.setFeatureState(
                                 FeatureState { addBooleanState("state", !current) }
                             )
-
-
 
                             true // consume the click
                         }
@@ -120,150 +115,228 @@ fun MapWithPolygonClick(
 }
 
 
-
-@OptIn(ExperimentalMaterial3Api::class)
-@SuppressLint("RememberReturnType")
 @Composable
-fun RoofMapScreen(
-    navController: NavController,
+fun RoofMapScreen2(
     long: Double,
     lat: Double,
-    viewModel: RoofViewModel = viewModel(),
+    viewModel: RoofViewModel = viewModel()
 ) {
-    val context = LocalContext.current
-    val sliderValues = remember { mutableStateMapOf<Int, Float>() }
-    val panels = PanelsRepository.panelList
-    var expanded by remember { mutableStateOf(false) }
-    var selectedPanel by remember { mutableStateOf(panels.first()) }
-    var profileName by remember { mutableStateOf("") }
-
     Column(Modifier.fillMaxSize()) {
-        // Kart
-        Box(Modifier.weight(1f)) {
-            MapWithPolygonClick(
-                long = long,
-                lat = lat,
-                onRoofClicked = viewModel::toggleRoof
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-
-        // Sliders
-        Column(
-            Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(8.dp)
-        ) {
-            viewModel.roofMap.values.forEachIndexed { idx, roof ->
-                Card(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-                ) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text("Takflate ${idx + 1}", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(4.dp))
-                        Text("Areal = ${"%.2f".format(roof.area)} kvm", style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.height(8.dp))
-
-                        // Les det valgte antall fra roof.panelCount
-                        val count = roof.panelCount.toFloat()
-                        Text("Valgt antall: ${count.toInt()}", style = MaterialTheme.typography.bodySmall)
-
-                        Slider(
-                            value = count,
-                            onValueChange = { newFloat ->
-                                val newCount = newFloat.toInt()
-                                // 1) oppdater UI-slideren ved å skrive tilbake til modellen
-                                viewModel.updatePanelCount(roof.fid, newCount)
-                            },
-                            // Lar deg velge fra 0 til maks antall paneler
-                            valueRange = 0f..roof.panelMaxCount.toFloat(),
-                            steps = roof.panelMaxCount - 1,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-
-        // Dropdown for paneltype
-        ExposedDropdownMenuBox(
-            expanded = expanded,
-            onExpandedChange = { expanded = !expanded },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        ) {
-            TextField(
-                value = selectedPanel.name,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Velg paneltype") },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .menuAnchor()
-            )
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
-                panels.forEach { panel ->
-                    DropdownMenuItem(
-                        text = { Text(panel.name) },
-                        onClick = {
-                            selectedPanel = panel
-                            expanded = false
-                        }
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-
-        // Profilnavn
-        OutlinedTextField(
-            value = profileName,
-            onValueChange = { profileName = it },
-            label = { Text("Velg navn på profil") },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        )
-        Spacer(Modifier.height(8.dp))
-
-        // Lagre-knapp
-        Button(
-            onClick = {
-                val profile = Profile(
-                    name = profileName,
-                    panelType = selectedPanel,
-                    latitude = lat,
-                    longitude = long,
-                    roofs = viewModel.roofMap.values.toList()
-                )
-                val success = ProfilesRepository.saveProfile(context, profile)
-                if (success) {
-                    Toast.makeText(context, "Profil lagret", Toast.LENGTH_SHORT).show()
-                    navController.navigate("profilesList")
-                } else {
-                    Toast.makeText(context, "Profilnavn finnes fra før", Toast.LENGTH_SHORT).show()
-                }
-                // Logg eksisterende profiler...
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Text("Lagre valg")
+        // Map gets most of the screen, but not all
+        Box(modifier = Modifier.weight(1f)) {
+            MapWithPolygonClick2(long, lat, selectedRoofIds = viewModel.roofMap.keys,
+                onRoofClicked = viewModel::toggleRoof)
         }
     }
 }
 
+// Launches a Mapbox map focusing on given coordinates, toggles roof selection on polygon click
+//@OptIn(MapboxExperimental::class)
+//@Composable
+//fun MapWithPolygonClick(
+//    long: Double,
+//    lat: Double,
+//    onRoofClicked: (Roof) -> Unit
+//) {
+//    val context = LocalContext.current
+//    // List of all rooftop layer IDs
+//    val layerIDs = listOf(
+//        "roofPart1",
+//        "roofPart2",
+//        "roofPart3",
+//        "roofPart4"
+//    )
+//
+//    MapboxMap(
+//        modifier = Modifier.fillMaxSize(),
+//        style = {
+//            GenericStyle(
+//                style = "mapbox://styles/gabricd/cmafm8hqw00vq01s3306fh01l",
+//                styleState = rememberStyleState {
+//                    // Register click handler for each layer
+//                    layerIDs.forEach { layerId ->
+//                        styleInteractionsState.onLayerClicked(
+//                            id = layerId
+//                        ) { feature, _ ->
+//                            // Convert feature to Roof
+//                            val roof = makeRoofFromProps(feature.properties, feature.geometry)
+//                            if(roof.panelMaxCount == 0) {
+//                                Toast.makeText(context, "Ikke plass til solcellepaneler på dette taket", Toast.LENGTH_SHORT).show()
+//
+//                                return@onLayerClicked false // skip if no panels fit
+//                            }
+//                            // Update ViewModel with toggleRoof function
+//                            onRoofClicked(roof)
+//
+//                            // Read current boolean state (defaults to false if unset)
+//                            val current = feature.state.getBooleanState("state") ?: false
+//
+//                            // marks roof as clickec/unclicked
+//                            feature.setFeatureState(
+//                                FeatureState { addBooleanState("state", !current) }
+//                            )
+//
+//
+//
+//                            true // consume the click
+//                        }
+//                    }
+//                }
+//            )
+//        },
+//        mapViewportState = rememberMapViewportState {
+//            setCameraOptions {
+//                zoom(17.7)
+//                center(Point.fromLngLat(long, lat))
+//            }
+//        }
+//    )
+//}
+
+
+//@OptIn(ExperimentalMaterial3Api::class)
+//@SuppressLint("RememberReturnType")
+//@Composable
+//fun RoofMapScreen(
+//    navController: NavController,
+//    long: Double,
+//    lat: Double,
+//    viewModel: RoofViewModel = viewModel(),
+//) {
+//    val context = LocalContext.current
+//    val sliderValues = remember { mutableStateMapOf<Int, Float>() }
+//    val panels = PanelsRepository.panelList
+//    var expanded by remember { mutableStateOf(false) }
+//    var selectedPanel by remember { mutableStateOf(panels.first()) }
+//    var profileName by remember { mutableStateOf("") }
+//
+//    Column(Modifier.fillMaxSize()) {
+//        // Kart
+//        Box(Modifier.weight(1f)) {
+//            MapWithPolygonClick(
+//                long = long,
+//                lat = lat,
+//                onRoofClicked = viewModel::toggleRoof
+//            )
+//        }
+//        Spacer(Modifier.height(8.dp))
+//
+//        // Sliders
+//        Column(
+//            Modifier
+//                .weight(1f)
+//                .verticalScroll(rememberScrollState())
+//                .padding(8.dp)
+//        ) {
+//            viewModel.roofMap.values.forEachIndexed { idx, roof ->
+//                Card(
+//                    Modifier
+//                        .fillMaxWidth()
+//                        .padding(vertical = 4.dp),
+//                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+//                ) {
+//                    Column(Modifier.padding(12.dp)) {
+//                        Text("Takflate ${idx + 1}", style = MaterialTheme.typography.titleMedium)
+//                        Spacer(Modifier.height(4.dp))
+//                        Text("Areal = ${"%.2f".format(roof.area)} kvm", style = MaterialTheme.typography.bodyMedium)
+//                        Spacer(Modifier.height(8.dp))
+//
+//                        // Les det valgte antall fra roof.panelCount
+//                        val count = roof.panelCount.toFloat()
+//                        Text("Valgt antall: ${count.toInt()}", style = MaterialTheme.typography.bodySmall)
+//
+//                        Slider(
+//                            value = count,
+//                            onValueChange = { newFloat ->
+//                                val newCount = newFloat.toInt()
+//                                // 1) oppdater UI-slideren ved å skrive tilbake til modellen
+//                                viewModel.updatePanelCount(roof.fid, newCount)
+//                            },
+//                            // Lar deg velge fra 0 til maks antall paneler
+//                            valueRange = 0f..roof.panelMaxCount.toFloat(),
+//                            steps = roof.panelMaxCount - 1,
+//                            modifier = Modifier.fillMaxWidth()
+//                        )
+//                    }
+//                }
+//            }
+//        }
+//        Spacer(Modifier.height(8.dp))
+//
+//        // Dropdown for paneltype
+//        ExposedDropdownMenuBox(
+//            expanded = expanded,
+//            onExpandedChange = { expanded = !expanded },
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .padding(horizontal = 16.dp)
+//        ) {
+//            TextField(
+//                value = selectedPanel.name,
+//                onValueChange = {},
+//                readOnly = true,
+//                label = { Text("Velg paneltype") },
+//                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .menuAnchor()
+//            )
+//            ExposedDropdownMenu(
+//                expanded = expanded,
+//                onDismissRequest = { expanded = false }
+//            ) {
+//                panels.forEach { panel ->
+//                    DropdownMenuItem(
+//                        text = { Text(panel.name) },
+//                        onClick = {
+//                            selectedPanel = panel
+//                            expanded = false
+//                        }
+//                    )
+//                }
+//            }
+//        }
+//        Spacer(Modifier.height(8.dp))
+//
+//        // Profilnavn
+//        OutlinedTextField(
+//            value = profileName,
+//            onValueChange = { profileName = it },
+//            label = { Text("Velg navn på profil") },
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .padding(horizontal = 16.dp)
+//        )
+//        Spacer(Modifier.height(8.dp))
+//
+//        // Lagre-knapp
+//        Button(
+//            onClick = {
+//                val profile = Profile(
+//                    name = profileName,
+//                    panelType = selectedPanel,
+//                    latitude = lat,
+//                    longitude = long,
+//                    roofs = viewModel.roofMap.values.toList()
+//                )
+//                val success = ProfilesRepository.saveProfile(context, profile)
+//                if (success) {
+//                    Toast.makeText(context, "Profil lagret", Toast.LENGTH_SHORT).show()
+//                    navController.navigate("profilesList")
+//                } else {
+//                    Toast.makeText(context, "Profilnavn finnes fra før", Toast.LENGTH_SHORT).show()
+//                }
+//                // Logg eksisterende profiler...
+//            },
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .padding(16.dp)
+//        ) {
+//            Text("Lagre valg")
+//        }
+//    }
+//}
+//
 
 // this returns a Roof object from a JSONObject and Geometry with all properties
 // We get the JSONObject when clicking the polygon in mapbox map
