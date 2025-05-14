@@ -40,6 +40,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.ButtonDefaults
@@ -51,6 +52,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -102,7 +104,18 @@ fun SearchScreenAddress(
             val searchBarHeight = 56.dp
 
             // Info icon to open guide
-
+            InfoButton(
+                onClick = {
+                    Log.d("SearchScreen", "Info tapped")
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                    showGuide = true
+                },
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .statusBarsPadding()
+                    .padding(8.dp)
+            )
 
             // Search bar
             AddressSearchTextField(
@@ -328,6 +341,32 @@ fun ShowHomesButton(
         )
     ) {
         Text(text)
+    }
+}
+
+@Composable
+fun InfoButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    iconTint: Color = Color.White,
+    background: Color = Color(0x66010634),
+    size: Dp = 40.dp,
+    padding: Dp = 8.dp
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(background)
+            .clickable(onClick = onClick)
+            .padding(padding),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Info,
+            contentDescription = "Show guide",
+            //tint = iconTint
+        )
     }
 }
 
