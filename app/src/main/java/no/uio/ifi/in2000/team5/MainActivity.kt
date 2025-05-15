@@ -159,7 +159,8 @@ class MainActivity : ComponentActivity() {
                                     frostModel.getWeatherData()
                                     navController.navigate("WeatherScreen")
                                 },
-                                onHomeClick    = { navController.navigate("profilesList") }
+                                onHomeClick    = { navController.navigate("profilesList") },
+                                onNewSearchClick = { navController.navigate("SearchScreenAddress") },
                             )
                         }
                         composable("WeatherScreen") {

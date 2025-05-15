@@ -14,7 +14,10 @@ class SavingsViewModel(
     private val repo: SavingsRepository = SavingsRepository()
 ) : ViewModel() {
 
+    // 1) Declare your backing stateflow
     private val _uiState = MutableStateFlow(SavingsUiState())
+
+    // 2) Expose it as an immutable StateFlow
     val uiState: StateFlow<SavingsUiState> = _uiState.asStateFlow()
 
     /**
@@ -22,8 +25,8 @@ class SavingsViewModel(
      * - produksjonsinput
      * - månedlig og årlig sparing
      */
-    fun computeSavings(annualProductionKwh: Double) {
-        // Oppdater loading‐state og input
+    fun computeSavings(place: String, annualProductionKwh: Double) {
+        // mark loading
         _uiState.value = _uiState.value.copy(
             isLoading = true,
             annualProductionKwh = annualProductionKwh,
@@ -32,15 +35,15 @@ class SavingsViewModel(
 
         viewModelScope.launch {
             try {
-                val savings = repo.calculateSavings(annualProductionKwh)
+                val savings = repo.calculateSavings(place, annualProductionKwh)
                 _uiState.value = _uiState.value.copy(
                     monthlySavings = savings.monthly,
-                    annualSavings = savings.annual,
-                    isLoading = false
+                    annualSavings  = savings.annual,
+                    isLoading      = false
                 )
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
-                    error = e.localizedMessage,
+                    error     = e.localizedMessage,
                     isLoading = false
                 )
             }
