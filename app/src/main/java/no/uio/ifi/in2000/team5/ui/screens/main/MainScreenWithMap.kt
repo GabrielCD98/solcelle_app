@@ -14,9 +14,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButtonDefaults.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,11 +38,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 //import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.Color
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
 import no.uio.ifi.in2000.team5.ui.screens.SegmentedBottomBar
 import no.uio.ifi.in2000.team5.ui.screens.main.overlays.PanelMenuOverlay
 import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 import no.uio.ifi.in2000.team5.ui.screens.main.overlays.WeatherMenuOverlay
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 
 enum class Segment { ROOF, PANEL, SAVINGS, WEATHER }
 private val BottomBarHeight = 36.dp
@@ -66,6 +77,29 @@ fun MainScreenWithMap(
         // 1) Map background
         RoofMapScreen2(lng, lat)
 
+        IconButton(
+            onClick = {
+                // go back to search
+                navController.popBackStack(
+                    route     = "SearchScreenAddress",
+                    inclusive = false
+                )
+            },
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(16.dp)
+                .offset(y = (20).dp)
+                .size(40.dp),  // make it square
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = Color.Black.copy(alpha = 0.5f),
+                contentColor   = Color.White
+            )
+        ) {
+            Icon(
+                imageVector        = Icons.Default.Home,
+                contentDescription = "Tilbake til søk"
+            )
+        }
 
         // 3) Bottom bar toggles
         SegmentedBottomBar(
@@ -77,7 +111,7 @@ fun MainScreenWithMap(
                 showWeatherMenu = false
             },
             onWeatherClick = {
-                frostViewModel.setLoc(city) //TODO: Må endres til hva enn som kommer inn.
+                frostViewModel.setLoc(city)
                 frostViewModel.getWeatherData()
                 showWeatherMenu = !showWeatherMenu
                 showPanelMenu   = false
@@ -110,8 +144,7 @@ fun MainScreenWithMap(
         if (showWeatherMenu) {
             WeatherMenuOverlay(
                 frostViewModel       = frostViewModel,
-//                calculationViewModel = calculationViewModel,
-                loc                   = "Oslo", //TODO: Get from the actuall search field
+                loc                   = city,
                 onDismiss            = { showWeatherMenu = false },
                 navController          = navController,
                 modifier              = Modifier

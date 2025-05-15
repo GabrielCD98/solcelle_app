@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,8 +15,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusState
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,19 +55,13 @@ fun PanelMenuOverlay(
 ) {
     val roofViewModel: RoofViewModel = viewModel()
     val context = LocalContext.current
-
     var profileName by rememberSaveable { mutableStateOf(roofViewModel.currentProfileName ?: "") }
     val panels = PanelsRepository.panelList
     val defaultPanel: SolarPanel = roofViewModel.currentPanelType ?: PanelsRepository.getDefaultPanel()
     var selectedPanel by remember { mutableStateOf(defaultPanel) }
     var expandedDropdown by remember { mutableStateOf(false) }
-
-//    val counts = remember {
-//        mutableStateMapOf<Int, Int>().apply {
-//            roofs.forEach { roof -> put(roof.fid, roof.panelCount) }
-//        }
-//    }
     var useBetter by remember { mutableStateOf(selectedPanel.name == PanelsRepository.panelList[1].name) }
+
 
     Surface(
         modifier = modifier
@@ -81,9 +82,12 @@ fun PanelMenuOverlay(
                 onValueChange = { profileName = it },
                 textStyle = TextStyle(Color.White),
                 label = { Text("Profilnavn") },
+                singleLine = true,
+                maxLines = 1,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp)
+                    .onFocusChanged { focusState: FocusState ->}
             )
 
             ExposedDropdownMenuBox(
@@ -145,7 +149,8 @@ fun PanelMenuOverlay(
                         if (ProfilesRepository.saveProfile(context, profile))
                             Toast.makeText(context, "Profil lagret", Toast.LENGTH_SHORT).show()
                         else
-                            Toast.makeText(context, "Profilnavn finnes fra før", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Profilnavn finnes fra før", Toast.LENGTH_SHORT)
+                                .show()
                     }
                 },
                 modifier = Modifier
@@ -162,22 +167,13 @@ fun PanelMenuOverlay(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-            ) { //TODO: Single  LINe, tastatur lukker seg, hjemmeknap
-//                items(roofs) { roof ->
-//                    val current = counts.getOrElse(roof.fid) { roof.panelCount }
-//                    RoofMenuSlideBar(
-//                        roof = roof,
-//                        isSelected = selectedRoofIds.contains(roof.fid),
-//                        panelCount = current,
-//                        onCountChange = { _, newCount ->
-//                            counts[roof.fid] = newCount
-//                            onTotalCountChange(counts.values.sum())
+            ) {
                 items(roofs) { roof ->
                     RoofMenuSlideBar(
-                        roof           = roof,
-                        isSelected     = selectedRoofIds.contains(roof.fid),
-                        panelCount     = roof.panelCount,
-                        onCountChange  = { _, newCount ->
+                        roof = roof,
+                        isSelected = selectedRoofIds.contains(roof.fid),
+                        panelCount = roof.panelCount,
+                        onCountChange = { _, newCount ->
                             onCountChange(roof, newCount)
                         },
                         onRoofToggle = {},
@@ -188,11 +184,11 @@ fun PanelMenuOverlay(
                 }
             }
             Button(
-                onClick = {navController.navigate("profilesList")},
+                onClick = { navController.navigate("profilesList") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .offset(y = (10).dp)
-            ) { Text("Til profiler")}
+            ) { Text("Til profiler") }
         }
     }
 }
