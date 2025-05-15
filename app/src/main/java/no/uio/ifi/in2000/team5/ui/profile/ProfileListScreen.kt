@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -111,7 +112,7 @@ fun ProfileListScreen(navController: NavController) {
                     .fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF010634).copy(alpha = 0.8f),
+                    containerColor = Black.copy(alpha = 0.8f),
                     contentColor = Color.White
                 ),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
@@ -167,7 +168,7 @@ private fun ProfileItem(
             .hazeChild(state = hazeState)
             .fillMaxWidth()
             .clip(boxShape)
-            .background(Color(0xFF010634).copy(alpha = 0.6f))
+            .background(Black.copy(alpha = 0.6f))
             .border(BorderStroke(1.dp, borderColor), boxShape)
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .clickable { onClick() },
@@ -200,7 +201,7 @@ private fun ProfileItem(
                 modifier = Modifier.height(40.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF010634).copy(alpha = 0.6f),
+                    containerColor = Black.copy(alpha = 0.6f),
                     contentColor = Color.White
                 ),
                 border = BorderStroke(1.dp, borderColor),
@@ -213,7 +214,7 @@ private fun ProfileItem(
                 modifier = Modifier.height(40.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF010634).copy(alpha = 0.6f),
+                    containerColor = Black.copy(alpha = 0.6f),
                     contentColor = Color.White
                 ),
                 border = BorderStroke(1.dp, borderColor),
