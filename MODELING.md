@@ -648,7 +648,7 @@ direction TB
 }}%%
 flowchart TD
   %% Søke- og panelflyt
-  A([Start Søkeside]) --> B[Startskjerm med søkefelt]
+  A([Start Søkeside]) --> B[Bruker skriver inn adresse]
   B --> B1[Laster adresseforslag…]
   B1 --> C{Finnes adressen?}
   C -- Nei --> D[Vis feilmelding og tilbake til søk]
@@ -700,11 +700,10 @@ flowchart TD
   R --> T[Vis strømproduksjon]
   P --> U[Naviger til WeatherDataScreen]
   P --> M[Lagrede profiler]
-  P --> A[Tilbake til Start Søkeside]
+  P --> A[Startskjerm med søkefelt]
 
   %% WeatherDataScreen-flyt
   U --> V[Laster værdata…]
   V --> W[Vis gjennomsnitts værdata]
   W --> P
-
 ```
