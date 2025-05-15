@@ -728,5 +728,66 @@ flowchart LR
 
 ## Use Case Diagram
 
+Activity Diagra,
 
+flowchart TD
+  %% Søke- og panelflyt
+  A([Start Søkeside]) --> B[Bruker skriver inn adresse]
+  B --> B1[Laster adresseforslag…]
+  B1 --> C{Finnes adressen?}
+  C -- Nei --> D[Vis feilmelding og tilbake til søk]
+  D --> B
+  C -- Ja --> B2[Laster kart…]
+  B2 --> E[Vis kart med huset]
+  E --> F[Bruker klikker på panel]
+
+  %% Felles steg før panel
+  F --> G[Åpne panel-UI]
+
+  %% Opprett ny profil
+  subgraph Opprett_ny_profil["Opprett ny profil"]
+    G --> H1[Skriv profilnavn]
+    H1 --> H2[Velg takflater]
+    H2 --> H3[Dra slider: antall solceller]
+    H3 --> H4[Velg solcelletype]
+    H4 --> H5[Trykk Lagre profil]
+    H5 --> I1[Profil lagret → bekreftelse]
+    I1 --> M[Gå til Lagrede profiler / ProfileListScreen]
+  end
+
+  %% Rediger eksisterende profil
+  %% Start rediger når bruker trykker profil i liste
+  M --> E1
+  subgraph Rediger_eksisterende_profil["Rediger eksisterende profil"]
+    E1[Prefyll profilnavn] --> E2[Juster takflater]
+    E2 --> E3[Juster slider: antall solceller]
+    E3 --> E4[Bytt solcelletype]
+    E4 --> E5[Trykk Lagre endringer]
+    E5 --> I2[Endringer lagret → bekreftelse]
+    I2 --> M
+    E1 --> J
+  end
+
+  %% Værdata fra panel
+  G --> J[Laster værdata…]
+  J --> K[Vis gjennomsnitts værdata]
+
+  %% ProfileListScreen-flyt
+  M --> O[Slett profil]
+  O --> M
+  M --> P[Naviger til HomeProfileScreen]
+
+  %% HomeProfileScreen-flyt
+  P --> Q[Laster økonomisk oversikt…]
+  P --> R[Laster strømproduksjon…]
+  Q --> S[Vis økonomisk oversikt]
+  R --> T[Vis strømproduksjon]
+  P --> U[Naviger til WeatherDataScreen]
+  P --> M[Lagrede profiler]
+  P --> A[Tilbake til Start Søkeside]
+
+  %% WeatherDataScreen-flyt
+  U --> V[Laster værdata…]
+  V --> W[Vis gjennomsnitts værdata]
+  W --> P
 
