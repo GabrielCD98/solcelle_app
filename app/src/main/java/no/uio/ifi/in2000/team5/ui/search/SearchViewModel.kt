@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team5.ui.search
 
 
+import android.util.Log
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,7 +18,6 @@ import kotlinx.coroutines.launch
 
 
 class SearchViewModel : ViewModel() {
-
 
 
     private val addressAutofill = AddressAutofill.create(locationProvider = null)
@@ -91,6 +91,7 @@ fun AddressAutofillSuggestion.toLocationInfo(p: Point): LocationInfo {
     val parts = this.formattedAddress
         .split(",")
         .map(String::trim)
+    Log.d("TAG", "parts: $parts")
     val postalCity = parts.getOrNull(1) ?: ""
 
     // 4) Split "0361 Oslo" into ["0361","Oslo"]
