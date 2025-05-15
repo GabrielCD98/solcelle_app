@@ -37,7 +37,6 @@ import no.uio.ifi.in2000.team5.model.roof.Roof
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun PanelMenuOverlay(
     roofs: List<Roof>,
