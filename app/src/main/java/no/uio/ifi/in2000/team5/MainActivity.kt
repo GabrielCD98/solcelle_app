@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
                             SearchScreenAddress(
                                 navController = navController,
                                 viewModel     = searchModel,
-                                frostModel    = frostModel
+
                             )
                         }
 

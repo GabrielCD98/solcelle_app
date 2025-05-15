@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team5.ui.search
 
-import android.os.Build
-import androidx.annotation.RequiresApi
+
+import android.util.Log
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,12 +12,12 @@ import com.mapbox.search.autofill.AddressAutofillSuggestion
 import com.mapbox.search.autofill.Query
 import com.mapbox.search.common.IsoCountryCode
 import com.mapbox.search.common.IsoLanguageCode
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 
-@RequiresApi(Build.VERSION_CODES.O)
 class SearchViewModel : ViewModel() {
-
 
 
     private val addressAutofill = AddressAutofill.create(locationProvider = null)
@@ -30,6 +30,9 @@ class SearchViewModel : ViewModel() {
     var selectedPlace2 by mutableStateOf<LocationInfo?>(null)
         private set
 
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query
+
     // will be passed as argument to the address autofill suggestion function
     private val addressAutofillOptions = AddressAutofillOptions(
         language = IsoLanguageCode("no"), // sets language to Norwegian
@@ -39,6 +42,7 @@ class SearchViewModel : ViewModel() {
     // gives address suggestion when the user types in the search bar
     fun onQueryChange(queryText: String) {
         // only gives suggestions if query is > 2 characters
+        _query.value = queryText
         if (queryText.length < 2) {
             suggestions = emptyList()
             return
@@ -70,7 +74,9 @@ class SearchViewModel : ViewModel() {
     fun resetSearchVM() {
         selectedPlace2 = null
         suggestions = emptyList()
+        _query.value = ""
     }
+
 }
 // creates locationInfo
 fun AddressAutofillSuggestion.toLocationInfo(p: Point): LocationInfo {
@@ -85,6 +91,7 @@ fun AddressAutofillSuggestion.toLocationInfo(p: Point): LocationInfo {
     val parts = this.formattedAddress
         .split(",")
         .map(String::trim)
+    Log.d("TAG", "parts: $parts")
     val postalCity = parts.getOrNull(1) ?: ""
 
     // 4) Split "0361 Oslo" into ["0361","Oslo"]
