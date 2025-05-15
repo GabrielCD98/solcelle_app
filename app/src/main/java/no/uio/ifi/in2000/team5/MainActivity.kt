@@ -1,4 +1,5 @@
 package no.uio.ifi.in2000.team5
+import android.annotation.SuppressLint
 import no.uio.ifi.in2000.team5.ui.prices.PriceViewModel
 
 import android.os.Build
@@ -9,110 +10,165 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
+import no.uio.ifi.in2000.team5.model.profile.Profile
+import no.uio.ifi.in2000.team5.ui.SavingsViewModel
+import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
+
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import no.uio.ifi.in2000.team5.ui.home.HomeProfileScreen
 
 
-import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen
+
 import no.uio.ifi.in2000.team5.ui.home.WeatherDataScreen
 import no.uio.ifi.in2000.team5.ui.search.SearchScreenAddress
 import no.uio.ifi.in2000.team5.ui.search.SearchViewModel
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
-import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
-import no.uio.ifi.in2000.team5.ui.home.WeatherDataScreen
+
+import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
+
 import no.uio.ifi.in2000.team5.ui.profile.ProfileListScreen
+import no.uio.ifi.in2000.team5.ui.screens.main.MainScreenWithMap
+
 
 class MainActivity : ComponentActivity() {
+    @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Legg viewModels som klasse-props
+        // Aktivitetens egne viewModels (ikke nødvendigvis brukt direkte i Composables)
         val frostModel: FrostViewModel           by viewModels()
         val searchModel: SearchViewModel         by viewModels()
-        val dataViewModel: CalculationViewModel  by viewModels()
-        val priceViewModel: PriceViewModel  by viewModels()
-
+        val dataViewModel: CalculationViewModel by viewModels()
+        val priceViewModel: PriceViewModel       by viewModels()
+        // Merk: vi laster composable-nivåets RoofViewModel via viewModel() i Composable
+        val savingsViedModel: SavingsViewModel by viewModels()
         enableEdgeToEdge()
 
         setContent {
             Team5_solcellerTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Scaffold(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
 
                     NavHost(
-                        navController = navController,
+                        navController    = navController,
                         startDestination = "SearchScreenAddress"
                     ) {
-                        // 1) Adresse‐søke‐skjerm
+                        // 1) Adresse-søk
                         composable("SearchScreenAddress") {
                             SearchScreenAddress(
-                                navController  = navController,
-                                viewModel      = searchModel,
-                                frostModel = frostModel
+                                navController = navController,
+                                viewModel     = searchModel,
+
                             )
                         }
 
-                        // 2) Kart‐skjerm med lat/lng
+                        // 2a) Kart uten profil
                         composable(
-                            route = "map/{lat}/{lng}",
+                            route = "map/{lat}/{lng}/{city}",
                             arguments = listOf(
-                                navArgument("lat") { type = NavType.StringType },
-                                navArgument("lng") { type = NavType.StringType }
+                                navArgument("lat")  { type = NavType.StringType },
+                                navArgument("lng")  { type = NavType.StringType },
+                                navArgument("city") { type = NavType.StringType }
                             )
-                        ) { backStackEntry ->
-                            val lat = backStackEntry.arguments!!
-                                .getString("lat")!!.toDouble()
-                            val lng = backStackEntry.arguments!!
-                                .getString("lng")!!.toDouble()
-                            RoofMapScreen(navController, lng, lat)
+                        ) { entry ->
+                            val lat  = entry.arguments!!.getString("lat")!!.toDouble()
+                            val lng  = entry.arguments!!.getString("lng")!!.toDouble()
+                            val city = entry.arguments!!.getString("city")!!
+
+                            MainScreenWithMap(
+                                frostViewModel       = frostModel,
+                                roofViewModel        = viewModel(),            // Composable-nivået
+                                calculationViewModel = dataViewModel,
+                                navController        = navController,
+                                city                 = city,
+                                lng                  = lng,
+                                lat                  = lat
+                            )
                         }
 
-                        // 3) Profil‐liste‐skjerm
-                        composable("profilesList") {
-                            ProfileListScreen(navController)
-                        }
-
-                        // 4) HomeProfile med profileName‐arg
+                        // 2b) Kart med profil
                         composable(
-                            route = "homeProfileScreen/{profileName}",
+                            route = "map/{lat}/{lng}/{city}/{profileName}",
                             arguments = listOf(
+                                navArgument("lat")         { type = NavType.StringType },
+                                navArgument("lng")         { type = NavType.StringType },
+                                navArgument("city")        { type = NavType.StringType },
                                 navArgument("profileName") { type = NavType.StringType }
                             )
+                        ) { entry ->
+                            val lat         = entry.arguments!!.getString("lat")!!.toDouble()
+                            val lng         = entry.arguments!!.getString("lng")!!.toDouble()
+                            val city        = entry.arguments!!.getString("city")!!
+                            val profileName = entry.arguments!!.getString("profileName")!!
+
+                            // Komposabel-nivåets ViewModel, samsvar med PanelMenuOverlay
+                            val vm: RoofViewModel = viewModel()
+
+                            // Last inn profil og gjenopprett state
+                            val profile: Profile = ProfilesRepository
+                                .loadProfiles(this@MainActivity)
+                                .first { it.name == profileName }
+                            vm.loadProfile(profile)
+
+                            MainScreenWithMap(
+                                frostViewModel       = frostModel,
+                                roofViewModel        = vm,
+                                calculationViewModel = dataViewModel,
+                                navController        = navController,
+                                city                 = city,
+                                lng                  = lng,
+                                lat                  = lat
+                            )
+                        }
+
+                        composable(
+//                            route = "homeProfileScreen/{profileName}",
+//                            arguments = listOf(navArgument("profileName") {
+//                                type = NavType.StringType
+//                            })
+                            route = "homeProfileScreen/{profileName}/{profileCity}",
+                              arguments = listOf(
+                                     navArgument("profileName"){ type = NavType.StringType },
+                                     navArgument("profileCity"){ type = NavType.StringType }
+                                           )
                         ) { backStackEntry ->
                             val profileName = backStackEntry.arguments!!.getString("profileName")!!
-
+                            val profileCity = backStackEntry.arguments!!.getString("profileCity")!!
                             HomeProfileScreen(
-                                profileName    = profileName,     // ← her
-                                dataViewModel  = dataViewModel,
-                                onMenuClick    = { /* … */ },
+                                profileName   = profileName,
+                                profileCity   = profileCity,
+                                dataViewModel = dataViewModel,
+                                savingsViewModel = savingsViedModel,
+                                onMenuClick   = { /* … */ },
                                 onSettingsClick= { /* … */ },
                                 onWeatherClick = {
+                                    frostModel.setLoc(profileCity)
                                     frostModel.getWeatherData()
                                     navController.navigate("WeatherScreen")
                                 },
-                                onHomeClick    = {
-                                    navController.navigate("profilesList")
-                                }
+                                onHomeClick    = { navController.navigate("profilesList") },
+                                onNewSearchClick = { navController.navigate("SearchScreenAddress") },
                             )
                         }
-
-                        // 5) Værdata‐skjerm
                         composable("WeatherScreen") {
-                            WeatherDataScreen(frostModel)
+                            WeatherDataScreen(frostModel = frostModel)
+                        }
+                        // 3) Profil-liste
+                        composable("profilesList") {
+                            ProfileListScreen(navController)
                         }
                     }
                 }
@@ -120,18 +176,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    Team5_solcellerTheme {
-        Greeting("Android")
-    }
-}

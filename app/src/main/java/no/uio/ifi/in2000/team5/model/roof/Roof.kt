@@ -1,6 +1,5 @@
-package no.uio.ifi.in2000.team5.ui.mapbox
+package no.uio.ifi.in2000.team5.model.roof
 
-// TODO change all variable names to english
 data class Roof(
     val fid: Int, // unique id for roof
     val slopeMean: Double, // slope of roof
@@ -20,7 +19,7 @@ data class Roof(
     val normalX: Double,
     val normalY: Double,
     val normalZ: Double,
-    )
+)
 
 
 
