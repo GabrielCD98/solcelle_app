@@ -56,6 +56,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import no.uio.ifi.in2000.team5.model.roof.Roof
 
+@OptIn(MapboxExperimental::class)
 @Composable
 fun MapWithPolygonClick2(
     long: Double,
@@ -87,6 +88,11 @@ fun MapWithPolygonClick2(
                             // Convert feature to Roof
                             val roof = makeRoofFromProps(feature.properties, feature.geometry)
                             val wasSelected = selectedRoofIds.contains(roof.fid)
+
+                            if(roof.panelMaxCount == 0) {
+                                Toast.makeText(context, "Ikke plass til solcellepaneler på dette taket", Toast.LENGTH_SHORT).show()
+                                return@onLayerClicked false // skip if no panels fit
+                            }
 
                             // Update ViewModel
                             onRoofClicked(roof)
