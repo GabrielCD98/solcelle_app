@@ -60,125 +60,129 @@ fun HomeProfileScreenContent(
             Surface(
                 tonalElevation = 4.dp,
                 color = Color.White,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(120.dp)
             ) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
+                Column {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
 
-                    Button(
-                        onClick = onHomeClick,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),                        // økt høyde fra 48.dp
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFFC107),
-                            contentColor = Color.Black
-                        ),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(          // litt ekstra vertikal padding
-                            vertical = 8.dp,
-                            horizontal = 12.dp
-                        )
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,  // senter innholdet
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxWidth()
+                        Button(
+                            onClick = onHomeClick,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),                        // økt høyde fra 48.dp
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFC107),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                                vertical = 8.dp,
+                                horizontal = 12.dp
+                            )
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Home,
-                                contentDescription = "Nytt søk",
-                                modifier = Modifier.size(20.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Home,
+                                    contentDescription = "Nytt søk",
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Profiler",
+                                    maxLines = 1                          // unngå wrapping
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Button(
+                            onClick = onWeatherClick,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),                        // økt høyde fra 48.dp
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFC107),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                                vertical = 8.dp,
+                                horizontal = 12.dp
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Profiler",
-                                maxLines = 1                          // unngå wrapping
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Cloud,
+                                    contentDescription = "Nytt søk",
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Værdata",
+                                    maxLines = 1                          // unngå wrapping
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Button(
+                            onClick = onNewSearchClick,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),                        // økt høyde fra 48.dp
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFC107),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                                vertical = 8.dp,
+                                horizontal = 12.dp
                             )
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = "Nytt søk",
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Nytt søk",
+                                    maxLines = 1                          // unngå wrapping
+                                )
+                            }
                         }
                     }
-                    Spacer(Modifier.width(10.dp))
-                    Button(
-                        onClick = onWeatherClick,
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),                        // økt høyde fra 48.dp
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFFC107),
-                            contentColor = Color.Black
-                        ),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(          // litt ekstra vertikal padding
-                            vertical = 8.dp,
-                            horizontal = 12.dp
-                        )
+                            .height(40.dp)
+                            .offset(y = 300.dp)
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,  // senter innholdet
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Cloud,
-                                contentDescription = "Nytt søk",
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Værdata",
-                                maxLines = 1                          // unngå wrapping
-                            )
-                        }
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Button(
-                        onClick = onNewSearchClick,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),                        // økt høyde fra 48.dp
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFFC107),
-                            contentColor = Color.Black
-                        ),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(          // litt ekstra vertikal padding
-                            vertical = 8.dp,
-                            horizontal = 12.dp
+                        Spacer(
+                            Modifier.height(30.dp)
+                                .weight(1f)
                         )
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,  // senter innholdet
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = "Nytt søk",
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Nytt søk",
-                                maxLines = 1                          // unngå wrapping
-                            )
-                        }
                     }
-                }
-                Row(
-                    modifier = Modifier
-                        .height(40.dp)
-                        .offset(y = 300.dp)
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Spacer(
-                        Modifier.height(30.dp)
-                            .weight(1f)
-                    )
                 }
             }
         },

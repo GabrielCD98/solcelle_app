@@ -37,7 +37,6 @@ fun WeatherCard(tSeries: TSeries) {
             tSeries.observations?.firstOrNull()?.let {
                 val temp = it.body.value.toDouble().roundToInt()
                 Text(
-
                     "${temp}°C",
                     fontSize = 40.sp, style = MaterialTheme.typography.headlineLarge
                 )
