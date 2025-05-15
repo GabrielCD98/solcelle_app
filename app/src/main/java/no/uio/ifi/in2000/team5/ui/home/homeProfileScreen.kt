@@ -1,7 +1,9 @@
 package no.uio.ifi.in2000.team5.ui.home
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Bolt
@@ -15,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,22 +47,65 @@ fun HomeProfileScreenContent(
     loadDurations: List<Pair<LoadOption, Double>>
 ) {
     Scaffold(
+        // Legg bottombaren her
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = true,
-                    onClick = onHomeClick,
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Hjem") },
-                    label = { Text("Hjem") },
-                    alwaysShowLabel = false
-                )
+            Surface(
+                tonalElevation = 4.dp,
+                color = Color.White,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Button(
+                        onClick = onHomeClick,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFFFC107),
+                            contentColor = Color.Black
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Home, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Hjem")
+                    }
+
+                    Spacer(Modifier.width(16.dp))
+
+                    Button(
+                        onClick = onWeatherClick,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFFFC107),
+                            contentColor = Color.Black
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Cloud, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Værdata")
+                    }
+                }
             }
         },
-        containerColor = Color(0xFF2196F3)
+
+        containerColor = Color.White
     ) { innerPadding ->
+
+        val scrollState = rememberScrollState()
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(scrollState)
                 .padding(innerPadding)
                 .padding(16.dp),
             horizontalAlignment = Alignment.Start
@@ -98,7 +144,17 @@ fun HomeProfileScreenContent(
                     readOnly = true,
                     label = { Text("Velg takflate") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                    colors = ExposedDropdownMenuDefaults.textFieldColors(),
+                    colors = ExposedDropdownMenuDefaults.textFieldColors(
+                        // beholde hvit bakgrunn
+                        focusedContainerColor   = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        disabledContainerColor  = Color.White,
+                        // gjøre alle indikatorer (underline) usynlige
+                        focusedIndicatorColor   = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor  = Color.Transparent
+                    ),
+                    textStyle = TextStyle(color = Color.Black),
                     modifier = Modifier
                         .menuAnchor()
                         .fillMaxWidth()
@@ -131,7 +187,7 @@ fun HomeProfileScreenContent(
                 annual = annualValue,
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(5.dp))
 
             // Kall EconomyCard med de nye parameterne
             EconomyCard(
@@ -142,25 +198,14 @@ fun HomeProfileScreenContent(
             )
             Spacer(Modifier.height(80.dp))
 
-            Button(
-                onClick = onWeatherClick,
+            Spacer(modifier = Modifier.weight(1f))
+
+            // Rad med to gule knapper
+            Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFFFC107),
-                    contentColor = Color.Black
-                ),
-                shape = RoundedCornerShape(12.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                Icon(
-                    Icons.Default.Cloud,
-                    contentDescription = null,
-                    Modifier.size(20.dp),
-                    tint = Color.Black
-                )
-                Spacer(Modifier.width(8.dp))
-                Text("Se værdata")
             }
         }
     }
@@ -289,7 +334,7 @@ fun ProductionCard(
         colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.8f))
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(25.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -306,34 +351,66 @@ fun ProductionCard(
     }
 }
 
-@Composable
 
+
+@Composable
 fun EconomyCard(
     monthlySaved: String,
     savedAnnually: String,
-    loadDurations: List<Pair<LoadOption, Double>>,  // ← nytt
+    loadDurations: List<Pair<LoadOption, Double>>,  // ← nytt!
     modifier: Modifier = Modifier
 ) {
-    Card(modifier = modifier, /* … styling … */) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            // — Din eksisterende økonomi‐oversikt —
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.8f))
+    ) {
+        Column(
+            modifier = Modifier.padding(25.dp),
+            // Fjerner spacedBy her, så vi kan styre alt manuelt
+        ) {
+            // Økonomi‐seksjon
             Row(verticalAlignment = Alignment.CenterVertically) {
-
+                Icon(
+                    Icons.Default.AttachMoney,
+                    contentDescription = null,
+                    tint = Color(0xFF4CAF50),
+                    modifier = Modifier.size(24.dp)
+                )
                 Spacer(Modifier.width(8.dp))
-                Text("Financial Overview", /* … */)
+                Text(
+                    "Financial Overview",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Black
+                )
             }
+            Spacer(Modifier.height(8.dp))
             ProductionLine("Money saved", monthlySaved)
+            Spacer(Modifier.height(8.dp))
             ProductionLine("Annual support", savedAnnually)
 
-            Spacer(Modifier.height(16.dp))
+            // Litt større mellomrom før neste seksjon
+            Spacer(Modifier.height(45.dp))
 
-            // — Ny seksjon: driftstider —
-            Text("Eksempel på driftstider", style = MaterialTheme.typography.bodyMedium)
-            loadDurations.forEach { (load, hours) ->
-                ProductionLine(
-                    label = load.name,
-                    value = "${"%.1f".format(hours)} t"
-                )
+            Text(
+                "Hva du kan drifte med morgendagens strømproduksjon",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Black
+            )
+            // Kort, justert mellomrom under denne overskriften:
+            Spacer(Modifier.height(5.dp))
+
+            // Her bruker vi en egen Column med mindre spacing:
+            Column(
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                loadDurations.forEach { (load, hours) ->
+                    ProductionLine(
+                        label = load.name,
+                        value = "${"%.1f".format(hours)} t"
+                    )
+                }
             }
         }
     }
