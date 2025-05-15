@@ -60,7 +60,7 @@ fun RoofMenuSlideBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment     = Alignment.CenterVertically
         ) {
-            Text("Takflate #${roof.fid}", color = Color.White)
+            Text("  Takflate #${roof.fid}", color = Color.White)
             if (isSelected) {
                 Icon(Icons.Default.Check, contentDescription = null, tint = Color.Green)
             }
@@ -68,7 +68,7 @@ fun RoofMenuSlideBar(
 
         if (isSelected) {
             Spacer(Modifier.height(8.dp))
-            
+
             Slider(
                 value = panelCount.toFloat(),
                 onValueChange = { v ->
@@ -83,7 +83,7 @@ fun RoofMenuSlideBar(
             )
 
             Text(
-                "$panelCount / ${roof.panelMaxCount}",
+                "Antall solcellepanerer: $panelCount / ${roof.panelMaxCount}",
                 color = Color.White,
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp)
             )

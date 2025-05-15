@@ -167,18 +167,18 @@ fun HomeProfileScreenContent(
                             )
                         }
                     }
-                    Row(
-                        modifier = Modifier
-                            .height(40.dp)
-                            .offset(y = 300.dp)
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Spacer(
-                            Modifier.height(30.dp)
-                                .weight(1f)
-                        )
-                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .height(40.dp)
+                        .offset(y = 300.dp)
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Spacer(
+                        Modifier.height(30.dp)
+                            .weight(1f)
+                    )
                 }
             }
         },
