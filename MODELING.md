@@ -635,6 +635,96 @@ direction TB
 
 ```
 ## Activity Diagram
+```mermaid
+%%{init:{
+  "flowchart": {
+    "useMaxWidth": false,
+    "htmlLabels":false
+  }
+}}%%
+flowchart LR
+    %% Start
+    Start((Start))
+    Start --> OpenApp[Åpne app]
+    OpenApp --> SearchScreen[Adresse-søk]
+    SearchScreen --> InputAddress[Angi adresse og velg resultat]
+    InputAddress -->|Sjekk profil| MapView{Finne profil?}
+
+    %% Kartvisning
+    MapView -->|Nei| MapNoProf[Vis kart uten profil]
+    MapView -->|Ja| MapWithProf[Vis kart med profil]
+
+    subgraph Map uten profil
+        MapNoProf --> SelectRoofTak[Velg takflate]
+        MapNoProf --> WeatherIcon[Trykk værikon]
+        MapNoProf --> NewSearchNav[Trykk ny søk]
+        MapNoProf --> HomeIcon[Trykk hjem-ikon]
+    end
+
+    subgraph Map med profil
+        MapWithProf --> SelectRoofTak2[Velg takflate]
+        MapWithProf --> WeatherIcon2[Trykk værikon]
+        MapWithProf --> NewSearchNav2[Trykk ny søk]
+        MapWithProf --> HomeProfileNav[Trykk hjem-profil ikon]
+    end
+
+    %% Panelmeny (gjenbrukt)
+    PanelOverlayStart([Panelmeny åpen])
+    SelectRoofTak --> PanelOverlayStart
+    SelectRoofTak2 --> PanelOverlayStart
+
+    PanelOverlayStart --> EnterName[Skriv profilnavn]
+    EnterName --> SelectType[Velg paneltype]
+    SelectType --> SelectCount[Velg antall panel]
+    SelectCount --> ActionBtns{Hva vil du gjøre?}
+    ActionBtns -->|Lagre profil| SaveProfile[Lagre profil]
+    ActionBtns -->|Til profiler| GoProfiles[Gå til profil-liste]
+    ActionBtns -->|Se vær| GoWeather[Gå til værmeny]
+    ActionBtns -->|Lukk| ClosePanel[Lukk panelmeny]
+    SaveProfile --> PanelOverlayStart
+    GoProfiles --> ProfilListe
+    GoWeather --> WeatherOverlayStart
+    ClosePanel --> MapNoProf
+    ClosePanel --> MapWithProf
+
+    %% Værmeny (gjenbrukt)
+    WeatherOverlayStart([Værmeny åpen])
+    WeatherIcon --> WeatherOverlayStart
+    WeatherIcon2 --> WeatherOverlayStart
+    WeatherOverlayStart --> ShowTemp[Vis temperatur]
+    ShowTemp --> ShowCloud[Vis skydekke]
+    ShowCloud --> ShowSnow[Vis snødekke]
+    ShowSnow --> WeatherActions{Hva vil du gjøre?}
+    WeatherActions -->|Se panel| PanelOverlayStart
+    WeatherActions -->|Lukk| CloseWeather[Lukk værmeny]
+    CloseWeather --> MapNoProf
+    CloseWeather --> MapWithProf
+
+    %% Profil-liste
+    ProfilListe[Profil-liste skjerm] -->|Velg profil| MapWithProf
+    ProfilListe -->|Hjem profil| HomeProfile[Profil-hjem skjerm]
+    ProfilListe -->|Ny søk| SearchScreen
+
+    %% Profil-hjem skjermer
+    HomeProfile --> SelectRoofProfHome[Bytt takprofil]
+    HomeProfile --> ChangeArea[Bytt område]
+    HomeProfile --> SelectRoofTakHome[Velg takflate]
+    HomeProfile --> PanelOverlayStart
+    HomeProfile --> WeatherOverlayStart
+    HomeProfile --> ViewHousing[Se bolig - produksjonsdata]
+    HomeProfile --> OpenSettings[Åpne innstillinger]
+    HomeProfile --> NewSearchNavHome[Trykk ny søk]
+    HomeProfile --> HomeIconHome[Trykk hjem-ikon]
+
+    HomeIconHome --> Start
+    SelectRoofProfHome --> HomeProfile
+    ChangeArea --> HomeProfile
+    SelectRoofTakHome --> HomeProfile
+    ViewHousing --> HousingDetail[Vis produksjonsdata]
+    HousingDetail --> HomeProfile
+    OpenSettings --> HomeProfile
+    NewSearchNavHome --> SearchScreen
+```
 
 ## Use Case Diagram
 

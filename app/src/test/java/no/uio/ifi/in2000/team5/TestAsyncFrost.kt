@@ -11,6 +11,7 @@ import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
