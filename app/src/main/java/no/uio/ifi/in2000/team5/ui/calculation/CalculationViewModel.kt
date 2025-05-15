@@ -20,7 +20,6 @@ import java.util.Locale
 import java.util.TimeZone
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.async
-import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
@@ -69,8 +68,6 @@ class CalculationViewModel @JvmOverloads constructor(
     // State variables for error messages and computed values
     var errorMessage                = mutableStateOf<String?>(null)
     var averageDailyProduction     = mutableStateOf<Double?>(null)
-    var hSunValue                   = mutableStateOf<Double?>(null)
-    var iClearValue                 = mutableStateOf<Double?>(null)
     var nextHourProductionNY       = mutableStateOf<Double?>(null)
     var productionRestOfDay        = mutableStateOf<Double?>(null)
     var productionTomorrow         = mutableStateOf<Double?>(null)
