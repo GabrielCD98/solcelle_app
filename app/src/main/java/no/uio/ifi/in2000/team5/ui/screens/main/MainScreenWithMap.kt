@@ -96,6 +96,9 @@ fun MainScreenWithMap(
                 city = city,
                 onTotalCountChange  = { },
                 onPanelTypeChange   = { type ->},
+                onCountChange       = { roof, count ->
+                    roofViewModel.updatePanelCount(roof.fid, count)
+                },
                 onDismiss           = { showPanelMenu = false },
                 navController       = navController,
                 modifier            = Modifier

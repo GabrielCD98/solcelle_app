@@ -60,7 +60,7 @@ fun RoofMenuSlideBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment     = Alignment.CenterVertically
         ) {
-            Text("Roof #${roof.fid}", color = Color.White)
+            Text("Takflate #${roof.fid}", color = Color.White)
             if (isSelected) {
                 Icon(Icons.Default.Check, contentDescription = null, tint = Color.Green)
             }

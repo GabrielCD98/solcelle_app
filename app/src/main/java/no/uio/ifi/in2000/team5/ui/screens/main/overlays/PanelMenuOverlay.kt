@@ -38,6 +38,7 @@ fun PanelMenuOverlay(
     onRoofToggle: (Roof) -> Unit,
     onTotalCountChange: (Int) -> Unit,
     onPanelTypeChange: (SolarPanelTypes) -> Unit,
+    onCountChange: (Roof, Int) -> Unit,
     onDismiss: () -> Unit,
     navController: NavController,
     longitude: Double,
@@ -54,17 +55,17 @@ fun PanelMenuOverlay(
     var selectedPanel by remember { mutableStateOf(defaultPanel) }
     var expandedDropdown by remember { mutableStateOf(false) }
 
-    val counts = remember {
-        mutableStateMapOf<Int, Int>().apply {
-            roofs.forEach { roof -> put(roof.fid, roof.panelCount) }
-        }
-    }
+//    val counts = remember {
+//        mutableStateMapOf<Int, Int>().apply {
+//            roofs.forEach { roof -> put(roof.fid, roof.panelCount) }
+//        }
+//    }
     var useBetter by remember { mutableStateOf(selectedPanel.name == PanelsRepository.panelList[1].name) }
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(max = 600.dp),
+            .heightIn(max = 500.dp),
         color = Color.Black.copy(alpha = 0.8f),
         shadowElevation = 8.dp,
         shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
@@ -127,7 +128,7 @@ fun PanelMenuOverlay(
 
             Button(
                 onClick = {
-                    counts.forEach { (fid, cnt) -> roofViewModel.updatePanelCount(fid, cnt) }
+
                     val profile = Profile(
                         name = profileName,
                         panelType = selectedPanel,
@@ -156,33 +157,42 @@ fun PanelMenuOverlay(
 
             Spacer(Modifier.height(12.dp))
 
-            Spacer(Modifier.height(12.dp))
-
-            Spacer(Modifier.height(12.dp))
-
             // ─── Liste med tak ───────────────────────────────────────────
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-            ) {
+            ) { //TODO: Single  LINe, tastatur lukker seg, hjemmeknap
+//                items(roofs) { roof ->
+//                    val current = counts.getOrElse(roof.fid) { roof.panelCount }
+//                    RoofMenuSlideBar(
+//                        roof = roof,
+//                        isSelected = selectedRoofIds.contains(roof.fid),
+//                        panelCount = current,
+//                        onCountChange = { _, newCount ->
+//                            counts[roof.fid] = newCount
+//                            onTotalCountChange(counts.values.sum())
                 items(roofs) { roof ->
-                    val current = counts.getOrElse(roof.fid) { roof.panelCount }
                     RoofMenuSlideBar(
-                        roof = roof,
-                        isSelected = selectedRoofIds.contains(roof.fid),
-                        panelCount = current,
-                        onCountChange = { _, newCount ->
-                            counts[roof.fid] = newCount
-                            onTotalCountChange(counts.values.sum())
+                        roof           = roof,
+                        isSelected     = selectedRoofIds.contains(roof.fid),
+                        panelCount     = roof.panelCount,
+                        onCountChange  = { _, newCount ->
+                            onCountChange(roof, newCount)
                         },
-                        onRoofToggle = onRoofToggle,
+                        onRoofToggle = {},
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
                     )
                 }
             }
+            Button(
+                onClick = {navController.navigate("profilesList")},
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .offset(y = (10).dp)
+            ) { Text("Til profiler")}
         }
     }
 }

@@ -52,7 +52,7 @@ fun SegmentedBottomBar(
     ) {
         listOf(
             "Panel"   to onPanelClick,
-            "Weather" to onWeatherClick
+            "Værdata" to onWeatherClick
         ).forEach { (label, action) ->
             Box(
                 Modifier
