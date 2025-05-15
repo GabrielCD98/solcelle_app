@@ -348,9 +348,9 @@ fun ShowHomesButton(
 fun InfoButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    //iconTint: Color = Color.White,
-    background: Color = Color(0x66010634),
-    size: Dp = 40.dp,
+    iconTint: Color = Color.White,
+    background: Color = Color.Black,
+    size: Dp = 56.dp,
     padding: Dp = 8.dp
 ) {
     Box(
@@ -365,7 +365,7 @@ fun InfoButton(
         Icon(
             imageVector = Icons.Default.Info,
             contentDescription = "Show guide",
-            //tint = iconTint
+            tint = iconTint,
         )
     }
 }
