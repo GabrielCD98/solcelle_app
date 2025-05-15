@@ -88,10 +88,10 @@ fun MainScreenWithMap(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(16.dp)
-                .offset(y = (20).dp)
-                .size(40.dp),  // make it square
+                .offset(y = (40).dp)
+                .size(56.dp),  // make it square
             colors = IconButtonDefaults.iconButtonColors(
-                containerColor = Color.Black.copy(alpha = 0.5f),
+                containerColor = Color.Black,
                 contentColor   = Color.White
             )
         ) {
