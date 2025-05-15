@@ -657,7 +657,6 @@ flowchart LR
     subgraph Map uten profil
         MapNoProf --> SelectRoofTak[Velg takflate]
         MapNoProf --> WeatherIcon[Trykk værikon]
-        MapNoProf --> NewSearchNav[Trykk ny søk]
         MapNoProf --> HomeIcon[Trykk hjem-ikon]
     end
 
