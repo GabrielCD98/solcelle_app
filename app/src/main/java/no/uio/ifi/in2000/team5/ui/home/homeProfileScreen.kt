@@ -167,18 +167,18 @@ fun HomeProfileScreenContent(
                             )
                         }
                     }
-                    Row(
-                        modifier = Modifier
-                            .height(40.dp)
-                            .offset(y = 300.dp)
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Spacer(
-                            Modifier.height(30.dp)
-                                .weight(1f)
-                        )
-                    }
+//                    Row(
+//                        modifier = Modifier
+//                            .height(40.dp)
+//                            .offset(y = 300.dp)
+//                            .padding(horizontal = 16.dp),
+//                        verticalAlignment = Alignment.CenterVertically
+//                    ) {
+//                        Spacer(
+//                            Modifier.height(30.dp)
+//                                .weight(1f)
+//                        )
+//                    }
                 }
             }
         },
@@ -435,10 +435,10 @@ private fun EnergyCard(modifier: Modifier = Modifier) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Bolt, contentDescription = null, tint = Color(0xFFFFA000), modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Total energi produsert", style = MaterialTheme.typography.bodyMedium)
+                Text("Estimert produksjon per år", style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.height(8.dp))
-            Text("2,450 kWh", style = MaterialTheme.typography.headlineMedium)
+            Text("17,432 kWh", style = MaterialTheme.typography.headlineMedium)
         }
     }
 }
@@ -464,7 +464,7 @@ fun ProductionCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(24.dp), tint = Color.Black)
                 Spacer(Modifier.width(8.dp))
-                Text("Expected production", style = MaterialTheme.typography.bodyMedium, color = Color.Black)
+                Text("Forventet produksjon", style = MaterialTheme.typography.bodyMedium, color = Color.Black)
             }
             ProductionLine("Next hour", nextHourProduction)
             ProductionLine("Rest of day", restOfDay)
@@ -503,15 +503,15 @@ fun EconomyCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "Financial Overview",
+                    "Økonomisk oversikt",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Black
                 )
             }
             Spacer(Modifier.height(8.dp))
-            ProductionLine("Money saved", monthlySaved)
+            ProductionLine("Månedlig sparing", monthlySaved)
             Spacer(Modifier.height(8.dp))
-            ProductionLine("Annual support", savedAnnually)
+            ProductionLine("Årlig sparing", savedAnnually)
 
 
             // Litt større mellomrom før neste seksjon

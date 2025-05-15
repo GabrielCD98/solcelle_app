@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team5.ui.home
 
 
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,17 +46,16 @@ fun monthMap(): Map<String, String> {
         "11" to "Nov",
         "12" to "Des")
 }
+
 @Composable
 fun WeatherDataScreen(
-
     frostModel: FrostViewModel,
-
-    ) {
+) {
     val frostUiState by frostModel.uiState.collectAsState()
 
     Column(
         modifier = Modifier
-            //.padding(innerPadding)
+            .background(Color.White)
             .padding(horizontal = 16.dp)
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
@@ -62,7 +63,7 @@ fun WeatherDataScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Værdata for ",
+            text = "    Værda  asdasdasdta",
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground
         )
@@ -70,7 +71,7 @@ fun WeatherDataScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "Gjennomsnittsdata",
+            text = "    Gjennomsnittsdata",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground
         )
@@ -108,38 +109,5 @@ fun WeatherDataScreen(
         }
 
         Spacer(modifier = Modifier.height(64.dp)) // Extra space before bottom bar
-    }
-
-}
-@Composable
-fun BottomBarButton(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit
-) {
-    TextButton(
-        onClick = onClick,
-        modifier = Modifier
-            .height(48.dp)
-            .defaultMinSize(minWidth = 100.dp)
-            .padding(horizontal = 4.dp),
-        colors = ButtonDefaults.textButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-        ),
-        contentPadding = PaddingValues(horizontal = 12.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }

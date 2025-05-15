@@ -56,12 +56,12 @@ fun PanelMenuOverlay(
     val roofViewModel: RoofViewModel = viewModel()
     val context = LocalContext.current
     var profileName by rememberSaveable { mutableStateOf(roofViewModel.currentProfileName ?: "") }
+    var showMaxLengthError by remember { mutableStateOf(false) }
     val panels = PanelsRepository.panelList
     val defaultPanel: SolarPanel = roofViewModel.currentPanelType ?: PanelsRepository.getDefaultPanel()
     var selectedPanel by remember { mutableStateOf(defaultPanel) }
     var expandedDropdown by remember { mutableStateOf(false) }
     var useBetter by remember { mutableStateOf(selectedPanel.name == PanelsRepository.panelList[1].name) }
-
 
     Surface(
         modifier = modifier
@@ -79,16 +79,34 @@ fun PanelMenuOverlay(
             // ─── Øvre innhold ─────────────────────────────────────────────
             OutlinedTextField(
                 value = profileName,
-                onValueChange = { profileName = it },
+                onValueChange = { new ->
+                    if (new.length <= 15) {
+                        profileName = new
+                        showMaxLengthError = false
+                    } else {
+                        showMaxLengthError = true
+                    }
+                },
                 textStyle = TextStyle(Color.White),
                 label = { Text("Profilnavn") },
                 singleLine = true,
                 maxLines = 1,
+                isError = showMaxLengthError,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp)
-                    .onFocusChanged { focusState: FocusState ->}
+                    .onFocusChanged { focusState: FocusState -> }
             )
+
+            if (showMaxLengthError) {
+                Text(
+                    text = "Maks 15 bokstaver",
+                    color = Color.Red,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier
+                        .padding(start = 16.dp, bottom = 8.dp)
+                )
+            }
 
             ExposedDropdownMenuBox(
                 expanded = expandedDropdown,
