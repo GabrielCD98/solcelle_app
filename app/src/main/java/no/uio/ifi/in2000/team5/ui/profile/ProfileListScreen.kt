@@ -206,7 +206,7 @@ private fun ProfileItem(
                 border = BorderStroke(1.dp, borderColor),
                 elevation = ButtonDefaults.buttonElevation(0.dp)
             ) {
-                Text("Til oversikt")
+                Text("Vis bolig")
             }
             Button(
                 onClick = onDelete,
@@ -219,7 +219,7 @@ private fun ProfileItem(
                 border = BorderStroke(1.dp, borderColor),
                 elevation = ButtonDefaults.buttonElevation(0.dp)
             ) {
-                Text("Slett profil")
+                Text("Slett bolig")
             }
         }
     }

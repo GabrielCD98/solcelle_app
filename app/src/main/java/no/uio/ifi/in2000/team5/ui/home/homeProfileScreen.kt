@@ -24,6 +24,7 @@ import no.uio.ifi.in2000.team5.ui.SavingsViewModel
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 import no.uio.ifi.in2000.team5.ui.calculation.LoadOption
+import androidx.compose.material.icons.filled.Search
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,9 +46,9 @@ fun HomeProfileScreenContent(
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
+    onNewSearchClick: () -> Unit = {},
     monthlySaved: String,
     savedAnnually: String,
-    paybackDays: String,
     loadDurations: List<Pair<LoadOption, Double>>,
 
 ) {
@@ -64,32 +65,104 @@ fun HomeProfileScreenContent(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
+
                     Button(
                         onClick = onHomeClick,
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),                        // økt høyde fra 48.dp
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFFFFC107),
                             contentColor = Color.Black
                         ),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                            vertical = 8.dp,
+                            horizontal = 12.dp
+                        )
                     ) {
-                        Icon(Icons.Default.Home, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Hjem")
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Home,
+                                contentDescription = "Nytt søk",
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Profiler",
+                                maxLines = 1                          // unngå wrapping
+                            )
+                        }
                     }
-                    Spacer(Modifier.width(16.dp))
+                    Spacer(Modifier.width(10.dp))
                     Button(
                         onClick = onWeatherClick,
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),                        // økt høyde fra 48.dp
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFFFFC107),
                             contentColor = Color.Black
                         ),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                            vertical = 8.dp,
+                            horizontal = 12.dp
+                        )
                     ) {
-                        Icon(Icons.Default.Cloud, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Værdata")
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Cloud,
+                                contentDescription = "Nytt søk",
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Værdata",
+                                maxLines = 1                          // unngå wrapping
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Button(
+                        onClick = onNewSearchClick,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),                        // økt høyde fra 48.dp
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFFFC107),
+                            contentColor = Color.Black
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                            vertical = 8.dp,
+                            horizontal = 12.dp
+                        )
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Nytt søk",
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Nytt søk",
+                                maxLines = 1                          // unngå wrapping
+                            )
+                        }
                     }
                 }
             }
@@ -218,7 +291,6 @@ fun HomeProfileScreenContent(
             EconomyCard(
                 monthlySaved,
                 savedAnnually,
-                paybackDays   = paybackDays,
                 loadDurations,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -244,7 +316,9 @@ fun HomeProfileScreen(
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
-    onHomeClick: () -> Unit = {}
+    onHomeClick: () -> Unit = {},
+    onNewSearchClick: () -> Unit = {},
+
 ) {
     LaunchedEffect(profileName) {
         dataViewModel.calculatePerRoof(profileName)
@@ -323,10 +397,10 @@ fun HomeProfileScreen(
         onMenuClick = onMenuClick,
         onSettingsClick = onSettingsClick,
         onWeatherClick = onWeatherClick,
+        onNewSearchClick = onNewSearchClick,
         onHomeClick = onHomeClick,
         monthlySaved = monthlySavedText,
         savedAnnually = annualSavedText,
-        paybackDays   = paybackDaysText,
         loadDurations = loadDurations
     )
 }
@@ -388,7 +462,6 @@ fun ProductionCard(
 fun EconomyCard(
     monthlySaved: String,
     savedAnnually: String,
-    paybackDays: String,
     loadDurations: List<Pair<LoadOption, Double>>,  // ← nytt!
     modifier: Modifier = Modifier
 ) {
@@ -420,7 +493,7 @@ fun EconomyCard(
             ProductionLine("Money saved", monthlySaved)
             Spacer(Modifier.height(8.dp))
             ProductionLine("Annual support", savedAnnually)
-            ProductionLine("Dager til pluss", paybackDays)
+
 
             // Litt større mellomrom før neste seksjon
             Spacer(Modifier.height(45.dp))
@@ -492,7 +565,6 @@ fun HomeProfileScreenPreview() {
             onHomeClick        = {},
             monthlySaved       = "4 900 kr/mnd",
             savedAnnually      = "12 500 kr/år",
-            paybackDays   = "paybackDaysText,",
             loadDurations      = sampleLoads
         )
     }
