@@ -60,7 +60,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team5.ui.guide.GuideScreen
 
-
 // todo refactor?
 @Composable
 fun SearchScreenAddress(
