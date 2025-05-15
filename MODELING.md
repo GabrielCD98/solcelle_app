@@ -648,7 +648,7 @@ flowchart LR
     Start --> OpenApp[Åpne app]
     OpenApp --> SearchScreen[Adresse-søk]
     SearchScreen --> InputAddress[Angi adresse og velg resultat]
-    InputAddress -->|Sjekk profil| MapView{Finne profil?}
+    InputAddress -->|Sjekk profil| MapView{Finnes profil?}
 
     %% Kartvisning
     MapView -->|Nei| MapNoProf[Vis kart uten profil]
