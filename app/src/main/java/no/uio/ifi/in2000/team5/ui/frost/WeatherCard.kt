@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
@@ -22,7 +23,11 @@ fun WeatherCard(tSeries: TSeries) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.Black.copy(alpha = 0.6f),
+            contentColor   = Color.White
+        )
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -32,7 +37,6 @@ fun WeatherCard(tSeries: TSeries) {
             tSeries.observations?.firstOrNull()?.let {
                 val temp = it.body.value.toDouble().roundToInt()
                 Text(
-
                     "${temp}°C",
                     fontSize = 40.sp, style = MaterialTheme.typography.headlineLarge
                 )
