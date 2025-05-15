@@ -728,8 +728,14 @@ flowchart LR
 
 ## Use Case Diagram
 
-Activity Diagra,
-
+##Activity Diagram
+```mermaid
+%%{init:{
+  "flowchart": {
+    "useMaxWidth": false,
+    "htmlLabels":false
+  }
+}}%%
 flowchart TD
   %% Søke- og panelflyt
   A([Start Søkeside]) --> B[Bruker skriver inn adresse]
@@ -790,4 +796,4 @@ flowchart TD
   U --> V[Laster værdata…]
   V --> W[Vis gjennomsnitts værdata]
   W --> P
-
+```
