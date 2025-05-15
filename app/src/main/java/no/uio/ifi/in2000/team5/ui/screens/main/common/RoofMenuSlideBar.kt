@@ -68,19 +68,12 @@ fun RoofMenuSlideBar(
 
         if (isSelected) {
             Spacer(Modifier.height(8.dp))
-
+            
             Slider(
-                value = internalCount.toFloat(),
-                onValueChange = { newValue ->
-                    internalCount = newValue.roundToInt()
-
-                    // Cancel any pending debounce
-                    debounceJob?.cancel()
-                    // Launch a new debounce: wait 1s then invoke callback
-                    debounceJob = coroutineScope.launch {
-                        delay(1000L)
-                        onCountChange(roof, internalCount)
-                    }
+                value = panelCount.toFloat(),
+                onValueChange = { v ->
+                    val newCount = v.roundToInt()
+                    onCountChange(roof, newCount)
                 },
                 valueRange = 0f..roof.panelMaxCount.toFloat(),
                 steps      = roof.panelMaxCount - 1,
@@ -90,7 +83,7 @@ fun RoofMenuSlideBar(
             )
 
             Text(
-                "$internalCount / ${roof.panelMaxCount}",
+                "$panelCount / ${roof.panelMaxCount}",
                 color = Color.White,
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp)
             )
