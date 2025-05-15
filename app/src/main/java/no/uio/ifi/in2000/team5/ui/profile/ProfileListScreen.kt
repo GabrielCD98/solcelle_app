@@ -93,7 +93,7 @@ fun ProfileListScreen(navController: NavController) {
                             navController.navigate("map/${profile.latitude}/${profile.longitude}/${profile.city}/${profile.name}")
                         },
                         onOverviewClick = {
-                            navController.navigate("homeProfileScreen/${profile.name}")
+                            navController.navigate("homeProfileScreen/${profile.name}/${profile.city}")
                         },
                         index = index,
                         hazeState = hazeState

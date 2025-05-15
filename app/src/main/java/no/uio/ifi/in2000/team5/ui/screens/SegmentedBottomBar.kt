@@ -35,7 +35,6 @@ private val BottomBarHeight = 56.dp
 @Composable
 fun SegmentedBottomBar(
     onPanelClick:   () -> Unit,
-    onSavingsClick: () -> Unit,
     onWeatherClick: () -> Unit,
     modifier:       Modifier = Modifier
 ) {
@@ -53,7 +52,6 @@ fun SegmentedBottomBar(
     ) {
         listOf(
             "Panel"   to onPanelClick,
-            "Savings" to onSavingsClick,
             "Weather" to onWeatherClick
         ).forEach { (label, action) ->
             Box(

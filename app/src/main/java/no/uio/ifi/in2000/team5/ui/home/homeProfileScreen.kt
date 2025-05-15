@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team5.ui.home
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -52,46 +53,70 @@ fun HomeProfileScreenContent(
             Surface(
                 tonalElevation = 4.dp,
                 color = Color.White,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+//                    .padding(bottom = 46.dp)
+                    .fillMaxWidth()
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Button(
-                        onClick = onHomeClick,
+                Column {
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFFC107),
-                            contentColor = Color.Black
-                        ),
-                        shape = RoundedCornerShape(12.dp)
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Icon(Icons.Default.Home, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Hjem")
+                        Button(
+                            onClick = onHomeClick,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFC107),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Home,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Hjem")
+                        }
+
+                        Spacer(Modifier.width(16.dp))
+
+                        Button(
+                            onClick = onWeatherClick,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFC107),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Cloud,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Værdata")
+                        }
                     }
-
-                    Spacer(Modifier.width(16.dp))
-
-                    Button(
-                        onClick = onWeatherClick,
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFFC107),
-                            contentColor = Color.Black
-                        ),
-                        shape = RoundedCornerShape(12.dp)
+                            .height(40.dp)
+                            .offset(y = 300.dp)
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Cloud, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Værdata")
+                        Spacer(
+                            Modifier.height(30.dp)
+                                .weight(1f)
+                        )
                     }
                 }
             }
@@ -107,6 +132,7 @@ fun HomeProfileScreenContent(
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(innerPadding)
+                .padding(bottom = 56.dp)
                 .padding(16.dp),
             horizontalAlignment = Alignment.Start
         ) {
@@ -203,10 +229,12 @@ fun HomeProfileScreenContent(
             // Rad med to gule knapper
             Row(
                 modifier = Modifier
+                    .height(56.dp)
                     .fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
             }
+            Spacer(Modifier.height(56.dp))
         }
     }
 }
@@ -214,6 +242,7 @@ fun HomeProfileScreenContent(
 @Composable
 fun HomeProfileScreen(
     profileName: String,
+    profileCity: String,
     dataViewModel: CalculationViewModel,
     savingsViewModel: SavingsViewModel,
     onMenuClick: () -> Unit = {},

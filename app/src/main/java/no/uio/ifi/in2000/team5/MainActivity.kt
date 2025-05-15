@@ -135,26 +135,36 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(
-                            route = "homeProfileScreen/{profileName}",
-                            arguments = listOf(navArgument("profileName") {
-                                type = NavType.StringType
-                            })
+//                            route = "homeProfileScreen/{profileName}",
+//                            arguments = listOf(navArgument("profileName") {
+//                                type = NavType.StringType
+//                            })
+                            route = "homeProfileScreen/{profileName}/{profileCity}",
+                              arguments = listOf(
+                                     navArgument("profileName"){ type = NavType.StringType },
+                                     navArgument("profileCity"){ type = NavType.StringType }
+                                           )
                         ) { backStackEntry ->
                             val profileName = backStackEntry.arguments!!.getString("profileName")!!
+                            val profileCity = backStackEntry.arguments!!.getString("profileCity")!!
                             HomeProfileScreen(
                                 profileName   = profileName,
+                                profileCity   = profileCity,
                                 dataViewModel = dataViewModel,
                                 savingsViewModel = savingsViedModel,
                                 onMenuClick   = { /* … */ },
                                 onSettingsClick= { /* … */ },
                                 onWeatherClick = {
+                                    frostModel.setLoc(profileCity)
                                     frostModel.getWeatherData()
                                     navController.navigate("WeatherScreen")
                                 },
                                 onHomeClick    = { navController.navigate("profilesList") }
                             )
                         }
-
+                        composable("WeatherScreen") {
+                            WeatherDataScreen(frostModel = frostModel)
+                        }
                         // 3) Profil-liste
                         composable("profilesList") {
                             ProfileListScreen(navController)

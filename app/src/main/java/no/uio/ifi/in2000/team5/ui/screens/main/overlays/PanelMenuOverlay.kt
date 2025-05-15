@@ -154,32 +154,9 @@ fun PanelMenuOverlay(
                 Text("Lagre profil")
             }
 
-            Divider(color = Color.White.copy(alpha = 0.5f))
             Spacer(Modifier.height(12.dp))
 
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text("Standard", color = if (!useBetter) Color.Green else Color.White)
-                Spacer(Modifier.width(8.dp))
-                Switch(
-                    checked = useBetter,
-                    onCheckedChange = {
-                        useBetter = it
-                        onPanelTypeChange(if (it) SolarPanelTypes.FU_420M else SolarPanelTypes.FU_410M)
-                        selectedPanel = if (it) PanelsRepository.panelList[1] else PanelsRepository.getDefaultPanel()
-                    }
-                )
-                Spacer(Modifier.width(8.dp))
-                Text("Better", color = if (useBetter) Color.Green else Color.White)
-            }
-
             Spacer(Modifier.height(12.dp))
-            Text("Yearly Estimate:", color = Color.White)
-            Spacer(Modifier.height(4.dp))
-            Text("...", color = Color.White)
 
             Spacer(Modifier.height(12.dp))
 
@@ -204,80 +181,6 @@ fun PanelMenuOverlay(
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
                     )
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            // ─── Nederste rad med de to boksene ──────────────────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(
-                        width = 2.dp,
-                        color = Color.Gray.copy(alpha = 0.5f),    // svak grå outline
-                        shape = RoundedCornerShape(8.dp)          // samme avrunding som bokser
-                    )
-                    .padding(10.dp),                              // litt innrykk innenfor kanten
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                // Daglig produksjon
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Daglig forventet produksjon",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(40.dp)
-                            .background(
-                                color = Color.White.copy(alpha = 0.1f),
-                                shape = RoundedCornerShape(8.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "44000 Wh",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = Color.Yellow
-                        )
-                    }
-                }
-
-                // Månedlig sparing
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Månedlig forventet sparing",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(40.dp)
-                            .background(
-                                color = Color.White.copy(alpha = 0.1f),
-                                shape = RoundedCornerShape(8.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "500,-} kr",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = Color.Green
-                        )
-                    }
                 }
             }
         }

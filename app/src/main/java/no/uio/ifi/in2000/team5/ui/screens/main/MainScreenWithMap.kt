@@ -56,7 +56,6 @@ fun MainScreenWithMap(
     lat: Double
 ) {
     var showPanelMenu   by rememberSaveable { mutableStateOf(false) }
-    var showSavingsMenu by rememberSaveable { mutableStateOf(false) }
     var showWeatherMenu by rememberSaveable { mutableStateOf(false) }
 
     // VM state
@@ -67,19 +66,6 @@ fun MainScreenWithMap(
         // 1) Map background
         RoofMapScreen2(lng, lat)
 
-        // 2) Content placeholder
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(bottom = BottomBarHeight)
-        ) {
-            when {
-                showPanelMenu   -> PanelContent(frostViewModel)
-                showSavingsMenu -> SavingsContent(frostViewModel)
-                showWeatherMenu -> WeatherContent(frostViewModel)
-                else            -> { }
-            }
-        }
 
         // 3) Bottom bar toggles
         SegmentedBottomBar(
@@ -88,12 +74,6 @@ fun MainScreenWithMap(
                 .offset(y = (-44).dp),
             onPanelClick = {
                 showPanelMenu   = !showPanelMenu
-                showSavingsMenu = false
-                showWeatherMenu = false
-            },
-            onSavingsClick = {
-                showSavingsMenu = !showSavingsMenu
-                showPanelMenu   = false
                 showWeatherMenu = false
             },
             onWeatherClick = {
@@ -101,18 +81,12 @@ fun MainScreenWithMap(
                 frostViewModel.getWeatherData()
                 showWeatherMenu = !showWeatherMenu
                 showPanelMenu   = false
-                showSavingsMenu = false
             }
         )
 
         // 4) Panel overlay, with updated signature
         if (showPanelMenu) {
-//            LaunchedEffect(Unit) {
-//                calculationViewModel.calculateProductionForRoofs(
-//                    roofCount = 0,
-//                    address   = "Karl Johans gate 1, Oslo"   //TODO: Get from the actuall search field
-//                )
-//            }
+
             PanelMenuOverlay(
                 roofs               = roofViewModel.roofMap.values.toList(),
                 selectedRoofIds     = roofViewModel.roofMap.keys.toSet(),
@@ -120,22 +94,8 @@ fun MainScreenWithMap(
                 longitude = lng,
                 latitude = lat,
                 city = city,
-                onTotalCountChange  = { /* total ->
-                    calculationViewModel.calculateProductionForRoofs(
-                        roofCount = total,
-                        address   = "Karl Johans gate 1, Oslo" //TODO: Get from the actuall search field
-                    )
-                */},
-//                annualProductionWh  = annualWh,
-                onPanelTypeChange   = { type ->/*
-                    // update panel type then recalc with existing total
-                    calculationViewModel.selectPanel(type.toSolarPanel(1.7))
-                    val total = roofViewModel.roofMap.keys.size
-                    calculationViewModel.calculateProductionForRoofs(
-                        roofCount = total,
-                        address   = "Karl Johans gate 1, Oslo" //TODO: Get from the actuall search field
-                    )
-                */},
+                onTotalCountChange  = { },
+                onPanelTypeChange   = { type ->},
                 onDismiss           = { showPanelMenu = false },
                 navController       = navController,
                 modifier            = Modifier
@@ -144,15 +104,6 @@ fun MainScreenWithMap(
             )
         }
 
-        // 5) Savings & Weather overlays unchanged
-        if (showSavingsMenu) {
-            SavingsMenuOverlay(
-                onDismiss = { showSavingsMenu = false },
-                modifier  = Modifier
-                    .align(Alignment.BottomCenter)
-                    .offset(y = -98.dp)
-            )
-        }
         if (showWeatherMenu) {
             WeatherMenuOverlay(
                 frostViewModel       = frostViewModel,
@@ -166,63 +117,4 @@ fun MainScreenWithMap(
             )
         }
     }
-}
-
-
-@Composable
-fun SavingsMenuOverlay(
-    onDismiss: () -> Unit,
-    modifier:  Modifier = Modifier
-) {
-    Surface(
-        modifier        = modifier
-            .fillMaxWidth(),
-        tonalElevation  = 4.dp,
-        shadowElevation = 8.dp,
-        shape           = RoundedCornerShape(12.dp)
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text("Savings menu", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
-            Button(onClick = onDismiss) { Text("Close") }
-        }
-    }
-}
-
-@Composable
-fun WeatherMenuOverlay(
-    onDismiss: () -> Unit,
-    modifier:  Modifier = Modifier
-) {
-    Surface(
-        modifier        = modifier
-            .fillMaxWidth(),
-        tonalElevation  = 4.dp,
-        shadowElevation = 8.dp,
-        shape           = RoundedCornerShape(12.dp)
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text("Weather menu", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
-            Button(onClick = onDismiss) { Text("Close") }
-        }
-    }
-}
-
-// ─── Placeholder “body” Composables ─────────────────────────────────────
-
-
-@Composable
-fun PanelContent(vm: FrostViewModel) {
-    Text("Solar panel options go here", Modifier.padding(16.dp))
-}
-
-@Composable
-fun SavingsContent(vm: FrostViewModel) {
-    Text("Economics / savings go here", Modifier.padding(16.dp))
-}
-
-@Composable
-fun WeatherContent(vm: FrostViewModel) {
-    Text("Weather details go here", Modifier.padding(16.dp))
 }
