@@ -24,8 +24,8 @@ import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
-import no.uio.ifi.in2000.team5.model.roof.Roof
 import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
+
 import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
 
 
@@ -344,18 +344,34 @@ class CalculationViewModel @JvmOverloads constructor(
                     .firstOrNull { it.name == profileName }
                     ?: throw IllegalArgumentException("Profile not found: $profileName")
 
-                // Hent klima-data parallelt
-                val tempDeferred  = async { frostRepo.getMeanTemp(profile.city) }
-                val cloudDeferred = async { frostRepo.getMeanCloud(profile.city) }
-                val snowDeferred  = async { frostRepo.getMeanSnow(profile.city) }
+                // ① Sjekk at city ikke er null eller blank:
+                val city = profile.city
+                if (city.isNullOrBlank()) {
+                    withContext(Dispatchers.Main) {
+                        errorMessage.value = "Ingen by angitt for profilen."
+                    }
+                    return@launch
+                }
 
-                val temps  = weatherRepo.getMonthlyData(tempDeferred.await() ?: error("Temp ikke tilgjengelig"))
-                val clouds = weatherRepo.getMonthlyData(cloudDeferred.await() ?: error("Sky ikke tilgjengelig"))
-                val snows  = weatherRepo.getMonthlyData(snowDeferred.await() ?: error("Snø ikke tilgjengelig"))
+                // ② Hent klima-data parallelt, nå trygt med ikke-null 'city'
+                val tempDeferred  = async { frostRepo.getMeanTemp(city) }
+                val cloudDeferred = async { frostRepo.getMeanCloud(city) }
+                val snowDeferred  = async { frostRepo.getMeanSnow(city) }
+
+                // ③ Vent på og map data, kast meningsfullt hvis noen er null
+                val temps  = weatherRepo.getMonthlyData(
+                    tempDeferred.await() ?: error("Temp ikke tilgjengelig for $city")
+                )
+                val clouds = weatherRepo.getMonthlyData(
+                    cloudDeferred.await() ?: error("Sky ikke tilgjengelig for $city")
+                )
+                val snows  = weatherRepo.getMonthlyData(
+                    snowDeferred.await() ?: error("Snø ikke tilgjengelig for $city")
+                )
 
                 require(sunDataList.isNotEmpty()) { "Soldata ikke lastet" }
 
-                // Beregn kun daglig gj.snitt per tak
+                // ④ Beregn kun daglig gj.snitt per tak
                 val results = profile.roofs.map { roof ->
                     val (_, avgDailyWh) =
                         own_refactoring_SolarCalculationRepository.calculateAnnualProduction(
@@ -367,7 +383,7 @@ class CalculationViewModel @JvmOverloads constructor(
                     )
                 }
 
-                // Summer total daglig gj.snitt over alle tak
+                // ⑤ Summer total daglig gj.snitt over alle tak
                 val totalDailyAvg = results.sumOf { it.averageDailyWh }
 
                 withContext(Dispatchers.Main) {
@@ -381,6 +397,8 @@ class CalculationViewModel @JvmOverloads constructor(
             }
         }
     }
+
+
 
     fun calculateDurations(totalWh: Double): List<Pair<LoadOption, Double>> {
         return loadOptions.map { load ->
