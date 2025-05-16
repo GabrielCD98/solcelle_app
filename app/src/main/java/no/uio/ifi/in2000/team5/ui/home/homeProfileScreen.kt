@@ -407,7 +407,7 @@ fun HomeProfileScreen(
     val annualSavedText = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.annualSavings)} kr/år"
 
     HomeProfileScreenContent(
-        nextHourValue = nextHour?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        nextHourValue = nextHour?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data"
         restOfDayValue = restOfDay?.let { "%.2f Wh".format(it) } ?: "Henter data",
         tomorrowValue = tomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
         dayAfterTomorrowValue = dayAfterTomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
@@ -515,22 +515,32 @@ fun EconomyCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Black
                 )
-                IconButton(onClick = { showInfoDialog = true }) {
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = "Mer info",
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
             }
             Spacer(Modifier.height(8.dp))
             ProductionLine("Månedlig sparing", monthlySaved)
             Spacer(Modifier.height(8.dp))
             ProductionLine("Årlig sparing", savedAnnually)
-
-
+            Spacer(Modifier.height(8.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 0.dp)    // litt innrykk om ønskelig
+            ) {
+                Text(
+                    "Informasjon om strømstøtte",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Black
+                )
+                Spacer(Modifier.width(1.dp))
+                IconButton(onClick = { showInfoDialog = true }) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = "Mer info om strømstøtte",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
             // Litt større mellomrom før neste seksjon
-            Spacer(Modifier.height(45.dp))
+            Spacer(Modifier.height(25.dp))
 
             Text(
                 "Hva du kan drifte med morgendagens strømproduksjon",
@@ -557,13 +567,35 @@ fun EconomyCard(
     if (showInfoDialog) {
         AlertDialog(
             onDismissRequest = { showInfoDialog = false },
+            title = { Text("Informasjon om strømstøtte") },
+            text = {
+                Text(
+                    """
+                Regjeringen har innført en strømstøtteordning som:
+                • Dekker 90 % av prisen på strøm over 
+                  0,75 kr/kWh for inntil 
+                  5 000 kWh per målepunkt per måned    
+                  i perioden januar–desember 2025.
+
+                • Fra 1. oktober 2025 planlegges en 
+                  fastprisordning  
+                  (“Norgespris”) på 0,40 kr/kWh.
+
+                • Gjennom Enova kan du få inntil 
+                  32 500 kr i støtte til solcelleanlegg:
+                  – 7 500 kr i grunnstøtte  
+                  – 1 250 kr per kW (opptil 20 kW)
+
+                Med dagens strømpriser og støtteordninger ligger tilbakebetalingstiden  
+                for et typisk solcelleanlegg på cirka 9–12 år, noe som gjør  solceller til en lønnsom langsiktig investering.
+                """.trimIndent()
+                )
+            },
             confirmButton = {
                 TextButton(onClick = { showInfoDialog = false }) {
                     Text("OK")
                 }
-            },
-            title = { Text("Informasjon") },
-            text = { Text("Her kommer forklaringen…") }
+            }
         )
     }
 }
