@@ -634,7 +634,11 @@ direction TB
 
 
 ```
-## Activity Diagram
+
+
+## Use Case Diagram
+
+##Activity Diagram
 ```mermaid
 %%{init:{
   "flowchart": {
@@ -642,90 +646,64 @@ direction TB
     "htmlLabels":false
   }
 }}%%
-flowchart LR
-    %% Start
-    Start((Start))
-    Start --> OpenApp[Åpne app]
-    OpenApp --> SearchScreen[Adresse-søk]
-    SearchScreen --> InputAddress[Angi adresse og velg resultat]
-    InputAddress -->|Sjekk profil| MapView{Finnes profil?}
+flowchart TD
+  %% Søke- og panelflyt
+  A([Start Søkeside]) --> B[Bruker skriver inn adresse]
+  B --> B1[Laster adresseforslag…]
+  B1 --> C{Finnes adressen?}
+  C -- Nei --> D[Vis feilmelding og tilbake til søk]
+  D --> B
+  C -- Ja --> B2[Laster kart…]
+  B2 --> E[Vis kart med huset]
+  E --> F[Bruker klikker på panel]
 
-    %% Kartvisning
-    MapView -->|Nei| MapNoProf[Vis kart uten profil]
-    MapView -->|Ja| MapWithProf[Vis kart med profil]
+  %% Felles steg før panel
+  F --> G[Åpne panel-UI]
 
-    subgraph Map uten profil
-        MapNoProf --> SelectRoofTak[Velg takflate]
-        MapNoProf --> WeatherIcon[Trykk værikon]
-        MapNoProf --> HomeIcon[Trykk hjem-ikon]
-    end
+  %% Opprett ny profil
+  subgraph Opprett_ny_profil["Opprett ny profil"]
+    G --> H1[Skriv profilnavn]
+    H1 --> H2[Velg takflater]
+    H2 --> H3[Dra slider: antall solceller]
+    H3 --> H4[Velg solcelletype]
+    H4 --> H5[Trykk Lagre profil]
+    H5 --> I1[Profil lagret → bekreftelse]
+    I1 --> M[Gå til Lagrede profiler / ProfileListScreen]
+  end
 
-    subgraph Map med profil
-        MapWithProf --> SelectRoofTak2[Velg takflate]
-        MapWithProf --> WeatherIcon2[Trykk værikon]
-        MapWithProf --> NewSearchNav2[Trykk ny søk]
-        MapWithProf --> HomeProfileNav[Trykk hjem-profil ikon]
-    end
+  %% Rediger eksisterende profil
+  %% Start rediger når bruker trykker profil i liste
+  M --> E1
+  subgraph Rediger_eksisterende_profil["Rediger eksisterende profil"]
+    E1[Prefyll profilnavn] --> E2[Juster takflater]
+    E2 --> E3[Juster slider: antall solceller]
+    E3 --> E4[Bytt solcelletype]
+    E4 --> E5[Trykk Lagre endringer]
+    E5 --> I2[Endringer lagret → bekreftelse]
+    I2 --> M
+    E1 --> J
+  end
 
-    %% Panelmeny (gjenbrukt)
-    PanelOverlayStart([Panelmeny åpen])
-    SelectRoofTak --> PanelOverlayStart
-    SelectRoofTak2 --> PanelOverlayStart
+  %% Værdata fra panel
+  G --> J[Laster værdata…]
+  J --> K[Vis gjennomsnitts værdata]
 
-    PanelOverlayStart --> EnterName[Skriv profilnavn]
-    EnterName --> SelectType[Velg paneltype]
-    SelectType --> SelectCount[Velg antall panel]
-    SelectCount --> ActionBtns{Hva vil du gjøre?}
-    ActionBtns -->|Lagre profil| SaveProfile[Lagre profil]
-    ActionBtns -->|Til profiler| GoProfiles[Gå til profil-liste]
-    ActionBtns -->|Se vær| GoWeather[Gå til værmeny]
-    ActionBtns -->|Lukk| ClosePanel[Lukk panelmeny]
-    SaveProfile --> PanelOverlayStart
-    GoProfiles --> ProfilListe
-    GoWeather --> WeatherOverlayStart
-    ClosePanel --> MapNoProf
-    ClosePanel --> MapWithProf
+  %% ProfileListScreen-flyt
+  M --> O[Slett profil]
+  O --> M
+  M --> P[Naviger til HomeProfileScreen]
 
-    %% Værmeny (gjenbrukt)
-    WeatherOverlayStart([Værmeny åpen])
-    WeatherIcon --> WeatherOverlayStart
-    WeatherIcon2 --> WeatherOverlayStart
-    WeatherOverlayStart --> ShowTemp[Vis temperatur]
-    ShowTemp --> ShowCloud[Vis skydekke]
-    ShowCloud --> ShowSnow[Vis snødekke]
-    ShowSnow --> WeatherActions{Hva vil du gjøre?}
-    WeatherActions -->|Se panel| PanelOverlayStart
-    WeatherActions -->|Lukk| CloseWeather[Lukk værmeny]
-    CloseWeather --> MapNoProf
-    CloseWeather --> MapWithProf
+  %% HomeProfileScreen-flyt
+  P --> Q[Laster økonomisk oversikt…]
+  P --> R[Laster strømproduksjon…]
+  Q --> S[Vis økonomisk oversikt]
+  R --> T[Vis strømproduksjon]
+  P --> U[Naviger til WeatherDataScreen]
+  P --> M[Lagrede profiler]
+  P --> A[Startskjerm med søkefelt]
 
-    %% Profil-liste
-    ProfilListe[Profil-liste skjerm] -->|Velg profil| MapWithProf
-    ProfilListe -->|Hjem profil| HomeProfile[Profil-hjem skjerm]
-    ProfilListe -->|Ny søk| SearchScreen
-
-    %% Profil-hjem skjermer
-    HomeProfile --> SelectRoofProfHome[Bytt takprofil]
-    HomeProfile --> ChangeArea[Bytt område]
-    HomeProfile --> SelectRoofTakHome[Velg takflate]
-    HomeProfile --> PanelOverlayStart
-    HomeProfile --> WeatherOverlayStart
-    HomeProfile --> ViewHousing[Se bolig - produksjonsdata]
-    HomeProfile --> OpenSettings[Åpne innstillinger]
-    HomeProfile --> NewSearchNavHome[Trykk ny søk]
-    HomeProfile --> HomeIconHome[Trykk hjem-ikon]
-
-    HomeIconHome --> Start
-    SelectRoofProfHome --> HomeProfile
-    ChangeArea --> HomeProfile
-    SelectRoofTakHome --> HomeProfile
-    ViewHousing --> HousingDetail[Vis produksjonsdata]
-    HousingDetail --> HomeProfile
-    OpenSettings --> HomeProfile
-    NewSearchNavHome --> SearchScreen
+  %% WeatherDataScreen-flyt
+  U --> V[Laster værdata…]
+  V --> W[Vis gjennomsnitts værdata]
+  W --> P
 ```
-
-## Use Case Diagram
-
-
-
