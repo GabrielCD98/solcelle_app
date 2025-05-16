@@ -6,10 +6,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,7 +52,7 @@ fun GuideScreen(
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize(),
-            colorFilter   = ColorFilter.tint(
+            colorFilter = ColorFilter.tint(
                 Color.Black.copy(alpha = 0.3f),
                 blendMode = BlendMode.Darken
             )
@@ -64,7 +60,7 @@ fun GuideScreen(
 
         // Overlay the instructional text at the center
         Text(
-            text = "${page+1}/3\n" + captions[page]  ,
+            text = "${page + 1}/3\n" + captions[page],
             fontSize = 24.sp,
             color = Color.Red,
             textAlign = TextAlign.Center,

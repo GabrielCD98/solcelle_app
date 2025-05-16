@@ -46,7 +46,6 @@ fun HomeProfileScreenContent(
     areaOptions: List<String>,
     selectedArea: String,
     onAreaSelected: (String) -> Unit,
-    onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
@@ -329,10 +328,8 @@ fun HomeProfileScreenContent(
 @Composable
 fun HomeProfileScreen(
     profileName: String,
-    profileCity: String,
     dataViewModel: CalculationViewModel,
     savingsViewModel: SavingsViewModel,
-    onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
@@ -394,7 +391,7 @@ fun HomeProfileScreen(
         annualKwh?.let { savingsViewModel.computeSavings(selectedAreaCode, it) }
     }
 
-    val annualProductionText = annualKwh
+    annualKwh
         ?.let { "%.2f kWh".format(it) }
         ?: "Henter data"
 
@@ -419,11 +416,10 @@ fun HomeProfileScreen(
         areaOptions = areaOptions,
         selectedArea = selectedAreaLabel,
         onAreaSelected = { selectedAreaLabel = it },
-        onMenuClick = onMenuClick,
         onSettingsClick = onSettingsClick,
         onWeatherClick = onWeatherClick,
-        onNewSearchClick = onNewSearchClick,
         onHomeClick = onHomeClick,
+        onNewSearchClick = onNewSearchClick,
         monthlySaved = monthlySavedText,
         savedAnnually = annualSavedText,
         loadDurations = loadDurations
@@ -677,7 +673,6 @@ fun HomeProfileScreenPreview() {
             areaOptions        = listOf("NO1", "NO2", "NO3", "NO4", "NO5"),
             selectedArea       = "NO1",
             onAreaSelected     = {},
-            onMenuClick        = {},
             onSettingsClick    = {},
             onWeatherClick     = {},
             onHomeClick        = {},

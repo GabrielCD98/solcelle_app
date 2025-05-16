@@ -1,8 +1,6 @@
 package no.uio.ifi.in2000.team5.ui.frost
 
-import android.os.Build
 import android.util.Log
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
@@ -43,9 +41,8 @@ class FrostViewModel(
     private val _uiState = MutableStateFlow(FrostUiState())
     val uiState: StateFlow<FrostUiState> = _uiState.asStateFlow()
 
-    var initialised = false
+    private var initialised = false
 
-    @RequiresApi(Build.VERSION_CODES.O)
     fun getWeatherData() {
         viewModelScope.launch(ioDispatcher) {
             if (initialised) return@launch
@@ -68,9 +65,9 @@ class FrostViewModel(
 
                     //updating the UI state with the fetched data
                     _uiState.update { it.copy(data       = data)  }
-                    _uiState.update { it.copy(meanTemps  = temp ?.let { weatherRepo.getMonthlyData(it) }) }
-                    _uiState.update { it.copy(meanCloud  = cloud?.let { weatherRepo.getMonthlyData(it) }) }
-                    _uiState.update { it.copy(meanSnow   = snow ?.let { weatherRepo.getMonthlyData(it) }) }
+                    _uiState.update { it -> it.copy(meanTemps  = temp ?.let { weatherRepo.getMonthlyData(it) }) }
+                    _uiState.update { it -> it.copy(meanCloud  = cloud?.let { weatherRepo.getMonthlyData(it) }) }
+                    _uiState.update { it -> it.copy(meanSnow   = snow ?.let { weatherRepo.getMonthlyData(it) }) }
                     _uiState.update { it.copy(loading    = false) }
                 }
             } catch (e: Exception) {

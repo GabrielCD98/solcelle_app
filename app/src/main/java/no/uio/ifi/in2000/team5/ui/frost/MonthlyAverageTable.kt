@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 
+//this file q
 @Composable
 fun MonthlyAverageTable(tableData: List<MonthlyData>?) {
     Column(
