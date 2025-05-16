@@ -47,7 +47,7 @@ fun ProfileListScreen(navController: NavController) {
     val verticalPaddingButton = 8.dp
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 1) Bakgrunnsbilde som blur‐kilde
+        // background image with blur effct
         Image(
             painter = painterResource(R.drawable.background_search_address),
             contentDescription = null,
@@ -64,13 +64,13 @@ fun ProfileListScreen(navController: NavController) {
                 )
         )
 
-        // 2) Overlay‐container
+        //  Overlay‐container
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            // 2a) Profil‐liste
+            // profile list
             LazyColumn(
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -87,7 +87,7 @@ fun ProfileListScreen(navController: NavController) {
                             if (removed) {
                                 profiles = ProfilesRepository.loadProfiles(context)
                             } else {
-                                Toast.makeText(context, "Kunne ikke slette", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Could not delete", Toast.LENGTH_SHORT).show()
                             }
                         },
                         onClick = {
@@ -102,7 +102,7 @@ fun ProfileListScreen(navController: NavController) {
                 }
             }
 
-            // 2b) Tilbake-knapp
+            // back button
             Button(
                 onClick = { navController.navigate("SearchScreenAddress") },
                 modifier = Modifier

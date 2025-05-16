@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModel
 import no.uio.ifi.in2000.team5.model.profile.Profile
 import no.uio.ifi.in2000.team5.model.roof.Roof
 import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
-import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanelTypes
 
 
 class RoofViewModel : ViewModel() {
