@@ -235,7 +235,7 @@ sequenceDiagram
     VM-->>UI: update state (hourlyProductionList, nextHour, restOfDay, etc.)
     deactivate VM
 
-    UI-->>User: Display production forecast and optimal tilt correction
+    UI-->>User: Display production forecast
 ```
 
 ### Sequence Diagram for search address and map
