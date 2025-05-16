@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team5.model.frostLocation.TSeries
 import kotlin.math.roundToInt
 
-
+//this file is used to display the weather card in the frost screen
 @Composable
 fun WeatherCard(tSeries: TSeries) {
     Card(
