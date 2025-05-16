@@ -759,3 +759,41 @@ flowchart TD
     height="1000">
 </picture>
 
+### Use Case Diagram for "Sjekk om jeg har takflate velegnet for solcellepanel"
+#### Tekstlig bekrivelse av use case
+###### Navn: Sjekker om jeg har takflate velegnet for solcellepanel
+###### Primæraktør: Bruker (huseier)
+###### Sekundæraktør: Mapbox
+###### Prebetingelser: Appen er installert og brukeren har tilgang til internett
+###### Postbetingelser: Brukeren får en beregning på estimerte besparelser per måned.
+##### Hovedflyt:
+<p>
+
+1. Brukeren åpner appen
+
+2. Brukeren skriver inn og velger sin adresse i søkefeltet
+
+3. Brukeren trykker på "finn bolig"
+
+4. Brukeren ser takflater på kartet med fargekoder
+
+5. Brukeren vurderer hvor godt takflatene egner seg for solcellepanel basert på visualiseringen
+
+<br>
+
+4.1 Bruker velger en adresse utenfor Oslo
+4.2 Bruker får ikke opp polygoner på taket og returnerer til steg 2
+</p>
+
+<picture>
+  <!-- Dersom brukeren er i mørk modus: -->
+  <source
+    srcset="docs/diagrams/UseCaseSeFarge-2.svg"
+    media="(prefers-color-scheme: dark)">
+  <!-- Default (lys modus): -->
+  <img
+    src="docs/diagrams/UseCaseSeFargeDM-2.svg"
+    alt="Use Case Diagram for «Sjekk hvor mye strøm man kan spare i måneden»"
+    width="1500"
+    height="1000">
+</picture>
