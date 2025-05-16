@@ -227,7 +227,9 @@ fun HomeProfileScreenContent(
             ExposedDropdownMenuBox(
                 expanded = roofExpanded,
                 onExpandedChange = { roofExpanded = !roofExpanded },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 9.dp)    // <— skyv hele boksen 16dp til høyre
             ) {
                 TextField(
                     value = selectedRoof,
@@ -279,6 +281,8 @@ fun HomeProfileScreenContent(
                 expanded = areaExpanded,
                 onExpandedChange = { areaExpanded = !areaExpanded },
                 modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 9.dp)
             ) {
             TextField(
                     value = selectedArea,
@@ -408,10 +412,10 @@ fun HomeProfileScreen(
 
     HomeProfileScreenContent(
         nextHourValue = nextHour?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
-        restOfDayValue = restOfDay?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        tomorrowValue = tomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        dayAfterTomorrowValue = dayAfterTomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        annualValue = annualDailyWh?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        restOfDayValue = restOfDay?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
+        tomorrowValue = tomorrow?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
+        dayAfterTomorrowValue = dayAfterTomorrow?.let { "%.2f Wh".format(it / 1000) } ?: "Henter data",
+        annualValue = annualDailyWh?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
         roofOptions = roofOptions,
         selectedRoof = selectedRoof,
         onRoofSelected = { selectedRoof = it },
