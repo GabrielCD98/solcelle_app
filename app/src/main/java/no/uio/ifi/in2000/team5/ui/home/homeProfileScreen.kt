@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -487,7 +488,10 @@ fun EconomyCard(
     savedAnnually: String,
     loadDurations: List<Pair<LoadOption, Double>>,  // ← nytt!
     modifier: Modifier = Modifier
+
 ) {
+    var showInfoDialog by remember { mutableStateOf(false) }
+
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
@@ -511,6 +515,13 @@ fun EconomyCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Black
                 )
+                IconButton(onClick = { showInfoDialog = true }) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = "Mer info",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
             Spacer(Modifier.height(8.dp))
             ProductionLine("Månedlig sparing", monthlySaved)
@@ -542,6 +553,18 @@ fun EconomyCard(
                 }
             }
         }
+    }
+    if (showInfoDialog) {
+        AlertDialog(
+            onDismissRequest = { showInfoDialog = false },
+            confirmButton = {
+                TextButton(onClick = { showInfoDialog = false }) {
+                    Text("OK")
+                }
+            },
+            title = { Text("Informasjon") },
+            text = { Text("Her kommer forklaringen…") }
+        )
     }
 }
 
