@@ -20,38 +20,37 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-
-
-
-private val BottomBarHeight = 56.dp
+//this file is used to display the segmented bottom bar in the app
 
 @Composable
 fun SegmentedBottomBar(
-    onPanelClick:   () -> Unit,
+    onPanelClick: () -> Unit,
     onWeatherClick: () -> Unit,
-    modifier:       Modifier = Modifier
+    modifier: Modifier = Modifier
 ) {
+    val bottomBarHeight = 56.dp
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(BottomBarHeight)
+            .height(bottomBarHeight)
             .background(Color.Black)
             .semantics {
                 contentDescription =
                     "Bottom navigation: Panel, Savings, Weather"
             },
         horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment     = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically
     ) {
         listOf(
-            "Panel"   to onPanelClick,
+            "Panel" to onPanelClick,
             "Værdata" to onWeatherClick
         ).forEach { (label, action) ->
             Box(
@@ -77,7 +76,7 @@ fun SegmentedBottomBar(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text  = label.uppercase(),
+                        text = label.uppercase(),
                         color = Color.White,
                         style = MaterialTheme
                             .typography.bodyLarge
