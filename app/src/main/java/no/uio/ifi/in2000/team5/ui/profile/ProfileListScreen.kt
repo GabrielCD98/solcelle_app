@@ -207,7 +207,7 @@ private fun ProfileItem(
                 border = BorderStroke(1.dp, borderColor),
                 elevation = ButtonDefaults.buttonElevation(0.dp)
             ) {
-                Text("Vis bolig")
+                Text("Vis bolig   ")
             }
             Button(
                 onClick = onDelete,
