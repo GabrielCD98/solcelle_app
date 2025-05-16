@@ -32,7 +32,7 @@ data class Id(
     val level: Int,
     val parameterID: Int,
     val sensor: Int,
-    val stationid: Int
+    val stationID: Int
 )
 
 @Serializable
