@@ -28,4 +28,3 @@ fun housesPerArea(): Map<String,Int>  {
     )
     return households
 }
-
