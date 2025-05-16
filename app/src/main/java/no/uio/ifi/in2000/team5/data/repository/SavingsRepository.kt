@@ -21,7 +21,7 @@ class SavingsRepository(
             entries.map { it.NOK_per_kWh }.average()
         } else {
             // Fallback if API call fails
-            throw IllegalStateException("Kunne ikke hente gjennomsnittspris for $place")
+            throw IllegalStateException("Could not get average price for $place")
         }
 
         // Use the old (pure) calculation function
