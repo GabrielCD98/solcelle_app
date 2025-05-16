@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -32,14 +34,18 @@ fun Table(
         modifier = Modifier
             .fillMaxWidth().
             padding(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.Black.copy(alpha = 0.5f),
+            contentColor   = Color.White
+        )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
 
             Row(modifier = Modifier.fillMaxWidth()) {
-                Text("Måned", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("Temp (°C)", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("Skydekke", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("Snø (cm.)", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("Måned", fontWeight = FontWeight.Bold, color = Color.White,modifier = Modifier.weight(1f))
+                Text("Temp (°C)", fontWeight = FontWeight.Bold,color = Color.White, modifier = Modifier.weight(1f))
+                Text("Skydekke", fontWeight = FontWeight.Bold, color = Color.White,modifier = Modifier.weight(1f))
+                Text("Snø (cm.)", fontWeight = FontWeight.Bold, color = Color.White,modifier = Modifier.weight(1f))
             }
 
             Spacer(modifier = Modifier.height(8.dp))

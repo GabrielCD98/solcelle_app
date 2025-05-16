@@ -164,7 +164,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         composable("WeatherScreen") {
-                            WeatherDataScreen(frostModel = frostModel)
+                            WeatherDataScreen(frostModel = frostModel, navController = navController)
                         }
                         // 3) Profil-liste
                         composable("profilesList") {

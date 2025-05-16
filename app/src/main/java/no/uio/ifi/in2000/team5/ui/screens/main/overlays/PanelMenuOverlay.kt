@@ -38,6 +38,7 @@ import no.uio.ifi.in2000.team5.ui.screens.main.common.RoofMenuSlideBar
 import no.uio.ifi.in2000.team5.model.roof.Roof
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PanelMenuOverlay(
@@ -218,12 +219,6 @@ fun PanelMenuOverlay(
         }
     }
 }
-
-
-
-
-
-
 
 
 
