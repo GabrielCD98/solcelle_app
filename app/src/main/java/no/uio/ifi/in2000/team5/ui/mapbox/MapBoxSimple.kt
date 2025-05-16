@@ -90,7 +90,6 @@ fun MapWithPolygonClick2(
     )
 }
 
-
 // this returns a Roof object from a JSONObject and Geometry with all properties
 // We get the JSONObject when clicking the polygon in mapbox map
 // Also, Constructs a roof data object from GeoJSON properties and geometry,
