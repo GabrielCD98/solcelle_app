@@ -7,7 +7,7 @@ data class Roof(
     val area: Double, // area of polygon(roof)
     val perimeter: Double,
     val suitability: Double, // suitability for solar panels
-    val coordPairs: List<Pair<Double,Double>>, // list of coordinates for polygon
+    val coordPairs: List<Pair<Double, Double>>, // list of coordinates for polygon
     val panelCount: Int, // number of panels selected on the roof
     val panelMaxCount: Int, // max number of panels that fit the roof
 
@@ -20,7 +20,3 @@ data class Roof(
     val normalY: Double,
     val normalZ: Double,
 )
-
-
-
-
