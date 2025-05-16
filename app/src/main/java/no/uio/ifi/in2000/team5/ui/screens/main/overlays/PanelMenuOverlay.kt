@@ -1,30 +1,36 @@
 package no.uio.ifi.in2000.team5.ui.screens.main.overlays
 
-import android.os.Build
 import android.widget.Toast
-import androidx.annotation.RequiresApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,23 +38,20 @@ import androidx.navigation.NavController
 import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
+import no.uio.ifi.in2000.team5.model.roof.Roof
 import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
 import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanelTypes
-import no.uio.ifi.in2000.team5.ui.screens.main.common.RoofMenuSlideBar
-import no.uio.ifi.in2000.team5.model.roof.Roof
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
+import no.uio.ifi.in2000.team5.ui.screens.main.common.RoofMenuSlideBar
 
-
+// This file is used to display the panel menu overlay in the app
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PanelMenuOverlay(
     roofs: List<Roof>,
     selectedRoofIds: Set<Int>,
-    onRoofToggle: (Roof) -> Unit,
-    onTotalCountChange: (Int) -> Unit,
     onPanelTypeChange: (SolarPanelTypes) -> Unit,
     onCountChange: (Roof, Int) -> Unit,
-    onDismiss: () -> Unit,
     navController: NavController,
     longitude: Double,
     latitude: Double,
@@ -81,7 +84,7 @@ fun PanelMenuOverlay(
                 .padding(16.dp)
         ) {
 
-            // ─── Øvre innhold ─────────────────────────────────────────────
+            // Upper content
             OutlinedTextField(
                 value = profileName,
                 onValueChange = { new ->
@@ -100,7 +103,7 @@ fun PanelMenuOverlay(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp)
-                    .onFocusChanged { focusState: FocusState -> }
+                    .onFocusChanged { }
             )
 
             if (showMaxLengthError) {
@@ -189,7 +192,7 @@ fun PanelMenuOverlay(
 
             Spacer(Modifier.height(12.dp))
 
-            // ─── Liste med tak ───────────────────────────────────────────
+            // List of roofs
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
