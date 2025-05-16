@@ -715,7 +715,9 @@ flowchart TD
 ###### Postbetingelser: Brukeren får en beregning på estimerte besparelser per månded.
 
 ##### Hovedflyt:
-<p> 1. Brukeren åpner appen
+<p> 
+
+1. Brukeren åpner appen
 
 2. Brukeren skriver inn sin adresse i søkefeltet
 
