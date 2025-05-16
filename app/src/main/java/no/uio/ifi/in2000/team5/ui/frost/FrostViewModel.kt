@@ -19,7 +19,7 @@ import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
-import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
+import no.uio.ifi.in2000.team5.model.frostLocation.TSeries
 
 data class FrostUiState(
     val data: List<TSeries>? = emptyList(),

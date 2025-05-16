@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.team5.data.avarages
 
-import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
+import no.uio.ifi.in2000.team5.model.frostLocation.AddressFrostResponse
 import java.time.LocalDate
 
 fun mapFrostResponseToWeatherData(response: AddressFrostResponse, type: String): List<WeatherData> {

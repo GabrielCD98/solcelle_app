@@ -10,7 +10,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
+import no.uio.ifi.in2000.team5.model.frostLocation.AddressFrostResponse
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0SourceListResponse
 

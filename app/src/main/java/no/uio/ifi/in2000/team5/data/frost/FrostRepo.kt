@@ -5,8 +5,8 @@ import no.uio.ifi.in2000.team5.data.avarages.WeatherData
 import no.uio.ifi.in2000.team5.data.avarages.mapFrostResponseToWeatherData
 import no.uio.ifi.in2000.team5.data.avarages.mapV0ResponseToWeatherData
 import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
-import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
-import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
+import no.uio.ifi.in2000.team5.model.frostLocation.AddressFrostResponse
+import no.uio.ifi.in2000.team5.model.frostLocation.TSeries
 import no.uio.ifi.in2000.team5.model.location.AddressLocation
 
 // Repository class responsible for fetching and processing weather data from Frost API.
