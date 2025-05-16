@@ -1,30 +1,17 @@
 package no.uio.ifi.in2000.team5.ui.screens.main.overlays
 
-import android.os.Build
 import android.widget.Toast
-import androidx.annotation.RequiresApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,11 +31,8 @@ import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
 fun PanelMenuOverlay(
     roofs: List<Roof>,
     selectedRoofIds: Set<Int>,
-    onRoofToggle: (Roof) -> Unit,
-    onTotalCountChange: (Int) -> Unit,
     onPanelTypeChange: (SolarPanelTypes) -> Unit,
     onCountChange: (Roof, Int) -> Unit,
-    onDismiss: () -> Unit,
     navController: NavController,
     longitude: Double,
     latitude: Double,
@@ -100,7 +84,7 @@ fun PanelMenuOverlay(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp)
-                    .onFocusChanged { focusState: FocusState -> }
+                    .onFocusChanged { }
             )
 
             if (showMaxLengthError) {
