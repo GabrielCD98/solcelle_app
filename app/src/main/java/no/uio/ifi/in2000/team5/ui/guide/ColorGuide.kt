@@ -2,14 +2,7 @@ package no.uio.ifi.in2000.team5.ui.guide
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -19,13 +12,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-//this data class is used to define the color levels for the suitability legend
 data class SuitabilityLevel(val label: String, val color: Color)
 
-//this file is used to display the suitability legend in the guide screen
 @Composable
 fun SuitabilityLegend(
     modifier: Modifier = Modifier,
@@ -33,12 +25,12 @@ fun SuitabilityLegend(
     spacing: Dp = 8.dp,
     padding: Dp = 12.dp
 ) {
-    // define the color levels for the suitability legend
+    // Definer nivåene
     val levels = listOf(
-        SuitabilityLevel("Godt", Color.hsl(113f, 0.99f, 0.31f)),
+        SuitabilityLevel("Godt",    Color.hsl(113f, 0.99f, 0.31f)),
         SuitabilityLevel("Moderat", Color.hsl(57f, 1f, 0.5f)),
-        SuitabilityLevel("Ok", Color.hsl(40f, 1f, 0.50f)),
-        SuitabilityLevel("Lite", Color.hsl(0f, 1f, 0.54f)),
+        SuitabilityLevel("Ok", Color.hsl(40f,  1f,    0.50f)),
+        SuitabilityLevel("Lite", Color.hsl(0f,   1f,    0.54f)),
     )
 
     Card(

@@ -8,7 +8,9 @@ import io.ktor.client.request.get
 import io.ktor.serialization.kotlinx.json.json
 import no.uio.ifi.in2000.team5.model.location.AddressLocation
 
-//
+/*
+
+*/
 class GeoLocDataSource (
     private val ktorHttpClient: HttpClient = HttpClient {
         install(ContentNegotiation) { json()}

@@ -1,17 +1,32 @@
 package no.uio.ifi.in2000.team5.ui.screens.main
 
 import android.util.Log
+import androidx.navigation.NavController
+import androidx.navigation.NavHost
+import androidx.navigation.NavHostController
+import no.uio.ifi.in2000.team5.ui.screens.main.overlays.PanelMenuOverlay
+
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButtonDefaults.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,32 +34,46 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
-import no.uio.ifi.in2000.team5.ui.guide.GuideMap
-import no.uio.ifi.in2000.team5.ui.guide.SuitabilityLegend
-import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick2
+//import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.Color
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
 import no.uio.ifi.in2000.team5.ui.screens.SegmentedBottomBar
 import no.uio.ifi.in2000.team5.ui.screens.main.overlays.PanelMenuOverlay
+import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 import no.uio.ifi.in2000.team5.ui.screens.main.overlays.WeatherMenuOverlay
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.room.util.wrapMappedColumns
+import no.uio.ifi.in2000.team5.ui.guide.GuideMap
+import no.uio.ifi.in2000.team5.ui.guide.GuideScreen
+import no.uio.ifi.in2000.team5.ui.guide.SuitabilityLegend
+import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick2
 import no.uio.ifi.in2000.team5.ui.search.InfoButton
 
+enum class Segment { ROOF, PANEL, SAVINGS, WEATHER }
+private val BottomBarHeight = 36.dp
 
-// Main screen displaying the map, bottom bar, and overlays.
+
+/**
+ * Main screen displaying the map, bottom bar, and overlays.
+ */
+
 @Composable
 fun MainScreenWithMap(
-    frostViewModel: FrostViewModel = viewModel(),
-    roofViewModel: RoofViewModel = viewModel(),
-    navController: NavController,
-    city: String,
+    frostViewModel:       FrostViewModel        = viewModel(),
+    roofViewModel:        RoofViewModel         = viewModel(),
+    calculationViewModel: CalculationViewModel  = viewModel(),
+    navController:        NavController,
+    city:            String,
     lng: Double,
     lat: Double
 ) {
-    var showPanelMenu by rememberSaveable { mutableStateOf(false) }
+    var showPanelMenu   by rememberSaveable { mutableStateOf(false) }
     var showWeatherMenu by rememberSaveable { mutableStateOf(false) }
 
     // Control whether guide is showing
@@ -52,12 +81,15 @@ fun MainScreenWithMap(
     // Exit guide handler
     val handleGuideFinish = { showGuide = false }
 
+    // VM state
+//    val annualWh    by calculationViewModel.annualProductionWh
+    val selectedPanel by calculationViewModel.selectedPanel
+
     Box(Modifier.fillMaxSize()) {
-        // Map background
-        MapWithPolygonClick2(
-            lng, lat, selectedRoofIds = roofViewModel.roofMap.keys,
-            onRoofClicked = roofViewModel::toggleRoof
-        )
+        // 1) Map background
+        MapWithPolygonClick2(lng, lat, selectedRoofIds = roofViewModel.roofMap.keys,
+            onRoofClicked = roofViewModel::toggleRoof)
+
 
         SuitabilityLegend(
             modifier = Modifier
@@ -70,7 +102,7 @@ fun MainScreenWithMap(
             onClick = {
                 // go back to search
                 navController.popBackStack(
-                    route = "SearchScreenAddress",
+                    route     = "SearchScreenAddress",
                     inclusive = false
                 )
             },
@@ -81,11 +113,11 @@ fun MainScreenWithMap(
                 .size(56.dp),  // make it square
             colors = IconButtonDefaults.iconButtonColors(
                 containerColor = Color.Black,
-                contentColor = Color.White
+                contentColor   = Color.White
             )
         ) {
             Icon(
-                imageVector = Icons.Default.Home,
+                imageVector        = Icons.Default.Home,
                 contentDescription = "Tilbake til søk"
             )
         }
@@ -103,53 +135,58 @@ fun MainScreenWithMap(
 
         )
 
-        // Bottom bar toggles
+        // 3) Bottom bar toggles
         SegmentedBottomBar(
-            modifier = Modifier
+            modifier    = Modifier
                 .align(Alignment.BottomCenter)
                 .offset(y = (-44).dp),
             onPanelClick = {
-                showPanelMenu = !showPanelMenu
+                showPanelMenu   = !showPanelMenu
                 showWeatherMenu = false
             },
             onWeatherClick = {
                 frostViewModel.setLoc(city)
                 frostViewModel.getWeatherData()
                 showWeatherMenu = !showWeatherMenu
-                showPanelMenu = false
+                showPanelMenu   = false
             }
         )
 
-        // Panel overlay, with updated signature
+        // 4) Panel overlay, with updated signature
         if (showPanelMenu) {
+
             PanelMenuOverlay(
-                roofs = roofViewModel.roofMap.values.toList(),
-                selectedRoofIds = roofViewModel.roofMap.keys.toSet(),
-                onPanelTypeChange = { },
-                onCountChange = { roof, count ->
-                    roofViewModel.updatePanelCount(roof.fid, count)
-                },
-                navController = navController,
+                roofs               = roofViewModel.roofMap.values.toList(),
+                selectedRoofIds     = roofViewModel.roofMap.keys.toSet(),
+                onRoofToggle        = { roofViewModel.toggleRoof(it) },
                 longitude = lng,
                 latitude = lat,
                 city = city,
-                modifier = Modifier
+                onTotalCountChange  = { },
+                onPanelTypeChange   = { type ->},
+                onCountChange       = { roof, count ->
+                    roofViewModel.updatePanelCount(roof.fid, count)
+                },
+                onDismiss           = { showPanelMenu = false },
+                navController       = navController,
+                modifier            = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = (-98).dp)
+                    .offset(y = -98.dp)
             )
         }
 
         if (showWeatherMenu) {
             WeatherMenuOverlay(
-                modifier = Modifier
+                frostViewModel       = frostViewModel,
+                loc                   = city,
+                onDismiss            = { showWeatherMenu = false },
+                navController          = navController,
+                modifier              = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = (-98).dp),
-                loc = city,
-                onDismiss = { showWeatherMenu = false },
-                frostViewModel = frostViewModel
+                    .offset(y = -98.dp)
             )
         }
-        if (showGuide) {
+        if(showGuide) {
             // Show the guide screen
             GuideMap(onFinish = handleGuideFinish)
         }

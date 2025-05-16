@@ -36,14 +36,14 @@ class TestGeoLocDS {
         //Mock JSON response
         val fakeJson = """
             [{
-              "placeID": 123,
+              "place_id": 123,
               "licence": "test",
-              "osmType": "way",
-              "osmID": 456,
-              "boundingBox": ["59.90","59.92","10.74","10.76"],
+              "osm_type": "way",
+              "osm_id": 456,
+              "boundingbox": ["59.90","59.92","10.74","10.76"],
               "lat": "59.91",
               "lon": "10.75",
-              "displayName": "Oslo, Norway",
+              "display_name": "Oslo, Norway",
               "class": "place",
               "type": "city",
               "importance": 0.9

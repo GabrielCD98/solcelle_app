@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team5
 
+import no.uio.ifi.in2000.team5.data.repository.Co2Repository
 import org.junit.Assert
 import org.junit.Test
 import org.junit.Assert.*

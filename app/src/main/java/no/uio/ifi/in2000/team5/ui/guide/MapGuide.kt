@@ -1,9 +1,13 @@
 package no.uio.ifi.in2000.team5.ui.guide
 
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+
+
+
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,16 +62,17 @@ fun GuideMap(
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize(),
-            colorFilter = ColorFilter.tint(
+            colorFilter   = ColorFilter.tint(
                 Color.Black.copy(alpha = 0.3f),
                 blendMode = BlendMode.Darken
             )
         )
 
 
+
         // Overlay the instructional text at the center
         Text(
-            text = "${page + 1}/${images.size}\n" + captions[page],
+            text = "${page+1}/${images.size}\n" + captions[page]  ,
             fontSize = 24.sp,
             color = Color.Red,
             textAlign = TextAlign.Center,
