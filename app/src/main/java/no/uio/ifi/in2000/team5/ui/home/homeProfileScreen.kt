@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
@@ -173,18 +172,6 @@ fun HomeProfileScreenContent(
                             }
                         }
                     }
-//                    Row(
-//                        modifier = Modifier
-//                            .height(40.dp)
-//                            .offset(y = 300.dp)
-//                            .padding(horizontal = 16.dp),
-//                        verticalAlignment = Alignment.CenterVertically
-//                    ) {
-//                        Spacer(
-//                            Modifier.height(30.dp)
-//                                .weight(1f)
-//                        )
-//                    }
                 }
             }
         },
