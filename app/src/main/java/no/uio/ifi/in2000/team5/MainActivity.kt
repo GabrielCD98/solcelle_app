@@ -23,7 +23,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
-import no.uio.ifi.in2000.team5.ui.SavingsViewModel
+import no.uio.ifi.in2000.team5.ui.savings.SavingsViewModel
 import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
