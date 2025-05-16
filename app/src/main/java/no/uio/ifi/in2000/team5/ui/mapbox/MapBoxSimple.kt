@@ -28,7 +28,7 @@ fun MapWithPolygonClick2(
     long: Double,
     lat: Double,
     selectedRoofIds: Set<Int>,
-    onRoofClicked : (Roof) -> Unit
+    onRoofClicked: (Roof) -> Unit
 ) {
     val context = LocalContext.current
 
@@ -55,8 +55,12 @@ fun MapWithPolygonClick2(
                             val roof = makeRoofFromProps(feature.properties, feature.geometry)
                             selectedRoofIds.contains(roof.fid)
                             // send error message if no panels fit an returns
-                            if(roof.panelMaxCount == 0) {
-                                Toast.makeText(context, "Ikke plass til solcellepaneler på dette taket", Toast.LENGTH_SHORT).show()
+                            if (roof.panelMaxCount == 0) {
+                                Toast.makeText(
+                                    context,
+                                    "Ikke plass til solcellepaneler på dette taket",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                                 return@onLayerClicked false // skip if no panels fit
                             }
 
@@ -87,18 +91,14 @@ fun MapWithPolygonClick2(
 }
 
 
-
-
 // this returns a Roof object from a JSONObject and Geometry with all properties
 // We get the JSONObject when clicking the polygon in mapbox map
 // Also, Constructs a roof data object from GeoJSON properties and geometry,
 // enriching if with precomputed radian and normal vector values.
 
-/**
- * Constructs a Roof data object from GeoJSON properties and geometry,
- * enriching it with precomputed radian values and normal vector components.
- * Adjusts azimuth so that 0° corresponds to north (mathematical bearing).
- */
+// Constructs a Roof data object from GeoJSON properties and geometry,
+// enriching it with precomputed radian values and normal vector components.
+// Adjusts azimuth so that 0° corresponds to north (mathematical bearing).
 fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
     // Extract the outer ring of coordinates if geometry is a Polygon
     val outerRing = if (geom is Polygon) geom.coordinates().firstOrNull() ?: emptyList()
@@ -111,19 +111,20 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
     val pCount = PanelCalculator.estimatePanelsFromPolygon(coordPairs)
     Log.d("MapBox", "Panel count: $pCount")
     // Core properties from JSON
-    val fid               = props.getInt("FID")
-    val slopeMeanDeg      = props.getDouble("helning_mean")
-    val directionMeanDeg  = props.getDouble("retning_mean")
-    val area              = props.getDouble("area")
-    val perimeter         = props.getDouble("perimeter")
-    val suitability        = props.getDouble("Egnethet")
+    val fid = props.getInt("FID")
+    val slopeMeanDeg = props.getDouble("helning_mean")
+    val directionMeanDeg = props.getDouble("retning_mean")
+    val area = props.getDouble("area")
+    val perimeter = props.getDouble("perimeter")
+    val suitability = props.getDouble("Egnethet")
 
     // 'retning_mean' gives the roof's facing direction in degrees clockwise from north
     val correctedAzimuthDeg = directionMeanDeg
 
     // Precompute radian values
-    val slopeRad   = toRadians(slopeMeanDeg)             // slope in radians
-    val azimuthRad = toRadians(correctedAzimuthDeg)      // roof azimuth in radians (0=north)      // corrected azimuth in radians (0=north)
+    val slopeRad = toRadians(slopeMeanDeg)             // slope in radians
+    val azimuthRad =
+        toRadians(correctedAzimuthDeg)      // roof azimuth in radians (0=north)      // corrected azimuth in radians (0=north)
 
     // Compute roof normal vector components
     val normalX = sin(slopeRad) * sin(azimuthRad)
@@ -134,8 +135,16 @@ fun makeRoofFromProps(props: JSONObject, geom: Geometry): Roof {
     Log.d(
         "RoofCalc",
         "Roof ID $fid → slope=${"%.1f".format(slopeMeanDeg)}°, " +
-                "rawAz=${"%.1f".format(directionMeanDeg)}°, corrAz=${"%.1f".format(correctedAzimuthDeg)}°, " +
-                "normal=(x=${"%.3f".format(normalX)}, y=${"%.3f".format(normalY)}, z=${"%.3f".format(normalZ)})"
+                "rawAz=${"%.1f".format(directionMeanDeg)}°, corrAz=${
+                    "%.1f".format(
+                        correctedAzimuthDeg
+                    )
+                }°, " +
+                "normal=(x=${"%.3f".format(normalX)}, y=${"%.3f".format(normalY)}, z=${
+                    "%.3f".format(
+                        normalZ
+                    )
+                })"
     )
 
     // Build and return the enriched Roof object
