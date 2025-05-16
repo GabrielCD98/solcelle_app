@@ -7,16 +7,11 @@ import androidx.lifecycle.ViewModel
 import no.uio.ifi.in2000.team5.model.profile.Profile
 import no.uio.ifi.in2000.team5.model.roof.Roof
 import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
-import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanelTypes
-
 
 class RoofViewModel : ViewModel() {
     private val _roofMap = mutableStateMapOf<Int, Roof>()
 
-
-
-
-    // Used to set the correct vaules on MainScreen if editing og viewing a saved profile
+    // Used to set the correct values on MainScreen if editing og viewing a saved profile
     val roofMap: Map<Int, Roof> get() = _roofMap
     var currentPanelType: SolarPanel? = null
     var currentProfileName: String? = null
@@ -31,9 +26,7 @@ class RoofViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Oppdaterer antall valgte paneler for en takflate.
-     */
+    // Updates the number of selected panels for a roof surface.
     fun updatePanelCount(fid: Int, count: Int) {
         _roofMap[fid]?.let { oldRoof ->
             _roofMap[fid] = oldRoof.copy(panelCount = count)
@@ -41,13 +34,12 @@ class RoofViewModel : ViewModel() {
         }
     }
 
-
     fun loadProfile(profile: Profile) {
         currentPanelType = profile.panelType
         currentProfileName = profile.name
         _roofMap.clear()
         profile.roofs.forEach { roof ->
-            _roofMap[roof.fid] = roof  // Merk at roof.panelCount allerede er satt
+            _roofMap[roof.fid] = roof  // Note that roof.panelCount is already set
         }
     }
 }
