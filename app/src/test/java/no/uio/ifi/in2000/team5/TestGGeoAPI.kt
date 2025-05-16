@@ -4,7 +4,7 @@ import kotlinx.coroutines.runBlocking
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
 import no.uio.ifi.in2000.team5.model.location.AddressLocation
-import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
+import no.uio.ifi.in2000.team5.model.frostLocation.AddressFrostResponse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

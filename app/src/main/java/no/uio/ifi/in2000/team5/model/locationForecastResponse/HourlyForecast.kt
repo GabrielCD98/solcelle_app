@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team5.model.LocationForecastResponse
+package no.uio.ifi.in2000.team5.model.locationForecastResponse
 
 data class HourlyForecast(
     val time: String,

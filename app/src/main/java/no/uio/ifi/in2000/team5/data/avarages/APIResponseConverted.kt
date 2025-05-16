@@ -1,14 +1,8 @@
 package no.uio.ifi.in2000.team5.data.avarages
 
-import android.os.Build
-import androidx.annotation.RequiresApi
-import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
+import no.uio.ifi.in2000.team5.model.frostLocation.AddressFrostResponse
 import java.time.LocalDate
 
-
-
-
-@RequiresApi(Build.VERSION_CODES.O)
 fun mapFrostResponseToWeatherData(response: AddressFrostResponse, type: String): List<WeatherData> {
     // Map to hold month (as integer 1-12) -> list of processed observation values
     val monthlyValues = mutableMapOf<Int, MutableList<Double>>()
@@ -26,10 +20,12 @@ fun mapFrostResponseToWeatherData(response: AddressFrostResponse, type: String):
                         // If value is -3 or 9, skip it (return null)
                         if (rawValue == -3.0 || rawValue == 9.0) null else rawValue
                     }
+
                     "snow" -> {
                         // Convert -1 value to 0 (for snow, -1 means no snow)
                         if (rawValue == -1.0) 0.0 else rawValue
                     }
+
                     else -> rawValue // For "temp" or any other types, leave the value unchanged.
                 }
                 if (processedValue != null) {

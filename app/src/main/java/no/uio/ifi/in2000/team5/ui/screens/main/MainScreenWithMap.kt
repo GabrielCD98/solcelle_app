@@ -2,31 +2,17 @@ package no.uio.ifi.in2000.team5.ui.screens.main
 
 import android.util.Log
 import androidx.navigation.NavController
-import androidx.navigation.NavHost
-import androidx.navigation.NavHostController
 import no.uio.ifi.in2000.team5.ui.screens.main.overlays.PanelMenuOverlay
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButtonDefaults.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,25 +24,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 //import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
 import no.uio.ifi.in2000.team5.ui.screens.SegmentedBottomBar
-import no.uio.ifi.in2000.team5.ui.screens.main.overlays.PanelMenuOverlay
-import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 import no.uio.ifi.in2000.team5.ui.screens.main.overlays.WeatherMenuOverlay
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.room.util.wrapMappedColumns
 import no.uio.ifi.in2000.team5.ui.guide.GuideMap
-import no.uio.ifi.in2000.team5.ui.guide.GuideScreen
 import no.uio.ifi.in2000.team5.ui.guide.SuitabilityLegend
 import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick2
 import no.uio.ifi.in2000.team5.ui.search.InfoButton
-
-enum class Segment { ROOF, PANEL, SAVINGS, WEATHER }
-private val BottomBarHeight = 36.dp
 
 
 /**
@@ -65,11 +42,10 @@ private val BottomBarHeight = 36.dp
 
 @Composable
 fun MainScreenWithMap(
-    frostViewModel:       FrostViewModel        = viewModel(),
-    roofViewModel:        RoofViewModel         = viewModel(),
-    calculationViewModel: CalculationViewModel  = viewModel(),
-    navController:        NavController,
-    city:            String,
+    frostViewModel: FrostViewModel = viewModel(),
+    roofViewModel: RoofViewModel = viewModel(),
+    navController: NavController,
+    city: String,
     lng: Double,
     lat: Double
 ) {
@@ -83,7 +59,6 @@ fun MainScreenWithMap(
 
     // VM state
 //    val annualWh    by calculationViewModel.annualProductionWh
-    val selectedPanel by calculationViewModel.selectedPanel
 
     Box(Modifier.fillMaxSize()) {
         // 1) Map background
@@ -158,32 +133,28 @@ fun MainScreenWithMap(
             PanelMenuOverlay(
                 roofs               = roofViewModel.roofMap.values.toList(),
                 selectedRoofIds     = roofViewModel.roofMap.keys.toSet(),
-                onRoofToggle        = { roofViewModel.toggleRoof(it) },
-                longitude = lng,
-                latitude = lat,
-                city = city,
-                onTotalCountChange  = { },
-                onPanelTypeChange   = { type ->},
+                onPanelTypeChange   = { },
                 onCountChange       = { roof, count ->
                     roofViewModel.updatePanelCount(roof.fid, count)
                 },
-                onDismiss           = { showPanelMenu = false },
                 navController       = navController,
+                longitude = lng,
+                latitude = lat,
+                city = city,
                 modifier            = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = -98.dp)
+                    .offset(y = (-98).dp)
             )
         }
 
         if (showWeatherMenu) {
             WeatherMenuOverlay(
-                frostViewModel       = frostViewModel,
-                loc                   = city,
-                onDismiss            = { showWeatherMenu = false },
-                navController          = navController,
                 modifier              = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = -98.dp)
+                    .offset(y = (-98).dp),
+                loc                   = city,
+                onDismiss            = { showWeatherMenu = false },
+                frostViewModel       = frostViewModel
             )
         }
         if(showGuide) {

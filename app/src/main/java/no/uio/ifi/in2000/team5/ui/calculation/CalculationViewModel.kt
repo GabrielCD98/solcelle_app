@@ -1,37 +1,30 @@
 package no.uio.ifi.in2000.team5.ui.calculation
 
 import android.app.Application
-import android.os.Build
 import android.util.Log
-import androidx.annotation.RequiresApi
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import no.uio.ifi.in2000.team5.data.Remote.PvgisApi
+import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
+import no.uio.ifi.in2000.team5.data.frost.FrostRepo
+import no.uio.ifi.in2000.team5.data.remote.PVGISRepo
+import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
-import no.uio.ifi.in2000.team5.data.repository.own_refactoring_SolarCalculationRepository
-import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
+import no.uio.ifi.in2000.team5.data.repository.SolarCalculationRepo
+import no.uio.ifi.in2000.team5.model.locationForecastResponse.HourlyProduction
+import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import androidx.compose.runtime.mutableStateOf
-import kotlinx.coroutines.async
-import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
-import no.uio.ifi.in2000.team5.data.frost.FrostRepo
-import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
-import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
-
-import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
 
 
-
-/**
- * Holds hourly production and total energy output for a single roof.
- */
+// Holds hourly production and total energy output for a single roof.
 data class RoofProduction(
     val roofId: Int,
     val hourly: List<HourlyProduction>,
@@ -61,29 +54,27 @@ class CalculationViewModel @JvmOverloads constructor(
 ) : AndroidViewModel(application) {
 
 
-
-
     // Parser for UTC timestamps
     private val sdfUtc = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
 
     // State variables for error messages and computed values
-    var errorMessage                = mutableStateOf<String?>(null)
+    private var errorMessage                = mutableStateOf<String?>(null)
     var averageDailyProduction     = mutableStateOf<Double?>(null)
     var nextHourProductionNY       = mutableStateOf<Double?>(null)
     var productionRestOfDay        = mutableStateOf<Double?>(null)
     var productionTomorrow         = mutableStateOf<Double?>(null)
     var productionDayAfterTomorrow = mutableStateOf<Double?>(null)
-    var hourlyProductionList       = mutableStateOf<List<HourlyProduction>>(emptyList())
-    var sunDataList: List<Triple<String, Double, Double>> = emptyList()
+    private var hourlyProductionList       = mutableStateOf<List<HourlyProduction>>(emptyList())
+    private var sunDataList: List<Triple<String, Double, Double>> = emptyList()
     var roofAnnualSummaries     = mutableStateOf<List<RoofAnnualSummary>>(emptyList())
     var averageAnnualProduction = mutableStateOf<Double?>(null)
     var loadDurations = mutableStateOf<List<Pair<LoadOption, Double>>>(emptyList())
         private set
 
     // To calculate what we can do with estimated power production
-    val loadOptions = listOf(
+    private val loadOptions = listOf(
         LoadOption("LED-lys", 10),
         LoadOption("Kjøleskap", 100),
         LoadOption("Mobil­lading", 10),
@@ -110,7 +101,7 @@ class CalculationViewModel @JvmOverloads constructor(
                 val lon = 10.75
 
                 // Fetch PVGIS data from 2019
-                val json = PvgisApi.fetchSolarData(
+                val json = PVGISRepo.fetchSolarData(
                     lat = lat,
                     lon = lon,
                     startYear = 2019,
@@ -119,7 +110,7 @@ class CalculationViewModel @JvmOverloads constructor(
 
                 // Iterate through each hourly entry and extract time, H_sun, and azimuth
                 val hourlyArray = json.getJSONObject("outputs").getJSONArray("hourly")
-                sunDataList = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                sunDataList =
                     (0 until hourlyArray.length()).mapNotNull { i ->
                         val entry = hourlyArray.getJSONObject(i)
                         val rawTime = entry.getString("time")
@@ -139,10 +130,6 @@ class CalculationViewModel @JvmOverloads constructor(
 
                         Triple(isoTime, hSun, azimuth)
                     }
-                } else {
-                    Log.w("CalculationVM", "Pre-O enheter kan ikke parse tid; hopper over sunData.")
-                    emptyList()
-                }
 
                 // Switch to Main thread to update UI/log the results
                 withContext(Dispatchers.Main) {
@@ -174,10 +161,10 @@ class CalculationViewModel @JvmOverloads constructor(
         private set
 
     // Snow fraction state: 0 = no snow, 1 = full blockage
-    var currentSnow = mutableStateOf<Double?>(0.0)
+    private var currentSnow = mutableStateOf<Double?>(0.0)
 
     // Panel selection
-    var selectedPanel = mutableStateOf<SolarPanel>(PanelsRepository.getDefaultPanel())
+    var selectedPanel = mutableStateOf(PanelsRepository.getDefaultPanel())
         private set
 
     // PVGIS year range
@@ -191,7 +178,6 @@ class CalculationViewModel @JvmOverloads constructor(
 
 //    Runs production calculations for each roof in the profile
 //    * and updates state for various time intervals.
-    @RequiresApi(Build.VERSION_CODES.O)
     fun calculatePerRoof(profileName: String) {
         // Load profile by name
         val profile = ProfilesRepository
@@ -205,7 +191,7 @@ class CalculationViewModel @JvmOverloads constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 // Fetch PVGIS JSON data
-                val json = PvgisApi.fetchSolarData(
+                val json = PVGISRepo.fetchSolarData(
                     profile.latitude,
                     profile.longitude,
                     startYear,
@@ -213,7 +199,7 @@ class CalculationViewModel @JvmOverloads constructor(
                 )
 
                 // Fetch hourly forecast enriched with sun altitude
-                val forecast = own_refactoring_SolarCalculationRepository
+                val forecast = SolarCalculationRepo
                     .fetchHourlyForecastWithSun(
                         profile.latitude,
                         profile.longitude,
@@ -222,7 +208,7 @@ class CalculationViewModel @JvmOverloads constructor(
 
                 // Calculate hourly production per roof with tilt/orientation adjustment
                 val perRoofResults = profile.roofs.map { roof ->
-                    val hourlyList = own_refactoring_SolarCalculationRepository
+                    val hourlyList = SolarCalculationRepo
                         .calculateHourlyProductionList(
                             forecast     = forecast,
                             roof         = roof,
@@ -336,7 +322,6 @@ class CalculationViewModel @JvmOverloads constructor(
 
 
     // Calculates average yearly production
-    @RequiresApi(Build.VERSION_CODES.O)
     fun loadAnnualAverageForProfile(profileName: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -347,7 +332,7 @@ class CalculationViewModel @JvmOverloads constructor(
 
                 // checking if city is null
                 val city = profile.city
-                if (city.isNullOrBlank()) {
+                if (city.isBlank()) {
                     withContext(Dispatchers.Main) {
                         errorMessage.value = "Ingen by angitt for profilen."
                     }
@@ -375,7 +360,7 @@ class CalculationViewModel @JvmOverloads constructor(
                 // Daily average per roof
                 val results = profile.roofs.map { roof ->
                     val (_, avgDailyWh) =
-                        own_refactoring_SolarCalculationRepository.calculateAnnualProduction(
+                        SolarCalculationRepo.calculateAnnualProduction(
                             sunDataList, temps, clouds, snows, roof, profile.panelType
                         )
                     RoofAnnualSummary(
@@ -401,7 +386,7 @@ class CalculationViewModel @JvmOverloads constructor(
 
 
 
-    fun calculateDurations(totalWh: Double): List<Pair<LoadOption, Double>> {
+    private fun calculateDurations(totalWh: Double): List<Pair<LoadOption, Double>> {
         return loadOptions.map { load ->
             val hours = totalWh / load.powerW
             load to hours

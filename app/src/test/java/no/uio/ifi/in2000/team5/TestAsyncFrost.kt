@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
-import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,7 +43,7 @@ class TestAsyncFrost {
         //how FrostRepo should behave when its functions are called
         coEvery { mockFrostRepo.getWeatherByAdress(location) } coAnswers {
             delay(100L) //await 100ms to simulate a network call
-            emptyList<TSeries>() //returns empty list because we are not testing the data
+            emptyList() //returns empty list because we are not testing the data
         }
         coEvery { mockFrostRepo.getMeanTemp(location) } coAnswers {
             delay(100L) //await 100ms to simulate a network call

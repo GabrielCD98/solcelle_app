@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team5.data.Remote
 
 import android.util.Log
-import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecast
+import no.uio.ifi.in2000.team5.model.locationForecastResponse.HourlyForecast
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject

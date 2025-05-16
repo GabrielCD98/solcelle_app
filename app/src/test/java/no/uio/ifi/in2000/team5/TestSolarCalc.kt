@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 //unit tests for SolarCalc (math calculations)
-class testSolarCalc {
+class TestSolarCalc {
     //tests that it calculates energy produced over time
     @Test
     fun testEnergyOverTime() {
@@ -29,7 +29,7 @@ class testSolarCalc {
         val tCell = 35.0         // actual panel temperature (warmer than STC)
 
         //Act
-        val efficiency = SolarCalc.n_panel(nSTC, y, tCell)
+        val efficiency = SolarCalc.nPanel(nSTC, y, tCell)
 
         //Assert
         assertEquals(0.192, efficiency, 0.0001)
@@ -45,7 +45,7 @@ class testSolarCalc {
         val gReflected = 20.0                   //ground-reflected sunlight
 
         //Act
-        val totalGi = SolarCalc.Gi(theta, gBeam, gDiffuse, gReflected)
+        val totalGi = SolarCalc.gi(theta, gBeam, gDiffuse, gReflected)
 
         //Assert
         assertEquals(813.0, totalGi, 1.0)

@@ -4,14 +4,11 @@ package no.uio.ifi.in2000.team5.ui.mapbox
 
 import android.util.Log
 import android.widget.Toast
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mapbox.geojson.Geometry
 import com.mapbox.geojson.Point
 import com.mapbox.geojson.Polygon
@@ -59,7 +56,7 @@ fun MapWithPolygonClick2(
                         ) { feature, _ ->
                             // Convert feature to Roof
                             val roof = makeRoofFromProps(feature.properties, feature.geometry)
-                            val wasSelected = selectedRoofIds.contains(roof.fid)
+                            selectedRoofIds.contains(roof.fid)
                             // send error message if no panels fit an returns
                             if(roof.panelMaxCount == 0) {
                                 Toast.makeText(context, "Ikke plass til solcellepaneler på dette taket", Toast.LENGTH_SHORT).show()
