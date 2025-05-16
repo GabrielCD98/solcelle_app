@@ -1,14 +1,14 @@
 package no.uio.ifi.in2000.team5
 
 import kotlinx.coroutines.runBlocking
-import no.uio.ifi.in2000.team5.data.remote.PvgisApi
+import no.uio.ifi.in2000.team5.data.remote.PVGISRepo
 import org.json.JSONObject
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 //unit tests for PvgisApi
-class TestPvgisApi {
+class TestPVGISRepo {
 
     //tests that the API throws an exception when given invalid latitude
     @Test
@@ -22,7 +22,7 @@ class TestPvgisApi {
         //Act & Assert
         assertThrows(Exception::class.java) {
             runBlocking {
-                PvgisApi.fetchSolarData(lat, lon, startYear, endYear)
+                PVGISRepo.fetchSolarData(lat, lon, startYear, endYear)
             }
         }
     }
@@ -38,7 +38,7 @@ class TestPvgisApi {
         //Act & Assert
         assertThrows(Exception::class.java) {
             runBlocking {
-                PvgisApi.fetchSolarData(lat, lon, startYear, endYear)
+                PVGISRepo.fetchSolarData(lat, lon, startYear, endYear)
             }
         }
     }
@@ -55,7 +55,7 @@ class TestPvgisApi {
         //Act & Assert
         assertThrows(Exception::class.java) {
             runBlocking {
-                PvgisApi.fetchSolarData(lat, lon, startYear, endYear)
+                PVGISRepo.fetchSolarData(lat, lon, startYear, endYear)
             }
         }
     }
@@ -72,7 +72,7 @@ class TestPvgisApi {
         try {
             //Act
             val json: JSONObject = runBlocking {
-                PvgisApi.fetchSolarData(lat, lon, startYear, endYear)
+                PVGISRepo.fetchSolarData(lat, lon, startYear, endYear)
             }
 
             //Assert
