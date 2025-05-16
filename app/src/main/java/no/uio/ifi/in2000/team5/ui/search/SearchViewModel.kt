@@ -1,9 +1,8 @@
 package no.uio.ifi.in2000.team5.ui.search
 
+
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mapbox.geojson.Point
@@ -17,8 +16,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-// ViewModel for handling address search and suggestions using Mapbox Address Autofill API.
+
 class SearchViewModel : ViewModel() {
+
+
     private val addressAutofill = AddressAutofill.create(locationProvider = null)
 
     // contains suggestion objects given from the address autofill
@@ -57,7 +58,6 @@ class SearchViewModel : ViewModel() {
             }
         }
     }
-
     // when a suggestion(address) is selected a LocationInfo object is created and saved in the viewModel
     // then its passed to the map screen to navigate to the right address
     fun onSuggestionSelect(suggestion: AddressAutofillSuggestion) {
@@ -78,16 +78,15 @@ class SearchViewModel : ViewModel() {
     }
 
 }
-
 // creates locationInfo
 fun AddressAutofillSuggestion.toLocationInfo(p: Point): LocationInfo {
-    // Street + house number
+    // 1) Street + house number
     val addressName = this.name
 
-    val latitude = p.latitude()
+    val latitude  = p.latitude()
     val longitude = p.longitude()
 
-    // formattedAddress is like "Kirkeveien 81, 0361 Oslo, Norge"
+    // 3) formattedAddress is like "Kirkeveien 81, 0361 Oslo, Norge"
     //    split on commas and pick the 2nd segment
     val parts = this.formattedAddress
         .split(",")
@@ -95,15 +94,16 @@ fun AddressAutofillSuggestion.toLocationInfo(p: Point): LocationInfo {
     Log.d("TAG", "parts: $parts")
     val postalCity = parts.getOrNull(1) ?: ""
 
-    // Split "0361 Oslo" into ["0361","Oslo"]
+    // 4) Split "0361 Oslo" into ["0361","Oslo"]
     val postalCode = postalCity.substringBefore(" ", missingDelimiterValue = "")
-    val city = postalCity.substringAfter(" ", missingDelimiterValue = "")
+    val city       = postalCity.substringAfter(" ", missingDelimiterValue = "")
 
     return LocationInfo(
         addressName = addressName,
-        latitude = latitude,
-        longitude = longitude,
-        city = city,
-        postalCode = postalCode
+        latitude    = latitude,
+        longitude   = longitude,
+        city        = city,
+        postalCode  = postalCode
     )
 }
+

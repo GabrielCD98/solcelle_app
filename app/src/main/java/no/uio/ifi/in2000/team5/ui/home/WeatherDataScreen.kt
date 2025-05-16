@@ -1,36 +1,48 @@
 package no.uio.ifi.in2000.team5.ui.home
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion.Black
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.modifier.modifierLocalConsumer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import no.uio.ifi.in2000.team5.ui.frost.WeatherCard
 import no.uio.ifi.in2000.team5.ui.search.BackgroundImage
 
-// This file is used to display the weather data screen in the app
 fun monthMap(): Map<String, String> {
     return mapOf(
         "01" to "Jan",
@@ -44,11 +56,9 @@ fun monthMap(): Map<String, String> {
         "09" to "Sept",
         "10" to "Okt",
         "11" to "Nov",
-        "12" to "Des"
-    )
+        "12" to "Des")
 }
 
-// This function is used to display the weather data screen in the app
 @Composable
 fun WeatherDataScreen(
     frostModel: FrostViewModel,
@@ -57,20 +67,20 @@ fun WeatherDataScreen(
     val frostUiState by frostModel.uiState.collectAsState()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Full-screen background
+        // 1) Full-screen background
         BackgroundImage()
 
-        // Transparent Scaffold laid on top of it
+        // 2) Transparent Scaffold laid on top of it
         Scaffold(
-            modifier = Modifier.fillMaxSize(),
+            modifier       = Modifier.fillMaxSize(),
             containerColor = Color.Transparent,
-            bottomBar = {
+            bottomBar      = {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(90.dp),
                     horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.Top
+                    verticalAlignment     = Alignment.Top
                 ) {
                     Button(
                         onClick = {
@@ -80,10 +90,10 @@ fun WeatherDataScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(40.dp),
-                        shape = RoundedCornerShape(12.dp),
+                        shape  = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.Black.copy(alpha = 0.7f),
-                            contentColor = Color.White
+                            contentColor   = Color.White
                         )
                     ) {
                         Text("Tilbake")
@@ -91,7 +101,7 @@ fun WeatherDataScreen(
                 }
             }
         ) { innerPadding ->
-            //Scrollable content over the background
+            // 3) Scrollable content over the background
             Column(
                 modifier = Modifier
                     .padding(innerPadding)          // keep above bottom bar
@@ -101,7 +111,7 @@ fun WeatherDataScreen(
                 Spacer(Modifier.height(16.dp))
 
                 Text(
-                    text = "Værdata",
+                    text  = "Værdata",
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -109,7 +119,7 @@ fun WeatherDataScreen(
                 Spacer(Modifier.height(24.dp))
 
                 Text(
-                    text = "Gjennomsnittsdata",
+                    text  = "Gjennomsnittsdata",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -118,15 +128,15 @@ fun WeatherDataScreen(
 
                 // Your table of monthly data
                 Table(
-                    temp = frostUiState.meanTemps,
+                    temp  = frostUiState.meanTemps,
                     cloud = frostUiState.meanCloud,
-                    snow = frostUiState.meanSnow
+                    snow  = frostUiState.meanSnow
                 )
 
                 Spacer(Modifier.height(24.dp))
 
                 Text(
-                    text = "Værvarsel",
+                    text  = "Værvarsel",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )

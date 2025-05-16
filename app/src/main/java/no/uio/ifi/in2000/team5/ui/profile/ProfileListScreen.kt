@@ -11,17 +11,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,11 +19,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,7 +38,6 @@ import no.uio.ifi.in2000.team5.R
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
 
-// This file is used to display the list of profiles in the app
 @SuppressLint("UnusedBoxWithConstraintsScope", "MutableCollectionMutableState")
 @Composable
 fun ProfileListScreen(navController: NavController) {
@@ -62,7 +47,7 @@ fun ProfileListScreen(navController: NavController) {
     val verticalPaddingButton = 8.dp
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Background photo as blur source
+        // 1) Bakgrunnsbilde som blur‐kilde
         Image(
             painter = painterResource(R.drawable.background_search_address),
             contentDescription = null,
@@ -72,20 +57,20 @@ fun ProfileListScreen(navController: NavController) {
                 .haze(
                     state = hazeState,
                     style = HazeStyle(
-                        tint = Color.Transparent,      // no colored scim over the image
+                        tint = Color.Transparent,      // ingen farget “scrim” over innholdet
                         blurRadius = 20.dp,
                         noiseFactor = 0.05f
                     )
                 )
         )
 
-        // Overlay‐container
+        // 2) Overlay‐container
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            // Profile‐list
+            // 2a) Profil‐liste
             LazyColumn(
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -102,8 +87,7 @@ fun ProfileListScreen(navController: NavController) {
                             if (removed) {
                                 profiles = ProfilesRepository.loadProfiles(context)
                             } else {
-                                Toast.makeText(context, "Kunne ikke slette", Toast.LENGTH_SHORT)
-                                    .show()
+                                Toast.makeText(context, "Kunne ikke slette", Toast.LENGTH_SHORT).show()
                             }
                         },
                         onClick = {
@@ -118,7 +102,7 @@ fun ProfileListScreen(navController: NavController) {
                 }
             }
 
-            // Backspace button
+            // 2b) Tilbake-knapp
             Button(
                 onClick = { navController.navigate("SearchScreenAddress") },
                 modifier = Modifier
@@ -139,7 +123,6 @@ fun ProfileListScreen(navController: NavController) {
     }
 }
 
-// This function is used to display each profile item with animation
 @Composable
 private fun AnimatedProfileItem(
     profile: Profile,
@@ -169,7 +152,6 @@ private fun AnimatedProfileItem(
     }
 }
 
-// This function is used to display each profile item
 @Composable
 private fun ProfileItem(
     profile: Profile,

@@ -1,8 +1,9 @@
 package no.uio.ifi.in2000.team5.data.repository
 
 import android.util.Log
-import no.uio.ifi.in2000.team5.data.remote.LocationForecastApi
-import no.uio.ifi.in2000.team5.model.locationForecastResponse.HourlyForecast
+import no.uio.ifi.in2000.team5.data.Remote.LocationForecastApi
+import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecast
+
 
 //Repository for fetching hourly weather data (cloud cover + temperature).
 object LocationForecastRepository {
@@ -10,7 +11,7 @@ object LocationForecastRepository {
 
 
     //Fetched ${list.size} hourly entries from LocationForecastApi
-    fun getHourlyForecast(
+    suspend fun getHourlyForecast(
         lat: Double,
         lon: Double
     ): List<HourlyForecast> {

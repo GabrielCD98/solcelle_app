@@ -1,14 +1,15 @@
 package no.uio.ifi.in2000.team5
 
-//import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
-
 import kotlinx.coroutines.runBlocking
-import no.uio.ifi.in2000.team5.data.avarages.WeatherData
 import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
-import org.junit.Assert.assertTrue
-import org.junit.Ignore
+//import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
+import no.uio.ifi.in2000.team5.data.avarages.WeatherData
+
 import org.junit.Test
+
+import org.junit.Assert.*
+import org.junit.Ignore
 
 /**
  * Example local unit test, which will execute on the development machine (host).
@@ -20,13 +21,12 @@ class TestAPICall {
     @Test
     fun api_test() {
         val repo = FrostRepo(FrostDataSource())
-        runBlocking {
+        runBlocking{
             val results: List<WeatherData>? = repo.getMeanTemp("oslo")
-            results?.forEach { result -> println(result) }
-            assertTrue(results != null)
+            results?.forEach {result -> println(result) }
+            assertTrue(results!=null)
         }
     }
-
     @Test
     fun api_cloud_test() {
         val repo = FrostRepo(FrostDataSource())
@@ -36,7 +36,6 @@ class TestAPICall {
             assertTrue(results != null)
         }
     }
-
     @Test
     fun api_snow_test() {
         val repo = FrostRepo(FrostDataSource())

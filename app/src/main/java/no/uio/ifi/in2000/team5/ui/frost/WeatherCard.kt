@@ -13,10 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import no.uio.ifi.in2000.team5.model.frostLocation.TSeries
+import no.uio.ifi.in2000.team5.model.FrostLocation.TSeries
 import kotlin.math.roundToInt
 
-//this file is used to display the weather card in the frost screen
+
 @Composable
 fun WeatherCard(tSeries: TSeries) {
     Card(
@@ -26,7 +26,7 @@ fun WeatherCard(tSeries: TSeries) {
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.Black.copy(alpha = 0.6f),
-            contentColor = Color.White
+            contentColor   = Color.White
         )
     ) {
         Column(

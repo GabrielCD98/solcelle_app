@@ -1,7 +1,7 @@
-package no.uio.ifi.in2000.team5.data.remote
+package no.uio.ifi.in2000.team5.data.Remote
 
 import android.util.Log
-import no.uio.ifi.in2000.team5.model.locationForecastResponse.HourlyForecast
+import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecast
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -11,8 +11,10 @@ object LocationForecastApi {
     private const val BASE_URL = "https://in2000.api.met.no/weatherapi/locationforecast/2.0/compact"
     private val client = OkHttpClient()
 
-    //Fetches hour-by-hour forecast and maps JSON directly to HourlyForecast
-    fun fetchHourlyForecast(lat: Double, lon: Double): List<HourlyForecast> {
+    /**
+     * Fetches hour-by-hour forecast and maps JSON directly to HourlyForecast
+     */
+    suspend fun fetchHourlyForecast(lat: Double, lon: Double): List<HourlyForecast> {
         val url = "$BASE_URL?lat=$lat&lon=$lon"
         val request = Request.Builder()
             .url(url)
@@ -21,16 +23,16 @@ object LocationForecastApi {
 
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                throw Exception("MET-API failed: HTTP ${response.code}")
+                throw Exception("MET-API feilet: HTTP ${response.code}")
             }
             val body = response.body?.string()
-                ?: throw Exception("Empty response from MET-API")
+                ?: throw Exception("Tom respons fra MET-API")
 
-            // Parse properties → timeSeries-array
+            // Parse properties → timeseries-array
             val root = JSONObject(body)
             val timeseries = root
                 .getJSONObject("properties")
-                .getJSONArray("timeSeries")
+                .getJSONArray("timeseries")
 
             val list = mutableListOf<HourlyForecast>()
             for (i in 0 until timeseries.length()) {
@@ -42,7 +44,7 @@ object LocationForecastApi {
                     .getJSONObject("details")
 
                 val cloud = details.optDouble("cloud_area_fraction", Double.NaN)
-                val temp = details.optDouble("air_temperature", Double.NaN)
+                val temp  = details.optDouble("air_temperature", Double.NaN)
 
                 list += HourlyForecast(time, cloud, temp)
             }

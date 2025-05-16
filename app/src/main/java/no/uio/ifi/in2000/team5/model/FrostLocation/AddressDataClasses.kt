@@ -1,7 +1,9 @@
-package no.uio.ifi.in2000.team5.model.frostLocation
+package no.uio.ifi.in2000.team5.model.FrostLocation
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import no.uio.ifi.in2000.team5.model.location.AddressLocation
+import no.uio.ifi.in2000.team5.model.sun.SunPosition
 
 @Serializable
 data class AddressFrostResponse(
@@ -10,8 +12,8 @@ data class AddressFrostResponse(
 
 @Serializable
 data class Data(
-    val tsType: String,
-    val tSeries: List<TSeries>
+    val tstype: String,
+    val tseries: List<TSeries>
 )
 
 @Serializable
@@ -30,16 +32,16 @@ data class Header(
 @Serializable
 data class Id(
     val level: Int,
-    val parameterID: Int,
+    val parameterid: Int,
     val sensor: Int,
-    val stationID: Int
+    val stationid: Int
 )
 
 @Serializable
 data class Extra(
     val element: Element,
     val station: Station,
-    val timeSeries: TimeSeries
+    val timeseries: TimeSeries
 )
 
 @Serializable
@@ -53,7 +55,7 @@ data class Element(
 @Serializable
 data class Station(
     val location: List<Location>,
-    val shortname: String? = null
+    val shortname: String?=null
 )
 
 @Serializable
@@ -74,8 +76,8 @@ data class LocationValue(
 data class TimeSeries(
     val geometry: Geometry? = null,
     val quality: Quality,
-    val timeOffset: String,
-    val timeResolution: String? = null
+    val timeoffset: String,
+    val timeresolution: String? = null
 )
 
 @Serializable
@@ -85,7 +87,7 @@ data class Geometry(
 
 @Serializable
 data class Level(
-    val unit: String? = null,
+    val unit:String? =null,
     val value: String
 )
 
@@ -107,7 +109,6 @@ data class Available(
     val from: String,
     val to: String? = null
 )
-
 @Serializable
 data class Observation(
     val time: String,
@@ -116,7 +117,26 @@ data class Observation(
 
 @Serializable
 data class Body(
-    val qualityCode: String,
+    val qualitycode: String,
     val value: String
 )
 
+/*
+@Serializable
+data class Observation(
+    val time: String,
+    val value: Double? = null
+)
+*/
+
+@Serializable
+data class SunTSeries(
+    val time: String,
+    val properties: SunProperties
+)
+
+@Serializable
+data class SunProperties(
+    val solarnoon: SunPosition? = null,
+    val solarmidnight: SunPosition? = null
+)
