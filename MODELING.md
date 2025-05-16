@@ -708,23 +708,23 @@ flowchart TD
 ## Use Case Diagram
 ### Use Case Diagram for "Sjekker hvor mye strøm man kan spare i måneden"
 #### Tekstlig bekrivelse av use case
-##### Navn: Sjekker hvor mye strøm man kan spare i måneden
-##### Primæraktør: Bruker (huseier)
-##### Sekundæraktør: Mapbox, HvaKosterStrømmen, PVGIS, MET-proxy, Frost, GeoCode
-##### Prebetingelser: Appen er installert og brukeren har tilgang til internett.
-##### Postbetingelser: Brukeren får en beregning på estimerte besparelser per månded.
-
-##### Hovedflyt:
-##### 1. Brukeren åpner appen
-##### 2. Brukeren skriver inn sin adresse i søkefeltet
-##### 3. Brukeren trykker på "finn bolig"
-##### 4. Brukeren velger takflate(r) på kartet
-##### 5. Brukeren trykker på panel-knappen
-##### 6. Brukeren skriver profilnavn
-##### 7. Brukeren trykker på "lagre profil"
-##### 8. Brukeren trykker "til profiler"
-##### 9. Brukeren trykker på "vis bolig" på profilen sin
-##### 10. Systemet viser beregnet sum/ mnd til brukeren
+###### Navn: Sjekker hvor mye strøm man kan spare i måneden
+###### Primæraktør: Bruker (huseier)
+###### Sekundæraktør: Mapbox, HvaKosterStrømmen, PVGIS, MET-proxy, Frost, GeoCode
+###### Prebetingelser: Appen er installert og brukeren har tilgang til internett.
+###### Postbetingelser: Brukeren får en beregning på estimerte besparelser per månded.
+######
+###### Hovedflyt:
+###### 1. Brukeren åpner appen
+###### 2. Brukeren skriver inn sin adresse i søkefeltet
+###### 3. Brukeren trykker på "finn bolig"
+###### 4. Brukeren velger takflate(r) på kartet
+###### 5. Brukeren trykker på panel-knappen
+###### 6. Brukeren skriver profilnavn
+###### 7. Brukeren trykker på "lagre profil"
+###### 8. Brukeren trykker "til profiler"
+###### 9. Brukeren trykker på "vis bolig" på profilen sin
+###### 10. Systemet viser beregnet sum/ mnd til brukeren
 
 <picture>
   <!-- Dersom brukeren er i mørk modus: -->
