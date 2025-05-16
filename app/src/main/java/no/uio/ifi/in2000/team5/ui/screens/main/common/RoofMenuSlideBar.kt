@@ -47,6 +47,7 @@ fun RoofMenuSlideBar(
     // Local slider position, starts from parent-controlled panelCount
     var internalCount by rememberSaveable(roof.fid.toString()) { mutableStateOf(panelCount) }
 
+
     Column(
         modifier
             .fillMaxWidth()
@@ -61,9 +62,6 @@ fun RoofMenuSlideBar(
             verticalAlignment     = Alignment.CenterVertically
         ) {
             Text("  Takflate #${roof.fid}", color = Color.White)
-            if (isSelected) {
-                Icon(Icons.Default.Check, contentDescription = null, tint = Color.Green)
-            }
         }
 
         if (isSelected) {
