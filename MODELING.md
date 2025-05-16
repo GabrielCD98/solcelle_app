@@ -738,8 +738,6 @@ flowchart TD
 10. Systemet viser beregnet sum/ mnd til brukeren
 
 <br>
-<br>
-<br>
 
 4.1 Bruker av-velger takflate(r) og returnerer til steg 5
 
