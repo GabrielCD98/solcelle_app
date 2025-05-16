@@ -17,7 +17,7 @@ class SavingsRepository(
 
         // Compute the average price (NOK/kWh)
         val avgPrice = if (entries.isNotEmpty()) {
-            entries.map { it.NOK_per_kWh }.average()
+            entries.map { it.kWhNOK }.average()
         } else {
             // Fallback if API call fails
             throw IllegalStateException("Could not get average price for $place")

@@ -14,11 +14,11 @@ class EnergyDataRepo {
         val prices: List<EnergyPriceEntry> = src.fetchPrices(place) ?: return emptyList()
         Log.d("EnergyRepo", "Prices: $prices")
         return prices.map { entry ->
-            val limit = entry.NOK_per_kWh - 0.75
+            val limit = entry.kWhNOK - 0.75
             val calculatedPrice = if (limit <= 0) {
-                entry.NOK_per_kWh
+                entry.kWhNOK
             } else {
-                val rest = entry.NOK_per_kWh - ((limit * 90) / 100)
+                val rest = entry.kWhNOK - ((limit * 90) / 100)
                 rest
             }
             // Northern Norway does not have VAT
