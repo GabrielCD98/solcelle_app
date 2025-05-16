@@ -31,20 +31,40 @@ fun Table(
 
     Card(
         modifier = Modifier
-            .fillMaxWidth().
-            padding(16.dp),
+            .fillMaxWidth()
+            .padding(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.Black.copy(alpha = 0.5f),
-            contentColor   = Color.White
+            contentColor = Color.White
         )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
 
             Row(modifier = Modifier.fillMaxWidth()) {
-                Text("Måned", fontWeight = FontWeight.Bold, color = Color.White,modifier = Modifier.weight(1f))
-                Text("Temp (°C)", fontWeight = FontWeight.Bold,color = Color.White, modifier = Modifier.weight(1f))
-                Text("Skydekke", fontWeight = FontWeight.Bold, color = Color.White,modifier = Modifier.weight(1f))
-                Text("Snø (cm.)", fontWeight = FontWeight.Bold, color = Color.White,modifier = Modifier.weight(1f))
+                Text(
+                    "Måned",
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "Temp (°C)",
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "Skydekke",
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "Snø (cm.)",
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -58,9 +78,18 @@ fun Table(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(monthName, modifier = Modifier.weight(1f))
-                        Text("${temp.getOrNull(index)?.sum?.toInt() ?: "-"}", modifier = Modifier.weight(1f))
-                        Text("${cloud.getOrNull(index)?.sum?.toInt() ?: "-"}", modifier = Modifier.weight(1f))
-                        Text("${snow.getOrNull(index)?.sum?.toInt() ?: "-"}", modifier = Modifier.weight(1f))
+                        Text(
+                            "${temp.getOrNull(index)?.sum?.toInt() ?: "-"}",
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            "${cloud.getOrNull(index)?.sum?.toInt() ?: "-"}",
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            "${snow.getOrNull(index)?.sum?.toInt() ?: "-"}",
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
             } else {
@@ -73,9 +102,11 @@ fun Table(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-                    CircularProgressIndicator(Modifier.padding(16.dp).semantics {
-                        contentDescription = "Laster gjennomsnittsdata"
-                    })
+                    CircularProgressIndicator(Modifier
+                        .padding(16.dp)
+                        .semantics {
+                            contentDescription = "Laster gjennomsnittsdata"
+                        })
                     Spacer(modifier = Modifier.weight(1f))
                 }
             }
