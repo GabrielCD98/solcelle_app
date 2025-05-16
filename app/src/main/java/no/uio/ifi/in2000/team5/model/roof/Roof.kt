@@ -11,11 +11,11 @@ data class Roof(
     val panelCount: Int, // number of panels selected on the roof
     val panelMaxCount: Int, // max number of panels that fit the roof
 
-    /** helning i radianer */
+    //slope in radians
     val slopeRad: Double,
-    /** azimut i radianer */
+    //azimuth in radians
     val azimuthRad: Double,
-    /** normalvektor for takplanet */
+    //normal vector for roof plane
     val normalX: Double,
     val normalY: Double,
     val normalZ: Double,
