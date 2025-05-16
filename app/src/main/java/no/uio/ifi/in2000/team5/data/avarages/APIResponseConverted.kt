@@ -1,14 +1,8 @@
 package no.uio.ifi.in2000.team5.data.avarages
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import no.uio.ifi.in2000.team5.model.FrostLocation.AddressFrostResponse
 import java.time.LocalDate
 
-
-
-
-@RequiresApi(Build.VERSION_CODES.O)
 fun mapFrostResponseToWeatherData(response: AddressFrostResponse, type: String): List<WeatherData> {
     // Map to hold month (as integer 1-12) -> list of processed observation values
     val monthlyValues = mutableMapOf<Int, MutableList<Double>>()
