@@ -90,7 +90,6 @@ class MainActivity : ComponentActivity() {
                             MainScreenWithMap(
                                 frostViewModel       = frostModel,
                                 roofViewModel        = viewModel(),            // Composable-nivået
-                                calculationViewModel = dataViewModel,
                                 navController        = navController,
                                 city                 = city,
                                 lng                  = lng,
@@ -125,7 +124,6 @@ class MainActivity : ComponentActivity() {
                             MainScreenWithMap(
                                 frostViewModel       = frostModel,
                                 roofViewModel        = vm,
-                                calculationViewModel = dataViewModel,
                                 navController        = navController,
                                 city                 = city,
                                 lng                  = lng,

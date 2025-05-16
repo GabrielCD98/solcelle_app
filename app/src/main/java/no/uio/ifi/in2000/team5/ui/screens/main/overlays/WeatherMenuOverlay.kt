@@ -14,20 +14,16 @@ import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
-import androidx.navigation.NavHost
 import no.uio.ifi.in2000.team5.ui.frost.ExpandableCard
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import no.uio.ifi.in2000.team5.ui.frost.WeatherCard
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WeatherMenuOverlay(
-    frostViewModel:       FrostViewModel           = viewModel(),
-    loc:                  String,
-    onDismiss:            () -> Unit,
-    navController:        NavController,
-    modifier:             Modifier                 = Modifier
+    modifier: Modifier = Modifier,
+    loc: String,
+    onDismiss: () -> Unit,
+    frostViewModel: FrostViewModel = viewModel()
 ) {
     val uiState     by frostViewModel.uiState.collectAsState()
     val weatherData = uiState.data

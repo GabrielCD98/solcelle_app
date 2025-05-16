@@ -27,7 +27,6 @@ import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import androidx.compose.ui.graphics.Color
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
 import no.uio.ifi.in2000.team5.ui.screens.SegmentedBottomBar
-import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 import no.uio.ifi.in2000.team5.ui.screens.main.overlays.WeatherMenuOverlay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -36,9 +35,6 @@ import no.uio.ifi.in2000.team5.ui.guide.SuitabilityLegend
 import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick2
 import no.uio.ifi.in2000.team5.ui.search.InfoButton
 
-enum class Segment { ROOF, PANEL, SAVINGS, WEATHER }
-private val BottomBarHeight = 36.dp
-
 
 /**
  * Main screen displaying the map, bottom bar, and overlays.
@@ -46,11 +42,10 @@ private val BottomBarHeight = 36.dp
 
 @Composable
 fun MainScreenWithMap(
-    frostViewModel:       FrostViewModel        = viewModel(),
-    roofViewModel:        RoofViewModel         = viewModel(),
-    calculationViewModel: CalculationViewModel  = viewModel(),
-    navController:        NavController,
-    city:            String,
+    frostViewModel: FrostViewModel = viewModel(),
+    roofViewModel: RoofViewModel = viewModel(),
+    navController: NavController,
+    city: String,
     lng: Double,
     lat: Double
 ) {
@@ -64,7 +59,6 @@ fun MainScreenWithMap(
 
     // VM state
 //    val annualWh    by calculationViewModel.annualProductionWh
-    val selectedPanel by calculationViewModel.selectedPanel
 
     Box(Modifier.fillMaxSize()) {
         // 1) Map background
@@ -139,7 +133,7 @@ fun MainScreenWithMap(
             PanelMenuOverlay(
                 roofs               = roofViewModel.roofMap.values.toList(),
                 selectedRoofIds     = roofViewModel.roofMap.keys.toSet(),
-                onPanelTypeChange   = { type ->},
+                onPanelTypeChange   = { },
                 onCountChange       = { roof, count ->
                     roofViewModel.updatePanelCount(roof.fid, count)
                 },
@@ -149,19 +143,18 @@ fun MainScreenWithMap(
                 city = city,
                 modifier            = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = -98.dp)
+                    .offset(y = (-98).dp)
             )
         }
 
         if (showWeatherMenu) {
             WeatherMenuOverlay(
-                frostViewModel       = frostViewModel,
-                loc                   = city,
-                onDismiss            = { showWeatherMenu = false },
-                navController          = navController,
                 modifier              = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = -98.dp)
+                    .offset(y = (-98).dp),
+                loc                   = city,
+                onDismiss            = { showWeatherMenu = false },
+                frostViewModel       = frostViewModel
             )
         }
         if(showGuide) {
