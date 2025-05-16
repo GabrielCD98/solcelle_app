@@ -706,7 +706,7 @@ flowchart TD
 ```
 
 ## Use Case Diagram
-### Use Case Diagram for "Sjekekr hvor mye strøm man kan spare i måneden"
+### Use Case Diagram for "Sjekker hvor mye strøm man kan spare i måneden"
 
 <picture>
   <!-- Dersom brukeren er i mørk modus: -->
