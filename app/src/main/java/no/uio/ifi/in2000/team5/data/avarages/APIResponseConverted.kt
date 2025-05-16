@@ -20,10 +20,12 @@ fun mapFrostResponseToWeatherData(response: AddressFrostResponse, type: String):
                         // If value is -3 or 9, skip it (return null)
                         if (rawValue == -3.0 || rawValue == 9.0) null else rawValue
                     }
+
                     "snow" -> {
                         // Convert -1 value to 0 (for snow, -1 means no snow)
                         if (rawValue == -1.0) 0.0 else rawValue
                     }
+
                     else -> rawValue // For "temp" or any other types, leave the value unchanged.
                 }
                 if (processedValue != null) {
