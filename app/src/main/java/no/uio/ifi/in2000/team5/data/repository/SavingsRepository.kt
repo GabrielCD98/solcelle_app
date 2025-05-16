@@ -3,7 +3,6 @@ package no.uio.ifi.in2000.team5.data.repository
 import no.uio.ifi.in2000.team5.data.prices.PriceDataSource
 import no.uio.ifi.in2000.team5.model.savings.Savings
 
-
 class SavingsRepository(
     private val priceDataSource: PriceDataSource = PriceDataSource()
 ) {
