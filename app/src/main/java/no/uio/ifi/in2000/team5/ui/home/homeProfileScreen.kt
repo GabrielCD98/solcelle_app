@@ -407,7 +407,7 @@ fun HomeProfileScreen(
     val annualSavedText = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.annualSavings)} kr/år"
 
     HomeProfileScreenContent(
-        nextHourValue = nextHour?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data"
+        nextHourValue = nextHour?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
         restOfDayValue = restOfDay?.let { "%.2f Wh".format(it) } ?: "Henter data",
         tomorrowValue = tomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
         dayAfterTomorrowValue = dayAfterTomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
