@@ -51,6 +51,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.room.util.wrapMappedColumns
 import no.uio.ifi.in2000.team5.ui.guide.GuideMap
 import no.uio.ifi.in2000.team5.ui.guide.GuideScreen
+import no.uio.ifi.in2000.team5.ui.guide.SuitabilityLegend
 import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick2
 import no.uio.ifi.in2000.team5.ui.search.InfoButton
 
@@ -88,6 +89,14 @@ fun MainScreenWithMap(
         // 1) Map background
         MapWithPolygonClick2(lng, lat, selectedRoofIds = roofViewModel.roofMap.keys,
             onRoofClicked = roofViewModel::toggleRoof)
+
+
+        SuitabilityLegend(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(16.dp)
+        )
 
         IconButton(
             onClick = {
