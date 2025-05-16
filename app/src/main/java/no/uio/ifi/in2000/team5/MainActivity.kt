@@ -149,10 +149,8 @@ class MainActivity : ComponentActivity() {
                             val profileCity = backStackEntry.arguments!!.getString("profileCity")!!
                             HomeProfileScreen(
                                 profileName   = profileName,
-                                profileCity   = profileCity,
                                 dataViewModel = dataViewModel,
                                 savingsViewModel = savingsViedModel,
-                                onMenuClick   = { /* … */ },
                                 onSettingsClick= { /* … */ },
                                 onWeatherClick = {
                                     frostModel.setLoc(profileCity)

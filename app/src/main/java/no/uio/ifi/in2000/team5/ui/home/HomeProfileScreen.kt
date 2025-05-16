@@ -1,6 +1,16 @@
 package no.uio.ifi.in2000.team5.ui.home
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -13,8 +23,31 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,15 +56,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team5.ui.SavingsViewModel
-import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 import no.uio.ifi.in2000.team5.ui.calculation.LoadOption
-import androidx.compose.material3.CircularProgressIndicator
+import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 
-
+//this file is used to display the home screen for the profile
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-
 fun HomeProfileScreenContent(
     nextHourValue: String,
     restOfDayValue: String,
@@ -42,11 +73,10 @@ fun HomeProfileScreenContent(
     roofOptions: List<String>,
     selectedRoof: String,
     onRoofSelected: (String) -> Unit,
-    // Områdekode
+    // Area code
     areaOptions: List<String>,
     selectedArea: String,
     onAreaSelected: (String) -> Unit,
-    onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
@@ -55,7 +85,7 @@ fun HomeProfileScreenContent(
     savedAnnually: String,
     loadDurations: List<Pair<LoadOption, Double>>,
 
-) {
+    ) {
     Scaffold(
 
         bottomBar = {
@@ -210,7 +240,7 @@ fun HomeProfileScreenContent(
             }
             Spacer(Modifier.height(24.dp))
 
-            // Dropdown for takflate
+            // Dropdown for roof selection
             var roofExpanded by remember { mutableStateOf(false) }
             ExposedDropdownMenuBox(
                 expanded = roofExpanded,
@@ -234,7 +264,9 @@ fun HomeProfileScreenContent(
                         disabledIndicatorColor = Color.Transparent
                     ),
                     textStyle = TextStyle(color = Color.Black),
-                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth()
                 )
                 ExposedDropdownMenu(
                     expanded = roofExpanded,
@@ -275,7 +307,7 @@ fun HomeProfileScreenContent(
                     .fillMaxWidth()
                     .padding(start = 9.dp)
             ) {
-            TextField(
+                TextField(
                     value = selectedArea,
                     onValueChange = {},
                     readOnly = true,
@@ -290,7 +322,9 @@ fun HomeProfileScreenContent(
                         disabledIndicatorColor = Color.Transparent
                     ),
                     textStyle = TextStyle(color = Color.Black),
-                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth()
                 )
                 ExposedDropdownMenu(
                     expanded = areaExpanded,
@@ -323,16 +357,11 @@ fun HomeProfileScreenContent(
     }
 }
 
-
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeProfileScreen(
     profileName: String,
-    profileCity: String,
     dataViewModel: CalculationViewModel,
     savingsViewModel: SavingsViewModel,
-    onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
@@ -368,15 +397,27 @@ fun HomeProfileScreen(
     val totalWhAll = productions.sumOf { it.totalWh }
     val restOfDay = when (selectedRoof) {
         "Alle" -> dataViewModel.productionRestOfDay.value
-        else -> productions.find { "Tak ${it.roofId}" == selectedRoof }?.totalWh?.let { roofWh -> dataViewModel.productionRestOfDay.value?.times(roofWh / totalWhAll) }
+        else -> productions.find { "Tak ${it.roofId}" == selectedRoof }?.totalWh?.let { roofWh ->
+            dataViewModel.productionRestOfDay.value?.times(
+                roofWh / totalWhAll
+            )
+        }
     }
     val tomorrow = when (selectedRoof) {
         "Alle" -> dataViewModel.productionTomorrow.value
-        else -> productions.find { "Tak ${it.roofId}" == selectedRoof }?.totalWh?.let { roofWh -> dataViewModel.productionTomorrow.value?.times(roofWh / totalWhAll) }
+        else -> productions.find { "Tak ${it.roofId}" == selectedRoof }?.totalWh?.let { roofWh ->
+            dataViewModel.productionTomorrow.value?.times(
+                roofWh / totalWhAll
+            )
+        }
     }
     val dayAfterTomorrow = when (selectedRoof) {
         "Alle" -> dataViewModel.productionDayAfterTomorrow.value
-        else -> productions.find { "Tak ${it.roofId}" == selectedRoof }?.totalWh?.let { roofWh -> dataViewModel.productionDayAfterTomorrow.value?.times(roofWh / totalWhAll) }
+        else -> productions.find { "Tak ${it.roofId}" == selectedRoof }?.totalWh?.let { roofWh ->
+            dataViewModel.productionDayAfterTomorrow.value?.times(
+                roofWh / totalWhAll
+            )
+        }
     }
     val annualDailyWh = when (selectedRoof) {
         "Alle" -> dataViewModel.averageAnnualProduction.value
@@ -394,15 +435,16 @@ fun HomeProfileScreen(
         annualKwh?.let { savingsViewModel.computeSavings(selectedAreaCode, it) }
     }
 
-    val annualProductionText = annualKwh
+    annualKwh
         ?.let { "%.2f kWh".format(it) }
         ?: "Henter data"
 
 
-
     val savingsState by savingsViewModel.uiState.collectAsState()
-    val monthlySavedText = if (savingsState.isLoading) "Henter data" else "${"%.0f".format(savingsState.monthlySavings)} kr/mnd"
-    val annualSavedText = if (savingsState.isLoading) "Henter data" else "${"%.0f".format(savingsState.annualSavings)} kr/år"
+    val monthlySavedText =
+        if (savingsState.isLoading) "Henter data" else "${"%.0f".format(savingsState.monthlySavings)} kr/mnd"
+    val annualSavedText =
+        if (savingsState.isLoading) "Henter data" else "${"%.0f".format(savingsState.annualSavings)} kr/år"
 
 
 
@@ -410,20 +452,21 @@ fun HomeProfileScreen(
         nextHourValue = nextHour?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
         restOfDayValue = restOfDay?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
         tomorrowValue = tomorrow?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
-        dayAfterTomorrowValue = dayAfterTomorrow?.let { "%.2f Wh".format(it / 1000) } ?: "Henter data",
+        dayAfterTomorrowValue = dayAfterTomorrow?.let { "%.2f Wh".format(it / 1000) }
+            ?: "Henter data",
         annualValue = annualDailyWh?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
-        annualValueYear = annualDailyWh?.let { dailyWh -> "%.2f kWh".format(dailyWh * 365 / 1000.0) } ?: "Henter data",
+        annualValueYear = annualDailyWh?.let { dailyWh -> "%.2f kWh".format(dailyWh * 365 / 1000.0) }
+            ?: "Henter data",
         roofOptions = roofOptions,
         selectedRoof = selectedRoof,
         onRoofSelected = { selectedRoof = it },
         areaOptions = areaOptions,
         selectedArea = selectedAreaLabel,
         onAreaSelected = { selectedAreaLabel = it },
-        onMenuClick = onMenuClick,
         onSettingsClick = onSettingsClick,
         onWeatherClick = onWeatherClick,
-        onNewSearchClick = onNewSearchClick,
         onHomeClick = onHomeClick,
+        onNewSearchClick = onNewSearchClick,
         monthlySaved = monthlySavedText,
         savedAnnually = annualSavedText,
         loadDurations = loadDurations
@@ -471,6 +514,7 @@ private fun EnergyCard(
         }
     }
 }
+
 @Composable
 fun ProductionLineWithLoading(
     label: String,
@@ -519,9 +563,18 @@ fun ProductionCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(24.dp), tint = Color.Black)
+                Icon(
+                    Icons.Default.CalendarToday,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = Color.Black
+                )
                 Spacer(Modifier.width(8.dp))
-                Text("Forventet produksjon", style = MaterialTheme.typography.bodyMedium, color = Color.Black)
+                Text(
+                    "Forventet produksjon",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Black
+                )
             }
             ProductionLineWithLoading("Neste time", nextHourProduction)
             ProductionLineWithLoading("Resten av dagen", restOfDay)
@@ -531,7 +584,6 @@ fun ProductionCard(
         }
     }
 }
-
 
 
 @Composable
@@ -552,7 +604,7 @@ fun EconomyCard(
         Column(
             modifier = Modifier.padding(25.dp),
 
-        ) {
+            ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Default.AttachMoney,
@@ -568,7 +620,11 @@ fun EconomyCard(
                 )
             }
             Spacer(Modifier.height(8.dp))
-            ProductionLineWithLoading("Månedlig sparing", monthlySaved, loadingToken = "Henter data")
+            ProductionLineWithLoading(
+                "Månedlig sparing",
+                monthlySaved,
+                loadingToken = "Henter data"
+            )
             Spacer(Modifier.height(8.dp))
             ProductionLineWithLoading("Årlig sparing", savedAnnually, loadingToken = "Henter data")
             Spacer(Modifier.height(8.dp))
@@ -652,38 +708,36 @@ fun EconomyCard(
 }
 
 
-
 @Preview(showBackground = true)
 @Composable
 fun HomeProfileScreenPreview() {
     val sampleLoads = listOf(
-        LoadOption("LED-lys", 10)      to 2000.0,
-        LoadOption("Kjøleskap", 100)   to 200.0,
-        LoadOption("Mobil­lading", 10)  to 2000.0,
-        LoadOption("Laptop", 60)       to 333.0
+        LoadOption("LED-lys", 10) to 2000.0,
+        LoadOption("Kjøleskap", 100) to 200.0,
+        LoadOption("Mobil­lading", 10) to 2000.0,
+        LoadOption("Laptop", 60) to 333.0
     )
     Team5_solcellerTheme {
         HomeProfileScreenContent(
-            nextHourValue      = "12.34 Wh",
-            restOfDayValue     = "8.50 Wh",
-            tomorrowValue      = "2344.00 Wh",
+            nextHourValue = "12.34 Wh",
+            restOfDayValue = "8.50 Wh",
+            tomorrowValue = "2344.00 Wh",
             dayAfterTomorrowValue = "800.00 Wh",
-            annualValue        = "3200.00 Wh",
-            annualValueYear          = "3 102.50 kWh",
-            roofOptions        = listOf("Alle", "Tak 1", "Tak 2"),
-            selectedRoof       = "Alle",
-            onRoofSelected     = {},
+            annualValue = "3200.00 Wh",
+            annualValueYear = "3 102.50 kWh",
+            roofOptions = listOf("Alle", "Tak 1", "Tak 2"),
+            selectedRoof = "Alle",
+            onRoofSelected = {},
             // Områdekode for preview
-            areaOptions        = listOf("NO1", "NO2", "NO3", "NO4", "NO5"),
-            selectedArea       = "NO1",
-            onAreaSelected     = {},
-            onMenuClick        = {},
-            onSettingsClick    = {},
-            onWeatherClick     = {},
-            onHomeClick        = {},
-            monthlySaved       = "4 900 kr/mnd",
-            savedAnnually      = "12 500 kr/år",
-            loadDurations      = sampleLoads
+            areaOptions = listOf("NO1", "NO2", "NO3", "NO4", "NO5"),
+            selectedArea = "NO1",
+            onAreaSelected = {},
+            onSettingsClick = {},
+            onWeatherClick = {},
+            onHomeClick = {},
+            monthlySaved = "4 900 kr/mnd",
+            savedAnnually = "12 500 kr/år",
+            loadDurations = sampleLoads
         )
     }
 }
