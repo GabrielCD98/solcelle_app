@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 
+//this file is used to display the monthly average table in the frost screen
 @Composable
 fun MonthlyAverageTable(tableData: List<MonthlyData>?) {
     val monthMap = mapOf(
