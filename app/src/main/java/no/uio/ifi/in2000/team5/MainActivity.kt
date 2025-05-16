@@ -34,7 +34,7 @@ import no.uio.ifi.in2000.team5.ui.home.HomeProfileScreen
 import no.uio.ifi.in2000.team5.ui.home.WeatherDataScreen
 import no.uio.ifi.in2000.team5.ui.search.SearchScreenAddress
 import no.uio.ifi.in2000.team5.ui.search.SearchViewModel
-import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
+import no.uio.ifi.in2000.team5.ui.theme.Team5SolarTheme
 
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
 
@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            Team5_solcellerTheme {
+            Team5SolarTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
 

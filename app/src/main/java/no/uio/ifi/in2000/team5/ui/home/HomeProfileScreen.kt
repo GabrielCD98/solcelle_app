@@ -58,7 +58,7 @@ import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team5.ui.savings.SavingsViewModel
 import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 import no.uio.ifi.in2000.team5.ui.calculation.LoadOption
-import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
+import no.uio.ifi.in2000.team5.ui.theme.Team5SolarTheme
 
 //this file is used to display the home screen for the profile
 @OptIn(ExperimentalMaterial3Api::class)
@@ -717,7 +717,7 @@ fun HomeProfileScreenPreview() {
         LoadOption("Mobil­lading", 10) to 2000.0,
         LoadOption("Laptop", 60) to 333.0
     )
-    Team5_solcellerTheme {
+    Team5SolarTheme {
         HomeProfileScreenContent(
             nextHourValue = "12.34 Wh",
             restOfDayValue = "8.50 Wh",
