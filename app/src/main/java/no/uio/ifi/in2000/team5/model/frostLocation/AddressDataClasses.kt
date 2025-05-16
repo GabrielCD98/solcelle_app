@@ -39,7 +39,7 @@ data class Id(
 data class Extra(
     val element: Element,
     val station: Station,
-    val timeseries: TimeSeries
+    val timeSeries: TimeSeries
 )
 
 @Serializable

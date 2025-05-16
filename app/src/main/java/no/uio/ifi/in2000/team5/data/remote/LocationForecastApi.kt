@@ -26,11 +26,11 @@ object LocationForecastApi {
             val body = response.body?.string()
                 ?: throw Exception("Empty response from MET-API")
 
-            // Parse properties → timeseries-array
+            // Parse properties → timeSeries-array
             val root = JSONObject(body)
             val timeseries = root
                 .getJSONObject("properties")
-                .getJSONArray("timeseries")
+                .getJSONArray("timeSeries")
 
             val list = mutableListOf<HourlyForecast>()
             for (i in 0 until timeseries.length()) {
