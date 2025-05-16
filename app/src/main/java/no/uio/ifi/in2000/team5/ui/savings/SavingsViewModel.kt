@@ -28,6 +28,7 @@ class SavingsViewModel(
      */
     fun computeSavings(place: String, annualProductionKwh: Double) {
         // mark loading
+
         _uiState.value = _uiState.value.copy(
             isLoading = true,
             annualProductionKwh = annualProductionKwh,

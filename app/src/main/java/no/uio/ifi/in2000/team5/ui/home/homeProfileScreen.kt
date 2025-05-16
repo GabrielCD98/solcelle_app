@@ -27,6 +27,7 @@ import no.uio.ifi.in2000.team5.ui.SavingsViewModel
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 import no.uio.ifi.in2000.team5.ui.calculation.LoadOption
+import androidx.compose.material3.CircularProgressIndicator
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -346,9 +347,9 @@ fun HomeProfileScreen(
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
     onNewSearchClick: () -> Unit = {},
-
 ) {
     LaunchedEffect(profileName) {
+        dataViewModel.resetProductionData()
         dataViewModel.calculatePerRoof(profileName)
         dataViewModel.loadAnnualAverageForProfile(profileName)
     }
@@ -407,8 +408,8 @@ fun HomeProfileScreen(
 
     // Collect UI state
     val savingsState by savingsViewModel.uiState.collectAsState()
-    val monthlySavedText = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.monthlySavings)} kr/mnd"
-    val annualSavedText = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.annualSavings)} kr/år"
+    val monthlySavedText = if (savingsState.isLoading) "Henter data" else "${"%.0f".format(savingsState.monthlySavings)} kr/mnd"
+    val annualSavedText = if (savingsState.isLoading) "Henter data" else "${"%.0f".format(savingsState.annualSavings)} kr/år"
 
     HomeProfileScreenContent(
         nextHourValue = nextHour?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
@@ -453,6 +454,35 @@ private fun EnergyCard(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun ProductionLineWithLoading(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    loadingToken: String = "Henter data"
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, style = MaterialTheme.typography.bodySmall)
+        if (value == loadingToken) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp
+            )
+        } else {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
+            )
+        }
+    }
+}
+
+@Composable
 fun ProductionCard(
     nextHourProduction: String,
     restOfDay: String,
@@ -475,11 +505,11 @@ fun ProductionCard(
                 Spacer(Modifier.width(8.dp))
                 Text("Forventet produksjon", style = MaterialTheme.typography.bodyMedium, color = Color.Black)
             }
-            ProductionLine("Next hour", nextHourProduction)
-            ProductionLine("Rest of day", restOfDay)
-            ProductionLine("Tomorrow", tomorrow)
-            ProductionLine("Day after tomorrow", dayAfterTomorrow)
-            ProductionLine("Annual average (per day)", annual)
+            ProductionLineWithLoading("Neste time", nextHourProduction)
+            ProductionLineWithLoading("Resten av dagen", restOfDay)
+            ProductionLineWithLoading("I morgen", tomorrow)
+            ProductionLineWithLoading("Overimorgen", dayAfterTomorrow)
+            ProductionLineWithLoading("Årlig gjennomsnitt ( per dag )", annual)
         }
     }
 }
@@ -521,9 +551,9 @@ fun EconomyCard(
                 )
             }
             Spacer(Modifier.height(8.dp))
-            ProductionLine("Månedlig sparing", monthlySaved)
+            ProductionLineWithLoading("Månedlig sparing", monthlySaved, loadingToken = "Henter data")
             Spacer(Modifier.height(8.dp))
-            ProductionLine("Årlig sparing", savedAnnually)
+            ProductionLineWithLoading("Årlig sparing", savedAnnually, loadingToken = "Henter data")
             Spacer(Modifier.height(8.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -560,7 +590,7 @@ fun EconomyCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 loadDurations.forEach { (load, hours) ->
-                    ProductionLine(
+                    ProductionLineWithLoading(
                         label = load.name,
                         value = "${"%.1f".format(hours)} t"
                     )
@@ -604,19 +634,7 @@ fun EconomyCard(
     }
 }
 
-@Composable
-private fun ProductionLine(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, style = MaterialTheme.typography.bodySmall)
-        Text(value, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
-    }
-}
+
 
 @Preview(showBackground = true)
 @Composable
