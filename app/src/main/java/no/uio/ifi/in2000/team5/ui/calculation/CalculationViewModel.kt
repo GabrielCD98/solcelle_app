@@ -2,28 +2,26 @@ package no.uio.ifi.in2000.team5.ui.calculation
 
 import android.app.Application
 import android.util.Log
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
+import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.data.remote.PVGISRepo
+import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.data.repository.SolarCalculationRepo
 import no.uio.ifi.in2000.team5.model.locationForecastResponse.HourlyProduction
+import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import androidx.compose.runtime.mutableStateOf
-import kotlinx.coroutines.async
-import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
-import no.uio.ifi.in2000.team5.data.frost.FrostRepo
-import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
-
-import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
-
 
 
 // Holds hourly production and total energy output for a single roof.
@@ -54,8 +52,6 @@ class CalculationViewModel @JvmOverloads constructor(
     private val frostRepo: FrostRepo = FrostRepo(),
     private val weatherRepo: WeatherRepo = WeatherRepo()
 ) : AndroidViewModel(application) {
-
-
 
 
     // Parser for UTC timestamps
