@@ -55,7 +55,7 @@ class FrostViewModel(
                 //fetching data from the repository
                 coroutineScope {
                     //starting coroutine for each data source
-                    val dataDeferred  = async { repo.getWeatherByAdress(uiState.value.location) }
+                    val dataDeferred  = async { repo.getWeatherByAddress(uiState.value.location) }
                     val tempDeferred  = async { repo.getMeanTemp(uiState.value.location) }
                     val cloudDeferred = async { repo.getMeanCloud(uiState.value.location) }
                     val snowDeferred  = async { repo.getMeanSnow(uiState.value.location) }
