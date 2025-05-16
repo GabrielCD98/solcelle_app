@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import no.uio.ifi.in2000.team5.data.remote.PvgisApi
+import no.uio.ifi.in2000.team5.data.remote.PVGISRepo
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.data.repository.own_refactoring_SolarCalculationRepository
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
@@ -110,7 +110,7 @@ class CalculationViewModel @JvmOverloads constructor(
                 val lon = 10.75
 
                 // Fetch PVGIS data from 2019
-                val json = PvgisApi.fetchSolarData(
+                val json = PVGISRepo.fetchSolarData(
                     lat = lat,
                     lon = lon,
                     startYear = 2019,
@@ -205,7 +205,7 @@ class CalculationViewModel @JvmOverloads constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 // Fetch PVGIS JSON data
-                val json = PvgisApi.fetchSolarData(
+                val json = PVGISRepo.fetchSolarData(
                     profile.latitude,
                     profile.longitude,
                     startYear,
