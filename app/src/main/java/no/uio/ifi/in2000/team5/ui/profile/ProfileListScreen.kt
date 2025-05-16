@@ -24,24 +24,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.haze
 import dev.chrisbanes.haze.hazeChild
 import no.uio.ifi.in2000.team5.R
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
 
-@SuppressLint("UnusedBoxWithConstraintsScope")
+@SuppressLint("UnusedBoxWithConstraintsScope", "MutableCollectionMutableState")
 @Composable
 fun ProfileListScreen(navController: NavController) {
     val context = LocalContext.current
     var profiles by remember { mutableStateOf(ProfilesRepository.loadProfiles(context)) }
     val hazeState = remember { HazeState() }
+    val verticalPaddingButton = 8.dp
 
     Box(modifier = Modifier.fillMaxSize()) {
         // 1) Bakgrunnsbilde som blur‐kilde
@@ -53,7 +56,11 @@ fun ProfileListScreen(navController: NavController) {
                 .fillMaxSize()
                 .haze(
                     state = hazeState,
-                    backgroundColor = Color.Transparent
+                    style = HazeStyle(
+                        tint = Color.Transparent,      // ingen farget “scrim” over innholdet
+                        blurRadius = 20.dp,
+                        noiseFactor = 0.05f
+                    )
                 )
         )
 
@@ -68,6 +75,9 @@ fun ProfileListScreen(navController: NavController) {
                 modifier = Modifier
                     .align(Alignment.Center)
                     .fillMaxWidth()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(bottom = verticalPaddingButton + 72.dp)
             ) {
                 itemsIndexed(profiles, key = { _, p -> p.name }) { index, profile ->
                     AnimatedProfileItem(
@@ -81,7 +91,10 @@ fun ProfileListScreen(navController: NavController) {
                             }
                         },
                         onClick = {
-                            navController.navigate("homeProfileScreen/${profile.name}")
+                            navController.navigate("map/${profile.latitude}/${profile.longitude}/${profile.city}/${profile.name}")
+                        },
+                        onOverviewClick = {
+                            navController.navigate("homeProfileScreen/${profile.name}/${profile.city}")
                         },
                         index = index,
                         hazeState = hazeState
@@ -89,21 +102,22 @@ fun ProfileListScreen(navController: NavController) {
                 }
             }
 
-            // 2b) Legg til‐knapp
+            // 2b) Tilbake-knapp
             Button(
                 onClick = { navController.navigate("SearchScreenAddress") },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 16.dp)
-                    .widthIn(min = 200.dp, max = 300.dp),
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = verticalPaddingButton)
+                    .fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF010634).copy(alpha = 0.8f),
+                    containerColor = Black.copy(alpha = 0.8f),
                     contentColor = Color.White
                 ),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
             ) {
-                Text("Legg til ny profil")
+                Text("Tilbake")
             }
         }
     }
@@ -113,9 +127,10 @@ fun ProfileListScreen(navController: NavController) {
 private fun AnimatedProfileItem(
     profile: Profile,
     onDelete: () -> Unit,
+    onClick: () -> Unit,
+    onOverviewClick: () -> Unit,
     index: Int,
     hazeState: HazeState,
-    onClick: () -> Unit,
 ) {
     val visibleState = remember {
         MutableTransitionState(false).apply { targetState = true }
@@ -130,8 +145,9 @@ private fun AnimatedProfileItem(
         ProfileItem(
             profile = profile,
             onDelete = onDelete,
-            hazeState = hazeState,
-            onClick  = onClick,
+            onClick = onClick,
+            onOverviewClick = onOverviewClick,
+            hazeState = hazeState
         )
     }
 }
@@ -140,24 +156,25 @@ private fun AnimatedProfileItem(
 private fun ProfileItem(
     profile: Profile,
     onDelete: () -> Unit,
-    hazeState: HazeState,
     onClick: () -> Unit,
+    onOverviewClick: () -> Unit,
+    hazeState: HazeState,
 ) {
     val boxShape = RoundedCornerShape(16.dp)
     val borderColor = Color.White.copy(alpha = 0.2f)
 
     Box(
         modifier = Modifier
-            // Blur kun bak denne
             .hazeChild(state = hazeState)
             .fillMaxWidth()
             .clip(boxShape)
-            .background(Color(0xFF010634).copy(alpha = 0.6f))
+            .background(Black.copy(alpha = 0.6f))
             .border(BorderStroke(1.dp, borderColor), boxShape)
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .clickable { onClick() }
+            .clickable { onClick() },
+        contentAlignment = Alignment.TopStart
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.align(Alignment.TopStart)) {
             Text(
                 text = profile.name,
                 style = MaterialTheme.typography.titleLarge,
@@ -174,25 +191,42 @@ private fun ProfileItem(
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.9f)
             )
-            Spacer(Modifier.height(8.dp))
+        }
+        Column(
+            modifier = Modifier.align(Alignment.TopEnd),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Button(
-                onClick = onDelete,
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .height(40.dp),
+                onClick = onOverviewClick,
+                modifier = Modifier.height(40.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF010634).copy(alpha = 0.6f),
+                    containerColor = Black.copy(alpha = 0.6f),
                     contentColor = Color.White
                 ),
                 border = BorderStroke(1.dp, borderColor),
                 elevation = ButtonDefaults.buttonElevation(0.dp)
             ) {
-                Text("Slett profil")
+                Text("Vis bolig   ")
+            }
+            Button(
+                onClick = onDelete,
+                modifier = Modifier.height(40.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Black.copy(alpha = 0.6f),
+                    contentColor = Color.White
+                ),
+                border = BorderStroke(1.dp, borderColor),
+                elevation = ButtonDefaults.buttonElevation(0.dp)
+            ) {
+                Text("Slett bolig")
             }
         }
     }
 }
+
+
 
 
 

@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
+import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 
 val monthMap = mapOf(
     "01" to "Januar", "02" to "Februar", "03" to "Mars", "04" to "April", "05" to "Mai", "06" to "Juni",

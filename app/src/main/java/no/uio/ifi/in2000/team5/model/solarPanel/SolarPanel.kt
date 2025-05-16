@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team5.model.SolarPanel
+package no.uio.ifi.in2000.team5.model.solarPanel
 
 data class SolarPanel(
     val name: String,

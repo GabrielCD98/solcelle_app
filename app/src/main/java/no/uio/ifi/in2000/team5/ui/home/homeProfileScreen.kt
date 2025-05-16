@@ -1,7 +1,9 @@
 package no.uio.ifi.in2000.team5.ui.home
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Bolt
@@ -9,20 +11,26 @@ import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import no.uio.ifi.in2000.team5.ui.SavingsViewModel
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
-import no.uio.ifi.in2000.team5.utility.calculations.solarenergy.CalculationViewModel
+import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
+import no.uio.ifi.in2000.team5.ui.calculation.LoadOption
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+
 fun HomeProfileScreenContent(
     nextHourValue: String,
     restOfDayValue: String,
@@ -32,43 +40,162 @@ fun HomeProfileScreenContent(
     roofOptions: List<String>,
     selectedRoof: String,
     onRoofSelected: (String) -> Unit,
+    // Områdekode
+    areaOptions: List<String>,
+    selectedArea: String,
+    onAreaSelected: (String) -> Unit,
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
-    onHomeClick: () -> Unit = {}
+    onHomeClick: () -> Unit = {},
+    onNewSearchClick: () -> Unit = {},
+    monthlySaved: String,
+    savedAnnually: String,
+    loadDurations: List<Pair<LoadOption, Double>>,
+
 ) {
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Hjem - strøm") },
-                navigationIcon = {
-                    IconButton(onClick = onMenuClick) {
-                        Icon(Icons.Default.Menu, contentDescription = "Meny")
+        // Legg bottombaren her
+        bottomBar = {
+            Surface(
+                tonalElevation = 4.dp,
+                color = Color.White,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(120.dp)
+            ) {
+                Column {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+
+                        Button(
+                            onClick = onHomeClick,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),                        // økt høyde fra 48.dp
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFC107),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                                vertical = 8.dp,
+                                horizontal = 12.dp
+                            )
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Home,
+                                    contentDescription = "Nytt søk",
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Profiler",
+                                    maxLines = 1                          // unngå wrapping
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Button(
+                            onClick = onWeatherClick,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),                        // økt høyde fra 48.dp
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFC107),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                                vertical = 8.dp,
+                                horizontal = 12.dp
+                            )
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Cloud,
+                                    contentDescription = "Nytt søk",
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Værdata",
+                                    maxLines = 1                          // unngå wrapping
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Button(
+                            onClick = onNewSearchClick,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),                        // økt høyde fra 48.dp
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFC107),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                                vertical = 8.dp,
+                                horizontal = 12.dp
+                            )
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = "Nytt søk",
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Nytt søk",
+                                    maxLines = 1                          // unngå wrapping
+                                )
+                            }
+                        }
                     }
-                },
-                actions = {
-                    IconButton(onClick = onSettingsClick) {
-                        Icon(Icons.Default.Settings, contentDescription = "Innstillinger")
+                    Row(
+                        modifier = Modifier
+                            .height(40.dp)
+                            .offset(y = 300.dp)
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Spacer(
+                            Modifier.height(30.dp)
+                                .weight(1f)
+                        )
                     }
                 }
-            )
-        },
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = true,
-                    onClick = onHomeClick,
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Hjem") },
-                    label = { Text("Hjem") },
-                    alwaysShowLabel = false
-                )
             }
         },
-        containerColor = Color(0xFF2196F3)
+
+        containerColor = Color.White
     ) { innerPadding ->
+
+        val scrollState = rememberScrollState()
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(scrollState)
                 .padding(innerPadding)
                 .padding(16.dp),
             horizontalAlignment = Alignment.Start
@@ -85,16 +212,20 @@ fun HomeProfileScreenContent(
                 )
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = onSettingsClick) {
-                    Icon(Icons.Default.Settings, contentDescription = "Innstillinger", tint = Color.White)
+                    Icon(
+                        Icons.Default.Settings,
+                        contentDescription = "Innstillinger",
+                        tint = Color.White
+                    )
                 }
             }
             Spacer(Modifier.height(24.dp))
 
-            // Dropdown menu
-            var expanded by remember { mutableStateOf(false) }
+            // Dropdown for takflate
+            var roofExpanded by remember { mutableStateOf(false) }
             ExposedDropdownMenuBox(
-                expanded = expanded,
-                onExpandedChange = { expanded = !expanded },
+                expanded = roofExpanded,
+                onExpandedChange = { roofExpanded = !roofExpanded },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 TextField(
@@ -102,23 +233,26 @@ fun HomeProfileScreenContent(
                     onValueChange = {},
                     readOnly = true,
                     label = { Text("Velg takflate") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                    colors = ExposedDropdownMenuDefaults.textFieldColors(),
-                    modifier = Modifier
-                        .menuAnchor()
-                        .fillMaxWidth()
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = roofExpanded) },
+                    colors = ExposedDropdownMenuDefaults.textFieldColors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        disabledContainerColor = Color.White,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent
+                    ),
+                    textStyle = TextStyle(color = Color.Black),
+                    modifier = Modifier.menuAnchor().fillMaxWidth()
                 )
                 ExposedDropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
+                    expanded = roofExpanded,
+                    onDismissRequest = { roofExpanded = false }
                 ) {
                     roofOptions.forEach { option ->
                         DropdownMenuItem(
                             text = { Text(option) },
-                            onClick = {
-                                onRoofSelected(option)
-                                expanded = false
-                            }
+                            onClick = { onRoofSelected(option); roofExpanded = false }
                         )
                     }
                 }
@@ -129,93 +263,168 @@ fun HomeProfileScreenContent(
             Spacer(Modifier.height(24.dp))
 
             ProductionCard(
-                nextHourProduction = nextHourValue,
-                restOfDay = restOfDayValue,
-                tomorrow = tomorrowValue,
-                dayAfterTomorrow = dayAfterTomorrowValue,
-                annual = annualValue,
+                nextHourValue,
+                restOfDayValue,
+                tomorrowValue,
+                dayAfterTomorrowValue,
+                annualValue,
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
 
-            EconomyCard()
-            Spacer(Modifier.height(24.dp))
-
-            Button(
-                onClick = onWeatherClick,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC107), contentColor = Color.Black),
-                shape = RoundedCornerShape(12.dp)
+            // Dropdown for områdekode (plassert mellom Production og Economy)
+            var areaExpanded by remember { mutableStateOf(false) }
+            ExposedDropdownMenuBox(
+                expanded = areaExpanded,
+                onExpandedChange = { areaExpanded = !areaExpanded },
+                modifier = Modifier
             ) {
-                Icon(Icons.Default.Cloud, contentDescription = null, Modifier.size(20.dp), tint = Color.Black)
-                Spacer(Modifier.width(8.dp))
-                Text("Se værdata")
+            TextField(
+                    value = selectedArea,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Velg ditt område") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = areaExpanded) },
+                    colors = ExposedDropdownMenuDefaults.textFieldColors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        disabledContainerColor = Color.White,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent
+                    ),
+                    textStyle = TextStyle(color = Color.Black),
+                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                )
+                ExposedDropdownMenu(
+                    expanded = areaExpanded,
+                    onDismissRequest = { areaExpanded = false }
+                ) {
+                    areaOptions.forEach { label ->
+                        DropdownMenuItem(
+                            text = { Text(label) },
+                            onClick = { onAreaSelected(label); areaExpanded = false }
+                        )
+                    }
+                }
             }
+            Spacer(Modifier.height(2.dp))
+
+            EconomyCard(
+                monthlySaved,
+                savedAnnually,
+                loadDurations,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(80.dp))
+
+            Spacer(modifier = Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {}
         }
     }
 }
 
+
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeProfileScreen(
     profileName: String,
+    profileCity: String,
     dataViewModel: CalculationViewModel,
+    savingsViewModel: SavingsViewModel,
     onMenuClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWeatherClick: () -> Unit = {},
-    onHomeClick: () -> Unit = {}
+    onHomeClick: () -> Unit = {},
+    onNewSearchClick: () -> Unit = {},
+
 ) {
-    // Trigger kalkulasjon ved profilbytte
     LaunchedEffect(profileName) {
         dataViewModel.calculatePerRoof(profileName)
+        dataViewModel.loadAnnualAverageForProfile(profileName)
     }
 
-    // Hent data fra ViewModel
     val summaries = dataViewModel.roofSummaries.value
     val productions = dataViewModel.roofProductions.value
+    val roofOptions = listOf("Alle") + summaries.map { "Tak ${it.roofId}" }
+    var selectedRoof by remember { mutableStateOf("Alle") }
 
-    // Dropdown-valg: Alle + Tak X
-    val options = listOf("Alle") + summaries.map { "Tak ${it.roofId}" }
-    var selected by remember { mutableStateOf("Alle") }
+    // Områdekode state: label + code
+    val areaList = listOf(
+        "Oslo / Øst-Norge" to "NO1",
+        "Kristiansand / Sør-Norge" to "NO2",
+        "Trondheim / Midt-Norge" to "NO3",
+        "Tromsø / Nord-Norge" to "NO4",
+        "Bergen / Vest-Norge" to "NO5"
+    )
+    val areaOptions = areaList.map { it.first }
+    var selectedAreaLabel by remember { mutableStateOf(areaOptions.first()) }
+    val selectedAreaCode = areaList.first { it.first == selectedAreaLabel }.second
 
-    // Beregn visningsverdier
-    val nextHour = when (selected) {
+    val nextHour = when (selectedRoof) {
         "Alle" -> dataViewModel.nextHourProductionNY.value
-        else    -> productions.find { "Tak ${it.roofId}" == selected }?.hourly?.firstOrNull()?.productionW
+        else -> productions.find { "Tak ${it.roofId}" == selectedRoof }?.hourly?.firstOrNull()?.productionW
     }
     val totalWhAll = productions.sumOf { it.totalWh }
-    val restOfDay = when (selected) {
+    val restOfDay = when (selectedRoof) {
         "Alle" -> dataViewModel.productionRestOfDay.value
-        else    -> productions.find { "Tak ${it.roofId}" == selected }?.totalWh?.let { roofWh ->
-            dataViewModel.productionRestOfDay.value?.times(roofWh / totalWhAll)
-        }
+        else -> productions.find { "Tak ${it.roofId}" == selectedRoof }?.totalWh?.let { roofWh -> dataViewModel.productionRestOfDay.value?.times(roofWh / totalWhAll) }
     }
-    val tomorrow = when (selected) {
+    val tomorrow = when (selectedRoof) {
         "Alle" -> dataViewModel.productionTomorrow.value
-        else    -> productions.find { "Tak ${it.roofId}" == selected }?.totalWh?.let { roofWh ->
-            dataViewModel.productionTomorrow.value?.times(roofWh / totalWhAll)
-        }
+        else -> productions.find { "Tak ${it.roofId}" == selectedRoof }?.totalWh?.let { roofWh -> dataViewModel.productionTomorrow.value?.times(roofWh / totalWhAll) }
     }
-    val dayAfter = when (selected) {
+    val dayAfterTomorrow = when (selectedRoof) {
         "Alle" -> dataViewModel.productionDayAfterTomorrow.value
-        else    -> productions.find { "Tak ${it.roofId}" == selected }?.totalWh?.let { roofWh ->
-            dataViewModel.productionDayAfterTomorrow.value?.times(roofWh / totalWhAll)
+        else -> productions.find { "Tak ${it.roofId}" == selectedRoof }?.totalWh?.let { roofWh -> dataViewModel.productionDayAfterTomorrow.value?.times(roofWh / totalWhAll) }
+    }
+    val annualDailyWh = when (selectedRoof) {
+        "Alle" -> dataViewModel.averageAnnualProduction.value
+        else -> dataViewModel.roofAnnualSummaries.value.find { "Tak ${it.roofId}" == selectedRoof }?.averageDailyWh
+    }
+
+    val loadDurations by dataViewModel.loadDurations
+
+    // Kjør sparing når annualDailyWh eller area endres
+    LaunchedEffect(annualDailyWh, selectedAreaCode) {
+        annualDailyWh?.let { dailyWh ->
+            val annualKwh = dailyWh * 365 / 1000.0
+            savingsViewModel.computeSavings(selectedAreaCode, annualKwh)
         }
     }
-    val annual = dataViewModel.averageDailyProduction.value
+
+//    val yearsToPayback = savingsState.paybackYears
+//    val paybackDaysText = if (yearsToPayback >= 0) "$yearsToPayback år" else "—"
+
+    // Collect UI state
+    val savingsState by savingsViewModel.uiState.collectAsState()
+    val monthlySavedText = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.monthlySavings)} kr/mnd"
+    val annualSavedText = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.annualSavings)} kr/år"
 
     HomeProfileScreenContent(
         nextHourValue = nextHour?.let { "%.2f Wh".format(it) } ?: "Henter data",
         restOfDayValue = restOfDay?.let { "%.2f Wh".format(it) } ?: "Henter data",
         tomorrowValue = tomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        dayAfterTomorrowValue = dayAfter?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        annualValue = annual?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        roofOptions = options,
-        selectedRoof = selected,
-        onRoofSelected = { selected = it },
+        dayAfterTomorrowValue = dayAfterTomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        annualValue = annualDailyWh?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        roofOptions = roofOptions,
+        selectedRoof = selectedRoof,
+        onRoofSelected = { selectedRoof = it },
+        areaOptions = areaOptions,
+        selectedArea = selectedAreaLabel,
+        onAreaSelected = { selectedAreaLabel = it },
         onMenuClick = onMenuClick,
         onSettingsClick = onSettingsClick,
         onWeatherClick = onWeatherClick,
-        onHomeClick = onHomeClick
+        onNewSearchClick = onNewSearchClick,
+        onHomeClick = onHomeClick,
+        monthlySaved = monthlySavedText,
+        savedAnnually = annualSavedText,
+        loadDurations = loadDurations
     )
 }
 
@@ -249,45 +458,89 @@ fun ProductionCard(
 ) {
     Card(
         modifier = modifier,
-        shape = CardDefaults.shape,
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.8f))
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(25.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(24.dp))
+                Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(24.dp), tint = Color.Black)
                 Spacer(Modifier.width(8.dp))
-                Text("Forventet produksjon", style = MaterialTheme.typography.bodyMedium)
+                Text("Expected production", style = MaterialTheme.typography.bodyMedium, color = Color.Black)
             }
-            Spacer(Modifier.height(12.dp))
-            ProductionLine("Neste time", nextHourProduction)
-            ProductionLine("Resten av dagen", restOfDay)
-            ProductionLine("I morgen", tomorrow)
-            ProductionLine("Over i morgen", dayAfterTomorrow)
-            ProductionLine("Årlig Gjennomsnitt", annual)
+            ProductionLine("Next hour", nextHourProduction)
+            ProductionLine("Rest of day", restOfDay)
+            ProductionLine("Tomorrow", tomorrow)
+            ProductionLine("Day after tomorrow", dayAfterTomorrow)
+            ProductionLine("Annual average (per day)", annual)
         }
     }
 }
 
+
+
 @Composable
 fun EconomyCard(
-    moneySaved: String = "4,900 NOK",
-    totalSupport: String = "12,500 NOK",
+    monthlySaved: String,
+    savedAnnually: String,
+    loadDurations: List<Pair<LoadOption, Double>>,  // ← nytt!
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.8f))
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(25.dp),
+            // Fjerner spacedBy her, så vi kan styre alt manuelt
+        ) {
+            // Økonomi‐seksjon
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.AttachMoney, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
+                Icon(
+                    Icons.Default.AttachMoney,
+                    contentDescription = null,
+                    tint = Color(0xFF4CAF50),
+                    modifier = Modifier.size(24.dp)
+                )
                 Spacer(Modifier.width(8.dp))
-                Text("Økonomisk oversikt", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Financial Overview",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Black
+                )
             }
-            Spacer(Modifier.height(12.dp))
-            ProductionLine("Penger spart", moneySaved)
-            ProductionLine("Total støtte", totalSupport)
+            Spacer(Modifier.height(8.dp))
+            ProductionLine("Money saved", monthlySaved)
+            Spacer(Modifier.height(8.dp))
+            ProductionLine("Annual support", savedAnnually)
+
+
+            // Litt større mellomrom før neste seksjon
+            Spacer(Modifier.height(45.dp))
+
+            Text(
+                "Hva du kan drifte med morgendagens strømproduksjon",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Black
+            )
+            // Kort, justert mellomrom under denne overskriften:
+            Spacer(Modifier.height(5.dp))
+
+            // Her bruker vi en egen Column med mindre spacing:
+            Column(
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                loadDurations.forEach { (load, hours) ->
+                    ProductionLine(
+                        label = load.name,
+                        value = "${"%.1f".format(hours)} t"
+                    )
+                }
+            }
         }
     }
 }
@@ -295,7 +548,9 @@ fun EconomyCard(
 @Composable
 private fun ProductionLine(label: String, value: String) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -307,22 +562,36 @@ private fun ProductionLine(label: String, value: String) {
 @Preview(showBackground = true)
 @Composable
 fun HomeProfileScreenPreview() {
+    val sampleLoads = listOf(
+        LoadOption("LED-lys", 10)      to 2000.0,  // 2000 timer lys
+        LoadOption("Kjøleskap", 100)   to 200.0,   // 200 timer kjøleskap
+        LoadOption("Mobil­lading", 10)  to 2000.0,  // 2000 ladinger
+        LoadOption("Laptop", 60)       to 333.0    // 333 timer PC
+    )
     Team5_solcellerTheme {
         HomeProfileScreenContent(
-            nextHourValue = "12.34 Wh",
-            restOfDayValue = "8.50 Wh",
-            tomorrowValue = "2344.00 Wh",
+            nextHourValue      = "12.34 Wh",
+            restOfDayValue     = "8.50 Wh",
+            tomorrowValue      = "2344.00 Wh",
             dayAfterTomorrowValue = "800.00 Wh",
-            annualValue = "3200.00 Wh",
-            roofOptions = listOf("Alle", "Tak 1", "Tak 2"),
-            selectedRoof = "Alle",
-            onRoofSelected = {},
-            onMenuClick = {},
-            onSettingsClick = {},
-            onWeatherClick = {},
-            onHomeClick = {}
+            annualValue        = "3200.00 Wh",
+            roofOptions        = listOf("Alle", "Tak 1", "Tak 2"),
+            selectedRoof       = "Alle",
+            onRoofSelected     = {},
+            // Områdekode for preview
+            areaOptions        = listOf("NO1", "NO2", "NO3", "NO4", "NO5"),
+            selectedArea       = "NO1",
+            onAreaSelected     = {},
+            onMenuClick        = {},
+            onSettingsClick    = {},
+            onWeatherClick     = {},
+            onHomeClick        = {},
+            monthlySaved       = "4 900 kr/mnd",
+            savedAnnually      = "12 500 kr/år",
+            loadDurations      = sampleLoads
         )
     }
 }
+
 
 

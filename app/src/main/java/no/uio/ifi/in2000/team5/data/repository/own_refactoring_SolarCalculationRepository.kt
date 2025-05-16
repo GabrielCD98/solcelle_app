@@ -4,12 +4,13 @@ import android.annotation.SuppressLint
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecast
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecastWithSun
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
-import no.uio.ifi.in2000.team5.model.SolarPanel.SolarPanel
+import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
 import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
-import no.uio.ifi.in2000.team5.ui.mapbox.Roof
+import no.uio.ifi.in2000.team5.model.roof.Roof
 import org.json.JSONObject
 import java.lang.Math.toRadians
 import kotlin.math.cos
@@ -27,26 +28,6 @@ object own_refactoring_SolarCalculationRepository {
     private const val TAG = "SolarCalcRepo"
 
 
-    // Calculates the average daily energy output for a single panel:
-    // Groups hourly PVGIS values by date and averages the daily sums.
-    fun calculateAverageDailyProduction(json: JSONObject, panel: SolarPanel): Double {
-        val hours = json.getJSONObject("outputs").getJSONArray("hourly")
-        return (0 until hours.length())
-            .map { hours.getJSONObject(it) }
-            .groupBy { it.getString("time").substring(0, 8) }
-            .mapValues { (_, entries) ->
-                entries.sumOf { hourlyEntry ->
-                    calculateHourlyProduction(
-                        hourlyEntry.optDouble("G(i)", 0.0),
-                        hourlyEntry.optDouble("T2m", panel.Tref),
-                        panel
-                    )
-                }
-            }
-            .values
-            .average()
-    }
-
     // Computes clear-sky irradiance based on the sun's altitude (H_sun).
     // Uses the Kasten and Young air mass approximation and an exponential decay.
     fun computeIClear(hSun: Double): Double {
@@ -61,16 +42,6 @@ object own_refactoring_SolarCalculationRepository {
     fun computeIncomingSolarEnergy(iClear: Double, cloudFraction: Double): Double =
         iClear * (1 - cloudFraction / 100)
 
-    // Legacy method for next-hour output; superseded by angle-corrected logic below.
-    fun computeNextHourProduction(
-        iClear: Double,
-        tempNext: Double,
-        snowFraction: Double,
-        panel: SolarPanel
-    ): Double {
-        val effective = iClear * (1 - snowFraction)
-        return calculateHourlyProduction(effective, tempNext, panel)
-    }
 
     // Core formula for hourly electrical output of a panel:
     // area × irradiance × efficiency × temperature correction factor
@@ -121,18 +92,16 @@ object own_refactoring_SolarCalculationRepository {
         return enriched
     }
 
-    /**
-     * Calculates hourly production for each roof.
-     * Steps:
-     * 1) Compute clear-sky and cloud-corrected irradiance.
-     * 2) Retrieve sun azimuth via SolarPositionLogger for given time and location.
-     * 3) Build sun direction vector from altitude and azimuth.
-     * 4) Retrieve roof normal vector (normalX, normalY, normalZ).
-     * 5) Compute angle factor = max(0, dot(normal, sunVector)).
-     * 6) Apply snow correction to irradiance.
-     * 7) Scale panel area by panelCount.
-     * 8) Use calculateHourlyProduction to get power output.
-     */
+    // Calculates hourly production for each roof.
+    // Steps:
+    // Compute clear-sky and cloud-corrected irradiance.
+    // Retrieve sun azimuth via SolarPositionLogger for given time and location.
+    // Build sun direction vector from altitude and azimuth.
+    // Retrieve roof normal vector (normalX, normalY, normalZ).
+    // Compute angle factor = max(0, dot(normal, sunVector)).
+    // Apply snow correction to irradiance.
+    // Scale panel area by panelCount.
+    // Use calculateHourlyProduction to get power output.
     @RequiresApi(Build.VERSION_CODES.O)
     fun calculateHourlyProductionList(
         forecast: List<HourlyForecastWithSun>,
@@ -143,39 +112,39 @@ object own_refactoring_SolarCalculationRepository {
         lon: Double
     ): List<HourlyProduction> {
         return forecast.mapNotNull { entry ->
-            // 1) Compute clear-sky and cloud-corrected irradiance
+            // Compute clear-sky and cloud-corrected irradiance
             val iClear = computeIClear(entry.hSun)
             val gi = computeIncomingSolarEnergy(iClear, entry.cloudFraction)
 
-            // 2) Retrieve sun azimuth (degrees from North)
+            // Retrieve sun azimuth (degrees from North)
             val sunAzimuthDeg = SolarPositionLogger.getAzimuth(entry.time, lat, lon)
             Log.d(TAG, "Azimuth for ${entry.time} = $sunAzimuthDeg°")
 
-            // 3) Construct sun direction vector
+            // Construct sun direction vector
             val altRad = toRadians(entry.hSun)
             val aziRad = toRadians(sunAzimuthDeg)
             val sunX = cos(altRad) * sin(aziRad)
             val sunY = cos(altRad) * cos(aziRad)
             val sunZ = sin(altRad)
 
-            // 4) Roof normal vector components
+            // Roof normal vector components
             val nx = roof.normalX
             val ny = roof.normalY
             val nz = roof.normalZ
 
-            // 5) Angle correction factor = dot(normal, sunVector)
+            // Angle correction factor = dot(normal, sunVector)
             val dot = nx * sunX + ny * sunY + nz * sunZ
             val angleFactor = max(0.0, dot)
 
-            // 6) Effective irradiance on the panel surface
+            // Effective irradiance on the panel surface
             val giEff = gi * angleFactor
             val effective = giEff * (1 - snowFraction)
 
-            // 7) Total panel area = number of panels × area per panel
+            // Total panel area = number of panels × area per panel
             val totalArea = roof.panelCount * panel.area
             val adjPanel = panel.copy(area = totalArea)
 
-            // 8) Compute  hourly output using core formula
+            // Compute  hourly output using core formula
             val power = calculateHourlyProduction(effective, entry.airTemperature, adjPanel)
 
             HourlyProduction(
@@ -188,17 +157,54 @@ object own_refactoring_SolarCalculationRepository {
         }
     }
 
-    // kode for årlig produksjon
 
-    fun extractHSunValues(json: JSONObject): List<Double> {
-        val hours = json.getJSONObject("outputs").getJSONArray("hourly")
-        val hSuns = (0 until hours.length()).mapNotNull { i ->
-            val entry = hours.getJSONObject(i)
-            val hSun = entry.optDouble("H_sun", Double.NaN)
-            if (!hSun.isNaN()) hSun else null
+    fun calculateAnnualProduction(
+        sunData: List<Triple<String, Double, Double>>,
+        monthlyTemp: List<MonthlyData>,
+        monthlyCloud: List<MonthlyData>,
+        monthlySnow: List<MonthlyData>,
+        roof: Roof,
+        panel: SolarPanel
+    ): Pair<Double, Double> {
+        var totalWh = 0.0
+        sunData.forEach { (timeIso, hSun, azimuthDeg) ->
+            // month key "MM"
+            val monthKey = timeIso.substring(5,7)
+            val Tavg     = monthlyTemp.first  { it.month == monthKey }.sum
+            val Cavg     = monthlyCloud.first { it.month == monthKey }.sum
+            val rawSnow  = monthlySnow.first { it.month == monthKey }.sum
+
+            // convert snow from mm to fraction [0..1]
+            val snowFrac = (rawSnow / 100.0).coerceIn(0.0, 1.0)
+
+            // clear-sky and cloud correction
+            val iClear = computeIClear(hSun)
+            val gi     = computeIncomingSolarEnergy(iClear, Cavg)
+
+            // sun vector
+            val altRad = toRadians(hSun)
+            val aziRad = toRadians(azimuthDeg)
+            val sunX   = cos(altRad) * sin(aziRad)
+            val sunY   = cos(altRad) * cos(aziRad)
+            val sunZ   = sin(altRad)
+
+            // roof normal vector
+            val dot = roof.normalX * sunX + roof.normalY * sunY + roof.normalZ * sunZ
+            val angleFactor = max(0.0, dot)
+
+            // effektiv irradians på panelet, med snøkorreksjon
+            val giEff = gi * angleFactor * (1 - snowFrac)
+
+            // juster total panel-areal
+            val totalArea = roof.panelCount * panel.area
+            val adjPanel  = panel.copy(area = totalArea)
+
+            // produksjon denne timen
+            val p = calculateHourlyProduction(giEff, Tavg, adjPanel)
+            totalWh += p
         }
-        Log.d(TAG, "Extracted H_sun count = ${'$'}{hSuns.size}")
-        return hSuns
+        val avgDaily = totalWh / 365.0
+        return Pair(totalWh, avgDaily)
     }
 }
 

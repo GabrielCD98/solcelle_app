@@ -24,7 +24,7 @@ data class V0Observation(
     val unit: String,
     val timeOffset: String,
     val timeResolution: String,
-    val qualityCode: Int
+    val qualityCode: Int? = null,
 )
 
 @Serializable
