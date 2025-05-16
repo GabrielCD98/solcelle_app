@@ -60,6 +60,9 @@ class CalculationViewModel @JvmOverloads constructor(
     private val weatherRepo: WeatherRepo = WeatherRepo()
 ) : AndroidViewModel(application) {
 
+
+
+
     // Parser for UTC timestamps
     private val sdfUtc = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
         timeZone = TimeZone.getTimeZone("UTC")
@@ -90,6 +93,15 @@ class CalculationViewModel @JvmOverloads constructor(
         LoadOption("Kaffetrakter", 1200),
         LoadOption("Mikrobølgeovn", 800)
     )
+
+    // Reset existing data when a new profile loads
+    fun resetProductionData() {
+        nextHourProductionNY.value = null
+        productionRestOfDay.value = null
+        productionTomorrow.value = null
+        productionDayAfterTomorrow.value = null
+        averageAnnualProduction.value = null
+    }
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
