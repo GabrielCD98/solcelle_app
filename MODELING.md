@@ -752,8 +752,8 @@ flowchart TD
   <img
     src="docs/diagrams/UseCaseSjekkStrom.svg"
     alt="Use Case Diagram for «Sjekk hvor mye strøm man kan spare i måneden»"
-    width="600"
-    height="400">
+    width="6000"
+    height="4000">
 </picture>
 
 
