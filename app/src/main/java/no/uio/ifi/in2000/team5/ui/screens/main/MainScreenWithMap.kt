@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.navigation.NavController
 import androidx.navigation.NavHost
 import androidx.navigation.NavHostController
-import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen2
 import no.uio.ifi.in2000.team5.ui.screens.main.overlays.PanelMenuOverlay
 
 import androidx.compose.foundation.layout.Box
@@ -52,6 +51,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.room.util.wrapMappedColumns
 import no.uio.ifi.in2000.team5.ui.guide.GuideMap
 import no.uio.ifi.in2000.team5.ui.guide.GuideScreen
+import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick2
 import no.uio.ifi.in2000.team5.ui.search.InfoButton
 
 enum class Segment { ROOF, PANEL, SAVINGS, WEATHER }
@@ -86,7 +86,8 @@ fun MainScreenWithMap(
 
     Box(Modifier.fillMaxSize()) {
         // 1) Map background
-        RoofMapScreen2(lng, lat)
+        MapWithPolygonClick2(lng, lat, selectedRoofIds = roofViewModel.roofMap.keys,
+            onRoofClicked = roofViewModel::toggleRoof)
 
         IconButton(
             onClick = {
