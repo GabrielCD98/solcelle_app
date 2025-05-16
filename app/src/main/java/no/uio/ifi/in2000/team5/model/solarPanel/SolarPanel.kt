@@ -5,6 +5,5 @@ data class SolarPanel(
     val area: Double,
     val efficiency: Double,
     val gamma: Double,
-    val Tref: Double
+    val tRef: Double
 )
-

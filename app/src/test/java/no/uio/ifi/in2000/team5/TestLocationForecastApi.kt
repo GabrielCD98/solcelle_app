@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team5
 
 import kotlinx.coroutines.runBlocking
-import no.uio.ifi.in2000.team5.data.Remote.LocationForecastApi
+import no.uio.ifi.in2000.team5.data.remote.LocationForecastApi
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,6 +23,7 @@ class TestLocationForecastApi {
             }
         }
     }
+
     //tests that the API throws an exception when given invalid longitude
     @Test
     fun invalidLon() {

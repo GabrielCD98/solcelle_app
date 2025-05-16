@@ -1,22 +1,27 @@
 package no.uio.ifi.in2000.team5
 
-import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
-import org.junit.Test
-import org.junit.Assert.*
-import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
-import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
-import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
-import no.uio.ifi.in2000.team5.model.frostV0Response.*
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import no.uio.ifi.in2000.team5.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
+import no.uio.ifi.in2000.team5.data.location.GeoLocDataSource
+import no.uio.ifi.in2000.team5.model.frostV0Response.V0Observation
+import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
+import no.uio.ifi.in2000.team5.model.frostV0Response.V0Series
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 import java.time.LocalDate
+
+private var json1: Json = Json { ignoreUnknownKeys = true }
 
 class TestTempFrostv0 {
 
@@ -66,7 +71,7 @@ class TestTempFrostv0 {
 
         //ACT
         //parse the json response
-        val parsed = Json { ignoreUnknownKeys = true }
+        val parsed = json1
             .decodeFromString<V0ObservationResponse>(sampleJson)
 
         //ASSERT
@@ -86,7 +91,7 @@ class TestTempFrostv0 {
     fun callv0endpoint() = runBlocking {
         //ARRANGE
         var requestedUrl: String? = null
-        var mockEngine = MockEngine { request ->
+        val mockEngine = MockEngine { request ->
             requestedUrl = request.url.toString()
             //returns a valid v0-json, but empty to deserialize
             respond(
@@ -169,14 +174,14 @@ class TestTempFrostv0 {
         val geoJson = """
             [
               {
-                "place_id": 0,
+                "placeID": 0,
                 "licence": "",
-                "osm_type": "",
-                "osm_id": 0,
-                "boundingbox": ["",""],
+                "osmType": "",
+                "osmID": 0,
+                "boundingBox": ["",""],
                 "lat": "60.0",
                 "lon": "5.0",
-                "display_name": "",
+                "displayName": "",
                 "class": "",
                 "type": "",
                 "importance": 0.0
@@ -198,7 +203,7 @@ class TestTempFrostv0 {
         val fakeGeo = GeoLocDataSource(geoClient)
 
         //a minimal sample response from the frost api for 2024-01-01
-        val fakev0 = V0ObservationResponse(
+        V0ObservationResponse(
             data = listOf(
                 V0Series(
                     sourceId = "SNTEST",

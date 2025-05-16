@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team5.ui
+package no.uio.ifi.in2000.team5.ui.savings
 
 data class SavingsUiState(
     val annualProductionKwh: Double = 0.0,

@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -41,9 +41,9 @@ fun ExpandableCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.Black.copy(alpha = 0.5f),
-            contentColor   = Color.White
+            contentColor = Color.White
         )
-    )  {
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -58,14 +58,14 @@ fun ExpandableCard(
                     text = title,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color     = Color.White
+                    color = Color.White
                 )
                 IconButton(
                     modifier = Modifier.weight(1f),
                     onClick = { expanded = !expanded }
                 ) {
                     Icon(
-                        imageVector = if (expanded) Icons.Default.ArrowBack else Icons.Default.ArrowBack,
+                        imageVector = if (expanded) Icons.AutoMirrored.Filled.ArrowBack else Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = if (expanded) "Vis mindre" else "Vis mer"
                     )
                 }

@@ -1,49 +1,61 @@
 package no.uio.ifi.in2000.team5.ui.screens.main.overlays
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
-import androidx.navigation.NavHost
 import no.uio.ifi.in2000.team5.ui.frost.ExpandableCard
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import no.uio.ifi.in2000.team5.ui.frost.WeatherCard
 
-@OptIn(ExperimentalMaterial3Api::class)
+// This file is used to display the weather menu overlay in the app
 @Composable
 fun WeatherMenuOverlay(
-    frostViewModel:       FrostViewModel           = viewModel(),
-    loc:                  String,
-    onDismiss:            () -> Unit,
-    navController:        NavController,
-    modifier:             Modifier                 = Modifier
+    modifier: Modifier = Modifier,
+    loc: String,
+    onDismiss: () -> Unit,
+    frostViewModel: FrostViewModel = viewModel()
 ) {
-    val uiState     by frostViewModel.uiState.collectAsState()
+    val uiState by frostViewModel.uiState.collectAsState()
     val weatherData = uiState.data
 
     Surface(
-        modifier        = modifier
+        modifier = modifier
             .fillMaxWidth()
             .wrapContentHeight()
             .heightIn(max = 500.dp),
-        color           = Black.copy(alpha = 0.5f),
+        color = Black.copy(alpha = 0.5f),
         shadowElevation = 8.dp,
-        shape           = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+        shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
     ) {
         Scaffold(
             containerColor = Color.Transparent,
-            contentColor   = Color.White,   // ← make all text/icons default to white
+            contentColor = Color.White,   // ← make all text/icons default to white
             topBar = {
                 Row(
                     Modifier
@@ -76,8 +88,9 @@ fun WeatherMenuOverlay(
                 } else {
                     weatherData.forEach { tSeries ->
                         WeatherCard(tSeries)
-                        Spacer(Modifier
-                            .height(12.dp),
+                        Spacer(
+                            Modifier
+                                .height(12.dp),
                         )
                     }
                 }
@@ -89,21 +102,21 @@ fun WeatherMenuOverlay(
                     style = MaterialTheme.typography.headlineMedium
                 )
                 ExpandableCard(
-                    title       = "Gjennomsnittstemperatur",
+                    title = "Gjennomsnittstemperatur",
                     description = "Gjennomsnittlig temperatur",
-                    tableData   = uiState.meanTemps
+                    tableData = uiState.meanTemps
                 )
                 Spacer(Modifier.height(12.dp))
                 ExpandableCard(
-                    title       = "Skydekke",
+                    title = "Skydekke",
                     description = "",
-                    tableData   = uiState.meanCloud
+                    tableData = uiState.meanCloud
                 )
                 Spacer(Modifier.height(12.dp))
                 ExpandableCard(
-                    title       = "Snø",
+                    title = "Snø",
                     description = "",
-                    tableData   = uiState.meanSnow
+                    tableData = uiState.meanSnow
                 )
 
                 Spacer(Modifier.height(24.dp))
