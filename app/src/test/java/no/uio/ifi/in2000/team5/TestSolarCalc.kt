@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 //unit tests for SolarCalc (math calculations)
-class testSolarCalc {
+class TestSolarCalc {
     //tests that it calculates energy produced over time
     @Test
     fun testEnergyOverTime() {

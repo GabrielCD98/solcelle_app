@@ -86,7 +86,7 @@ class TestTempFrostv0 {
     fun callv0endpoint() = runBlocking {
         //ARRANGE
         var requestedUrl: String? = null
-        var mockEngine = MockEngine { request ->
+        val mockEngine = MockEngine { request ->
             requestedUrl = request.url.toString()
             //returns a valid v0-json, but empty to deserialize
             respond(
@@ -198,7 +198,7 @@ class TestTempFrostv0 {
         val fakeGeo = GeoLocDataSource(geoClient)
 
         //a minimal sample response from the frost api for 2024-01-01
-        val fakev0 = V0ObservationResponse(
+        V0ObservationResponse(
             data = listOf(
                 V0Series(
                     sourceId = "SNTEST",
