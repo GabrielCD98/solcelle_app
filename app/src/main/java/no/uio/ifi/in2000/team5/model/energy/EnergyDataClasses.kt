@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.team5.model.energy
 
-
+// This file contains data classes for handling the energy response
 import kotlinx.serialization.Serializable
 
 @Serializable
