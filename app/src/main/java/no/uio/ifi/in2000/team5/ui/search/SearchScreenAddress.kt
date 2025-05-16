@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team5.ui.search
 
 
+import android.annotation.SuppressLint
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
@@ -52,6 +53,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -61,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team5.ui.guide.GuideScreen
 
 // todo refactor?
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 fun SearchScreenAddress(
     navController: NavHostController,
@@ -78,7 +81,7 @@ fun SearchScreenAddress(
     // query is the text in the search bar and used to get suggestions
     val query by viewModel.query.collectAsState()
 
-    val boxBaseColor = Color(0xFF010634)
+    val boxBaseColor = Black
 
     // Control whether guide is showing
     var showGuide by rememberSaveable { mutableStateOf(false) }
@@ -155,6 +158,7 @@ fun SearchScreenAddress(
             // Suggested addresses list
             AddressSuggestionsList(
                 suggestions = viewModel.suggestions,
+                baseColor = boxBaseColor,
                 onSuggestionClick = { suggestion ->
                     // hides keyboard when a suggestion is selected
                     focusManager.clearFocus()
@@ -197,16 +201,15 @@ fun SearchScreenAddress(
 @Composable
 fun SuggestionAddressItem(
     suggestion: AddressAutofillSuggestion,
+    baseColor: Color = Color(0xFF010634),
     onClick: () -> Unit
 ) {
-
-    val boxBaseColor = Color(0xFF010634)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 0.5.dp) // Minimized spacing between items
             .background(
-                color = boxBaseColor.copy(alpha = 1f),
+                color = baseColor.copy(alpha = 1f),
                 shape = RoundedCornerShape(2.dp) // Reduced corner radius
             )
             .clickable(onClick = onClick)
@@ -303,6 +306,7 @@ fun AddressSuggestionsList(
     onSuggestionClick: (AddressAutofillSuggestion) -> Unit,
     modifier: Modifier = Modifier,
     maxItems: Int = 4,
+    baseColor: Color = Color(0xFF010634),
     suggestionOffset: Dp = 20.dp
 ) {
     if (suggestions.isEmpty()) return
@@ -312,7 +316,7 @@ fun AddressSuggestionsList(
             .offset(y = suggestionOffset)
     ) {
         items(suggestions.take(maxItems)) { suggestion ->
-            SuggestionAddressItem(suggestion) {
+            SuggestionAddressItem(suggestion, baseColor = baseColor) {
                 onSuggestionClick(suggestion)
             }
         }
@@ -344,9 +348,9 @@ fun ShowHomesButton(
 fun InfoButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    //iconTint: Color = Color.White,
-    background: Color = Color(0x66010634),
-    size: Dp = 40.dp,
+    iconTint: Color = Color.White,
+    background: Color = Color.Black,
+    size: Dp = 56.dp,
     padding: Dp = 8.dp
 ) {
     Box(
@@ -361,7 +365,7 @@ fun InfoButton(
         Icon(
             imageVector = Icons.Default.Info,
             contentDescription = "Show guide",
-            //tint = iconTint
+            tint = iconTint,
         )
     }
 }

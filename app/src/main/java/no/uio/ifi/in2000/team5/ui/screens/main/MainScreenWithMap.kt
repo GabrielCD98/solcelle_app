@@ -1,9 +1,9 @@
 package no.uio.ifi.in2000.team5.ui.screens.main
 
+import android.util.Log
 import androidx.navigation.NavController
 import androidx.navigation.NavHost
 import androidx.navigation.NavHostController
-import no.uio.ifi.in2000.team5.ui.mapbox.RoofMapScreen2
 import no.uio.ifi.in2000.team5.ui.screens.main.overlays.PanelMenuOverlay
 
 import androidx.compose.foundation.layout.Box
@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -47,6 +48,11 @@ import no.uio.ifi.in2000.team5.ui.screens.main.overlays.WeatherMenuOverlay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.room.util.wrapMappedColumns
+import no.uio.ifi.in2000.team5.ui.guide.GuideMap
+import no.uio.ifi.in2000.team5.ui.guide.GuideScreen
+import no.uio.ifi.in2000.team5.ui.mapbox.MapWithPolygonClick2
+import no.uio.ifi.in2000.team5.ui.search.InfoButton
 
 enum class Segment { ROOF, PANEL, SAVINGS, WEATHER }
 private val BottomBarHeight = 36.dp
@@ -69,13 +75,19 @@ fun MainScreenWithMap(
     var showPanelMenu   by rememberSaveable { mutableStateOf(false) }
     var showWeatherMenu by rememberSaveable { mutableStateOf(false) }
 
+    // Control whether guide is showing
+    var showGuide by rememberSaveable { mutableStateOf(false) }
+    // Exit guide handler
+    val handleGuideFinish = { showGuide = false }
+
     // VM state
 //    val annualWh    by calculationViewModel.annualProductionWh
     val selectedPanel by calculationViewModel.selectedPanel
 
     Box(Modifier.fillMaxSize()) {
         // 1) Map background
-        RoofMapScreen2(lng, lat)
+        MapWithPolygonClick2(lng, lat, selectedRoofIds = roofViewModel.roofMap.keys,
+            onRoofClicked = roofViewModel::toggleRoof)
 
         IconButton(
             onClick = {
@@ -100,6 +112,19 @@ fun MainScreenWithMap(
                 contentDescription = "Tilbake til søk"
             )
         }
+        InfoButton(
+            onClick = {
+                Log.d("SearchMap", "Info tapped")
+
+                showGuide = true
+            },
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 80.dp, end = 16.dp)
+                .offset(y = (40).dp)
+
+
+        )
 
         // 3) Bottom bar toggles
         SegmentedBottomBar(
@@ -151,6 +176,10 @@ fun MainScreenWithMap(
                     .align(Alignment.BottomCenter)
                     .offset(y = -98.dp)
             )
+        }
+        if(showGuide) {
+            // Show the guide screen
+            GuideMap(onFinish = handleGuideFinish)
         }
     }
 }

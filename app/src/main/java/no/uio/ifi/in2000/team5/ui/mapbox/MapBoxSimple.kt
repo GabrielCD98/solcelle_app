@@ -93,20 +93,7 @@ fun MapWithPolygonClick2(
 }
 
 
-@Composable
-fun RoofMapScreen2(
-    long: Double,
-    lat: Double,
-    viewModel: RoofViewModel = viewModel()
-) {
-    Column(Modifier.fillMaxSize()) {
-        // Map gets most of the screen, but not all
-        Box(modifier = Modifier.weight(1f)) {
-            MapWithPolygonClick2(long, lat, selectedRoofIds = viewModel.roofMap.keys,
-                onRoofClicked = viewModel::toggleRoof)
-        }
-    }
-}
+
 
 // this returns a Roof object from a JSONObject and Geometry with all properties
 // We get the JSONObject when clicking the polygon in mapbox map

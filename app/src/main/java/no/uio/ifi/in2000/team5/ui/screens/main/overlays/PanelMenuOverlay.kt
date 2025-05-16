@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,7 +39,6 @@ import no.uio.ifi.in2000.team5.model.roof.Roof
 import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun PanelMenuOverlay(
     roofs: List<Roof>,
@@ -57,7 +58,8 @@ fun PanelMenuOverlay(
     val context = LocalContext.current
     var profileName by rememberSaveable { mutableStateOf(roofViewModel.currentProfileName ?: "") }
     val panels = PanelsRepository.panelList
-    val defaultPanel: SolarPanel = roofViewModel.currentPanelType ?: PanelsRepository.getDefaultPanel()
+    val defaultPanel: SolarPanel =
+        roofViewModel.currentPanelType ?: PanelsRepository.getDefaultPanel()
     var selectedPanel by remember { mutableStateOf(defaultPanel) }
     var expandedDropdown by remember { mutableStateOf(false) }
     var useBetter by remember { mutableStateOf(selectedPanel.name == PanelsRepository.panelList[1].name) }
@@ -71,11 +73,13 @@ fun PanelMenuOverlay(
         shadowElevation = 8.dp,
         shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
     ) {
+
         Column(
             Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
+
             // ─── Øvre innhold ─────────────────────────────────────────────
             OutlinedTextField(
                 value = profileName,
@@ -87,7 +91,7 @@ fun PanelMenuOverlay(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp)
-                    .onFocusChanged { focusState: FocusState ->}
+                    .onFocusChanged { focusState: FocusState -> }
             )
 
             ExposedDropdownMenuBox(
@@ -149,7 +153,11 @@ fun PanelMenuOverlay(
                         if (ProfilesRepository.saveProfile(context, profile))
                             Toast.makeText(context, "Profil lagret", Toast.LENGTH_SHORT).show()
                         else
-                            Toast.makeText(context, "Profilnavn finnes fra før", Toast.LENGTH_SHORT)
+                            Toast.makeText(
+                                context,
+                                "Profilnavn finnes fra før",
+                                Toast.LENGTH_SHORT
+                            )
                                 .show()
                     }
                 },

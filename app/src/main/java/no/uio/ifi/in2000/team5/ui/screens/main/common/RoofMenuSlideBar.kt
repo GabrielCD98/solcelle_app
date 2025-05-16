@@ -47,6 +47,7 @@ fun RoofMenuSlideBar(
     // Local slider position, starts from parent-controlled panelCount
     var internalCount by rememberSaveable(roof.fid.toString()) { mutableStateOf(panelCount) }
 
+
     Column(
         modifier
             .fillMaxWidth()
@@ -60,15 +61,12 @@ fun RoofMenuSlideBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment     = Alignment.CenterVertically
         ) {
-            Text("Takflate #${roof.fid}", color = Color.White)
-            if (isSelected) {
-                Icon(Icons.Default.Check, contentDescription = null, tint = Color.Green)
-            }
+            Text("  Takflate #${roof.fid}", color = Color.White)
         }
 
         if (isSelected) {
             Spacer(Modifier.height(8.dp))
-            
+
             Slider(
                 value = panelCount.toFloat(),
                 onValueChange = { v ->
@@ -83,7 +81,7 @@ fun RoofMenuSlideBar(
             )
 
             Text(
-                "$panelCount / ${roof.panelMaxCount}",
+                "Antall solcellepanerer: $panelCount / ${roof.panelMaxCount}",
                 color = Color.White,
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp)
             )
