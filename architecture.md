@@ -116,5 +116,122 @@ Bruker `androidx.navigation.compose` med rutemønster:
 - Følg eksisterende pakke- og navnekonvensjoner
 
 ---
+## 11. Arkitekturdiagram
+```mermaid
+flowchart TD
+    %% Brukergrensesnitt / Skjermbilder
+    Bruker((Bruker))
+    subgraph Compose_UI
+        SearchScreen["SearchScreenAddress"]
+        MainScreen["MainScreenWithMap"]
+        ProfileListScreen
+        HomeProfileScreen
+        WeatherDataScreen
+    end
 
+    %% ViewModels (forenklet for oversikt)
+    SearchVM["SearchViewModel"]
+    MapVM["RoofViewModel"]
+    CalcVM["CalculationViewModel"]
+    ProfileVM["ProfileViewModel"]
+    FrostVM["FrostViewModel"]
 
+    %% Repositories og datalag
+    subgraph DataRepos
+        ProfilesRepo["ProfilesRepository (SharedPrefs)"]
+        LocationForecastRepo["LocationForecastRepository"]
+        FrostRepo
+        PanelRepo
+        SavingsRepo
+        SolarCalcRepo["SolarCalculationRepository"]
+    end
+
+    %% Kalkulasjon og utils
+    subgraph Kalkulasjon
+        SolarCalc["SolarCalc"]
+        GridPanelFitter
+        CostAnalysis
+    end
+
+    %% Eksterne APIer
+    subgraph Eksterne_APIer
+        NominatimAPI
+        MapboxAPI
+        LocationForecastAPI
+        FrostAPI
+        PVGIS_API
+        PriceAPI
+    end
+
+    %% Lokal lagring
+    SharedPreferences
+
+    %% Datamodeller
+    subgraph Datamodeller
+        Profile
+        Roof
+        SolarPanel
+        WeatherData
+        Savings
+        HourlyProduction
+    end
+
+    %% Flyt mellom komponenter
+
+    %% UI flyt
+    Bruker --> SearchScreen
+    SearchScreen --> SearchVM
+    SearchVM --> NominatimAPI
+    SearchScreen --> MainScreen
+    MainScreen --> MapVM
+    MainScreen --> CalcVM
+    MainScreen --> MapboxAPI
+    MainScreen --> PanelRepo
+    MainScreen --> SolarCalc
+    MainScreen --> ProfileVM
+    MainScreen --> ProfileListScreen
+    ProfileListScreen --> ProfileVM
+    ProfileListScreen --> HomeProfileScreen
+    HomeProfileScreen --> ProfileVM
+    HomeProfileScreen --> FrostVM
+    HomeProfileScreen --> WeatherDataScreen
+    HomeProfileScreen --> SavingsRepo
+    HomeProfileScreen --> SolarCalcRepo
+    WeatherDataScreen --> FrostVM
+    WeatherDataScreen --> WeatherData
+
+    %% ViewModels til Repositories
+    SearchVM --> ProfilesRepo
+    ProfileVM --> ProfilesRepo
+    FrostVM --> FrostRepo
+    CalcVM --> SolarCalcRepo
+    CalcVM --> LocationForecastRepo
+    CalcVM --> SavingsRepo
+    CalcVM --> PanelRepo
+    SearchVM --> MapboxAPI
+    MapVM --> Roof
+    
+
+    %% Repos til API/Lagring
+    ProfilesRepo --> SharedPreferences
+    FrostRepo --> FrostAPI
+    LocationForecastRepo --> LocationForecastAPI
+    SolarCalcRepo --> PVGIS_API
+    SavingsRepo --> PriceAPI
+    PanelRepo --> SolarPanel
+
+    %% Kalkulasjon
+    SolarCalcRepo --> SolarCalc
+    SolarCalc --> GridPanelFitter
+    SavingsRepo --> CostAnalysis
+
+    %% Modellflyt
+    ProfilesRepo --> Profile
+    FrostRepo --> WeatherData
+    LocationForecastRepo --> HourlyProduction
+    SolarCalcRepo --> HourlyProduction
+    SavingsRepo --> Savings
+    PanelRepo --> SolarPanel
+    MainScreen --> MapboxAPI
+    Profile --> Roof
+```
