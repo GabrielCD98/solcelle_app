@@ -3,9 +3,9 @@ package no.uio.ifi.in2000.team5.data.repository
 import android.annotation.SuppressLint
 import android.util.Log
 import no.uio.ifi.in2000.team5.data.avarages.MonthlyData
-import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecast
-import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyForecastWithSun
-import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
+import no.uio.ifi.in2000.team5.model.locationForecastResponse.HourlyForecast
+import no.uio.ifi.in2000.team5.model.locationForecastResponse.HourlyForecastWithSun
+import no.uio.ifi.in2000.team5.model.locationForecastResponse.HourlyProduction
 import no.uio.ifi.in2000.team5.model.roof.Roof
 import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
 import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
