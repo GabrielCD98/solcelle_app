@@ -6,7 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team5.model.Polygon.PolygonData
+import no.uio.ifi.in2000.team5.model.polygon.PolygonData
 
 @Composable
 fun PanelFitEditor(polygonData: PolygonData, onUpdate: (Int) -> Unit) {

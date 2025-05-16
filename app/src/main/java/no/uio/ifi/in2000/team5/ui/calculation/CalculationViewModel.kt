@@ -12,7 +12,7 @@ import kotlinx.coroutines.withContext
 import no.uio.ifi.in2000.team5.data.remote.PVGISRepo
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.data.repository.SolarCalculationRepo
-import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
+import no.uio.ifi.in2000.team5.model.locationForecastResponse.HourlyProduction
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
