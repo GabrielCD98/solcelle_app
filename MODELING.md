@@ -783,7 +783,9 @@ flowchart TD
 
 2.1 Bruker velger en adresse utenfor Oslo
 
-2.2 Bruker får ikke opp polygoner på taket og returnerer til steg 2
+2.2 Bruker trykker på "finn bolig"
+
+2.3 Bruker får ikke opp polygoner på taket og returnerer til steg 2
 </p>
 
 <picture>
