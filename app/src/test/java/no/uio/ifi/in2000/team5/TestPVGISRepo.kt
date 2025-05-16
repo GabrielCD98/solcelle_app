@@ -7,7 +7,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-//unit tests for PvgisApi
+//unit tests for PVGIS-Api
 class TestPVGISRepo {
 
     //tests that the API throws an exception when given invalid latitude
@@ -26,6 +26,7 @@ class TestPVGISRepo {
             }
         }
     }
+
     //tests that the API throws an exception when given invalid longitude
     @Test
     fun testInvalidLongitude() {

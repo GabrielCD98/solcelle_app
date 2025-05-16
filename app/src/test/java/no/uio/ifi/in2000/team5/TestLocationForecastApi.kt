@@ -23,6 +23,7 @@ class TestLocationForecastApi {
             }
         }
     }
+
     //tests that the API throws an exception when given invalid longitude
     @Test
     fun invalidLon() {

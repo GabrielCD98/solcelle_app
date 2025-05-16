@@ -5,13 +5,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 //unit tests for SolarCalc (math calculations)
-class testSolarCalc {
+class TestSolarCalc {
     //tests that it calculates energy produced over time
     @Test
     fun testEnergyOverTime() {
         //Arrange
         val pOutput = 200.0      //watt
-        val hours   = 3.5        //hours
+        val hours = 3.5        //hours
 
         //Act
         val energyWh = SolarCalc.energyPerHour(pOutput, hours)
@@ -25,7 +25,7 @@ class testSolarCalc {
     fun testTemperateEfficiencyDec() {
         //Arrange
         val nSTC = 0.20          //efficiency under standard test conditions
-        val y    = -0.004        // temperature coefficient (negative means efficiency drops with heat)
+        val y = -0.004        // temperature coefficient (negative means efficiency drops with heat)
         val tCell = 35.0         // actual panel temperature (warmer than STC)
 
         //Act
@@ -39,9 +39,9 @@ class testSolarCalc {
     @Test
     fun testLightSources() {
         //Arrange
-        val theta      = Math.toRadians(30.0)   //sunlight hits the panel at 30 degrees
-        val gBeam      = 800.0                  //direct sunlight
-        val gDiffuse   = 100.0                  //diffuse sunlight
+        val theta = Math.toRadians(30.0)   //sunlight hits the panel at 30 degrees
+        val gBeam = 800.0                  //direct sunlight
+        val gDiffuse = 100.0                  //diffuse sunlight
         val gReflected = 20.0                   //ground-reflected sunlight
 
         //Act
