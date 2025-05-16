@@ -1,5 +1,4 @@
-package no.uio.ifi.in2000.team5.model.Polygon
-
+package no.uio.ifi.in2000.team5.model.polygon
 
 data class PolygonData(
     val id: Int,
