@@ -26,7 +26,7 @@ fun WeatherCard(tSeries: TSeries) {
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.Black.copy(alpha = 0.6f),
-            contentColor   = Color.White
+            contentColor = Color.White
         )
     ) {
         Column(
