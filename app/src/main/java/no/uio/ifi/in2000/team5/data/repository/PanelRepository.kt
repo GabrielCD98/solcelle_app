@@ -2,7 +2,7 @@ package no.uio.ifi.in2000.team5.data.repository
 
 import no.uio.ifi.in2000.team5.model.solarPanel.SolarPanel
 
-
+// This repository provides 2 panels to choose from.
 object PanelsRepository{
     val panelList = listOf(
         SolarPanel(

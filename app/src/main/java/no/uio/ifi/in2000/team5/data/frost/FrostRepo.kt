@@ -1,7 +1,6 @@
 package no.uio.ifi.in2000.team5.data.frost
-import android.os.Build
+
 import android.util.Log
-import androidx.annotation.RequiresApi
 import no.uio.ifi.in2000.team5.data.avarages.WeatherData
 import no.uio.ifi.in2000.team5.data.avarages.mapFrostResponseToWeatherData
 import no.uio.ifi.in2000.team5.data.avarages.mapV0ResponseToWeatherData
@@ -10,19 +9,24 @@ import no.uio.ifi.in2000.team5.model.frostLocation.AddressFrostResponse
 import no.uio.ifi.in2000.team5.model.frostLocation.TSeries
 import no.uio.ifi.in2000.team5.model.location.AddressLocation
 
-class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), private val geoSource: GeoLocDataSource = GeoLocDataSource()) {
-    val locDataSrc = GeoLocDataSource()
+// Repository class responsible for fetching and processing weather data from Frost API.
+class FrostRepo(
+    private val dataSource: FrostDataSource = FrostDataSource(),
+    private val geoSource: GeoLocDataSource = GeoLocDataSource()
+) {
+    private val locDataSrc = GeoLocDataSource()
 
-    suspend fun getWeatherByAdress(address:String): List<TSeries>? {
-        val new:String  = address.lowercase().replace(" ","+")
+    // Fetches weather data by address.
+    suspend fun getWeatherByAddress(address: String): List<TSeries>? {
+        val new: String = address.lowercase().replace(" ", "+")
 
         val location: AddressLocation? = locDataSrc.fetchByAddress(new)
-        Log.d("FrostRepo","Location retrieved , ${new},${location}")
+        Log.d("FrostRepo", "Location retrieved , ${new},${location}")
 
-        if (location != null){
-            val res:AddressFrostResponse? =dataSource.fetchByCoords(location.lat,location.lon)
+        if (location != null) {
+            val res: AddressFrostResponse? = dataSource.fetchByCoords(location.lat, location.lon)
             if (res != null) {
-                Log.d("FrostRepo","data retrieved,${res}")
+                Log.d("FrostRepo", "data retrieved,${res}")
                 // Checks that the observation is of quality zero (good).
                 return res.data.tseries.map { tSeries ->
                     tSeries.copy(
@@ -37,13 +41,14 @@ class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), priv
         return null
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
-    suspend fun getMeanTemp(address:String): List<WeatherData>? {
-        val clean = address.lowercase().replace(" ","+")
+    // Fetches mean temperature data by address.
+    suspend fun getMeanTemp(address: String): List<WeatherData>? {
+        val clean = address.lowercase().replace(" ", "+")
         //geocode -> lat/ lon
         val loc = geoSource.fetchByAddress(clean) ?: return null
         //find nearest station id
-        val stationId = dataSource.findNearestTempStationId(loc.lat.toDouble(), loc.lon.toDouble()) ?: return null
+        val stationId = dataSource.findNearestTempStationId(loc.lat.toDouble(), loc.lon.toDouble())
+            ?: return null
         //fetch v0 observation data
         val v0 = dataSource.fetchMeanTemp(stationId) ?: return null
         val list = mapV0ResponseToWeatherData(v0)
@@ -56,13 +61,13 @@ class FrostRepo(private val dataSource:FrostDataSource = FrostDataSource(), priv
         return mapV0ResponseToWeatherData(v0)
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
+    // Fetches mean cloud area data by address.
     suspend fun getMeanCloud(loc: String): List<WeatherData>? {
         val response = dataSource.fetchMeanCloudArea(loc)
         return response?.let { mapFrostResponseToWeatherData(it, "cloud") }
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
+    // Fetches mean snow thickness data by address.
     suspend fun getMeanSnow(loc: String): List<WeatherData>? {
         val response = dataSource.fetchSnowThickness(loc)
         return response?.let { mapFrostResponseToWeatherData(it, "snow") }
