@@ -1,18 +1,15 @@
 package no.uio.ifi.in2000.team5
-import android.annotation.SuppressLint
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
-
 import androidx.compose.material3.Scaffold
-
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -20,23 +17,17 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.model.profile.Profile
-import no.uio.ifi.in2000.team5.ui.savings.SavingsViewModel
 import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
-
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
-import no.uio.ifi.in2000.team5.ui.home.HomeProfileScreen
-
-
-
 import no.uio.ifi.in2000.team5.ui.home.WeatherDataScreen
+import no.uio.ifi.in2000.team5.ui.home.homeProfileScreen
+import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
+import no.uio.ifi.in2000.team5.ui.profile.ProfileListScreen
+import no.uio.ifi.in2000.team5.ui.savings.SavingsViewModel
+import no.uio.ifi.in2000.team5.ui.screens.main.MainScreenWithMap
 import no.uio.ifi.in2000.team5.ui.search.SearchScreenAddress
 import no.uio.ifi.in2000.team5.ui.search.SearchViewModel
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
-
-import no.uio.ifi.in2000.team5.ui.mapbox.RoofViewModel
-
-import no.uio.ifi.in2000.team5.ui.profile.ProfileListScreen
-import no.uio.ifi.in2000.team5.ui.screens.main.MainScreenWithMap
 
 
 class MainActivity : ComponentActivity() {
@@ -141,7 +132,7 @@ class MainActivity : ComponentActivity() {
                         ) { backStackEntry ->
                             val profileName = backStackEntry.arguments!!.getString("profileName")!!
                             val profileCity = backStackEntry.arguments!!.getString("profileCity")!!
-                            HomeProfileScreen(
+                            homeProfileScreen(
                                 profileName   = profileName,
                                 dataViewModel = dataViewModel,
                                 savingsViewModel = savingsViedModel,

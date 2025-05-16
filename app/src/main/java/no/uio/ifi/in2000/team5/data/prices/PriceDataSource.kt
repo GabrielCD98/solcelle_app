@@ -1,3 +1,4 @@
+
 package no.uio.ifi.in2000.team5.data.prices
 
 import io.ktor.client.HttpClient
@@ -24,20 +25,20 @@ class PriceDataSource {
     }
 
     suspend fun fetchPrices(place: String): List<EnergyPriceEntry>? {
-        // If the user passed “NO1” or “NO2”, use it directly; otherwise do the name→code lookup:
+        // 1) If the user passed “NO1” or “NO2”, use it directly; otherwise do the name→code lookup:
         val code = if (place.matches(Regex("NO\\d"))) {
             place                           // already a code
         } else {
             areaCodes()[place] ?: return null
         }
 
-        // Build today’s URL as before
+        // 2) Build today’s URL as before
         val today = LocalDate.now()
         val year = today.year.toString()
         val monthDay = today.format(DateTimeFormatter.ofPattern("MM-dd"))
         val url = "https://www.hvakosterstrommen.no/api/v1/prices/$year/${monthDay}_$code.json"
 
-        // Fetch & deserialize
+        // 3) Fetch & deserialize
         return try {
             ktorHttpClient.get(url).body()
         } catch (e: Exception) {
@@ -45,17 +46,6 @@ class PriceDataSource {
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 

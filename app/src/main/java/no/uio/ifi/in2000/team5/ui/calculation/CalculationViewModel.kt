@@ -12,10 +12,13 @@ import kotlinx.coroutines.withContext
 import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.data.remote.PVGISRepo
-import no.uio.ifi.in2000.team5.data.repository.PanelsRepository
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.data.repository.SolarCalculationRepo
 import no.uio.ifi.in2000.team5.model.locationForecastResponse.HourlyProduction
+import no.uio.ifi.in2000.team5.model.roof.LoadOption
+import no.uio.ifi.in2000.team5.model.roof.RoofAnnualSummary
+import no.uio.ifi.in2000.team5.model.roof.RoofProduction
+import no.uio.ifi.in2000.team5.model.roof.RoofSummary
 import no.uio.ifi.in2000.team5.model.sun.SolarPositionLogger
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -23,29 +26,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-
-// Holds hourly production and total energy output for a single roof.
-data class RoofProduction(
-    val roofId: Int,
-    val hourly: List<HourlyProduction>,
-    val totalWh: Double
-)
-
-
-
-// Small classes for roof summary
-data class RoofSummary(
-    val roofId: Int,
-    val totalWh: Double
-)
-data class RoofAnnualSummary(
-    val roofId: Int,
-    val averageDailyWh: Double
-)
-data class LoadOption(
-    val name: String,
-    val powerW: Int
-)
 
 class CalculationViewModel @JvmOverloads constructor(
     application: Application,
@@ -61,7 +41,6 @@ class CalculationViewModel @JvmOverloads constructor(
 
     // State variables for error messages and computed values
     private var errorMessage                = mutableStateOf<String?>(null)
-    var averageDailyProduction     = mutableStateOf<Double?>(null)
     var nextHourProductionNY       = mutableStateOf<Double?>(null)
     var productionRestOfDay        = mutableStateOf<Double?>(null)
     var productionTomorrow         = mutableStateOf<Double?>(null)
@@ -162,10 +141,6 @@ class CalculationViewModel @JvmOverloads constructor(
 
     // Snow fraction state: 0 = no snow, 1 = full blockage
     private var currentSnow = mutableStateOf<Double?>(0.0)
-
-    // Panel selection
-    var selectedPanel = mutableStateOf(PanelsRepository.getDefaultPanel())
-        private set
 
     // PVGIS year range
     private val startYear = 2020
