@@ -782,6 +782,7 @@ flowchart TD
 <br>
 
 4.1 Bruker velger en adresse utenfor Oslo
+
 4.2 Bruker får ikke opp polygoner på taket og returnerer til steg 2
 </p>
 
