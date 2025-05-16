@@ -715,17 +715,23 @@ flowchart TD
 ###### Postbetingelser: Brukeren får en beregning på estimerte besparelser per månded.
 
 #### Hovedflyt:
-###### 1. Brukeren åpner appen
-###### 2. Brukeren skriver inn sin adresse i søkefeltet
-###### 3. Brukeren trykker på "finn bolig"
-###### 4. Brukeren velger takflate(r) på kartet
-###### 5. Brukeren trykker på panel-knappen
-###### 6. Brukeren skriver profilnavn
-###### 7. Brukeren trykker på "lagre profil"
-###### 8. Brukeren trykker "til profiler"
-###### 9. Brukeren trykker på "vis bolig" på profilen sin
-###### 10. Systemet viser beregnet sum/ mnd til brukeren
+<p> 1. Brukeren åpner appen
+2. Brukeren skriver inn sin adresse i søkefeltet
+3. Brukeren trykker på "finn bolig"
+4. Brukeren velger takflate(r) på kartet
+5. Brukeren trykker på panel-knappen
+6. Brukeren skriver profilnavn
+7. Brukeren trykker på "lagre profil"
+8. Brukeren trykker "til profiler"
+9. Brukeren trykker på "vis bolig" på profilen sin
+10. Systemet viser beregnet sum/ mnd til brukeren
 
+4.1 Bruker av-velger takflate(r) og returnerer til steg 5
+
+6.1 Bruker bytter paneltype til bedre og returnerer til steg 7
+
+6.1.1 Bruker endrer antall solcellepaneler og returnerer til steg 7
+</p>
 <picture>
   <!-- Dersom brukeren er i mørk modus: -->
   <source
@@ -738,4 +744,5 @@ flowchart TD
     width="600"
     height="400">
 </picture>
+
 
