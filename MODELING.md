@@ -634,9 +634,169 @@ direction TB
 
 
 ```
+
 ## Activity Diagram
+```mermaid
+%%{init:{
+  "flowchart": {
+    "useMaxWidth": false,
+    "htmlLabels":false
+  }
+}}%%
+flowchart TD
+  %% Søke- og panelflyt
+  A([Start Søkeside]) --> B[Bruker skriver inn adresse]
+  B --> B1[Laster adresseforslag…]
+  B1 --> C{Finnes adressen?}
+  C -- Nei --> D[Vis feilmelding og tilbake til søk]
+  D --> B
+  C -- Ja --> B2[Laster kart…]
+  B2 --> E[Vis kart med huset]
+  E --> F[Bruker klikker på panel]
+
+  %% Felles steg før panel
+  F --> G[Åpne panel-UI]
+
+  %% Opprett ny profil
+  subgraph Opprett_ny_profil["Opprett ny profil"]
+    G --> H1[Skriv profilnavn]
+    H1 --> H2[Velg takflater]
+    H2 --> H3[Dra slider: antall solceller]
+    H3 --> H4[Velg solcelletype]
+    H4 --> H5[Trykk Lagre profil]
+    H5 --> I1[Profil lagret → bekreftelse]
+    I1 --> M[Gå til Lagrede profiler / ProfileListScreen]
+  end
+
+  %% Rediger eksisterende profil
+  %% Start rediger når bruker trykker profil i liste
+  M --> E1
+  subgraph Rediger_eksisterende_profil["Rediger eksisterende profil"]
+    E1[Prefyll profilnavn] --> E2[Juster takflater]
+    E2 --> E3[Juster slider: antall solceller]
+    E3 --> E4[Bytt solcelletype]
+    E4 --> E5[Trykk Lagre endringer]
+    E5 --> I2[Endringer lagret → bekreftelse]
+    I2 --> M
+    E1 --> J
+  end
+
+  %% Værdata fra panel
+  G --> J[Laster værdata…]
+  J --> K[Vis gjennomsnitts værdata]
+
+  %% ProfileListScreen-flyt
+  M --> O[Slett profil]
+  O --> M
+  M --> P[Naviger til HomeProfileScreen]
+
+  %% HomeProfileScreen-flyt
+  P --> Q[Laster økonomisk oversikt…]
+  P --> R[Laster strømproduksjon…]
+  Q --> S[Vis økonomisk oversikt]
+  R --> T[Vis strømproduksjon]
+  P --> U[Naviger til WeatherDataScreen]
+  P --> M[Lagrede profiler]
+  P --> A[Startskjerm med søkefelt]
+
+  %% WeatherDataScreen-flyt
+  U --> V[Laster værdata…]
+  V --> W[Vis gjennomsnitts værdata]
+  W --> P
+```
 
 ## Use Case Diagram
+### Use Case Diagram for "Sjekker hvor mye strøm man kan spare i måneden"
+#### Tekstlig bekrivelse av use case
+###### Navn: Sjekker hvor mye strøm man kan spare i måneden
+###### Primæraktør: Bruker (huseier)
+###### Sekundæraktør: Mapbox, HvaKosterStrømmen, PVGIS, MET-proxy, Frost, GeoCode
+###### Prebetingelser: Appen er installert og brukeren har tilgang til internett.
+###### Postbetingelser: Brukeren får en beregning på estimerte besparelser per månded.
 
+##### Hovedflyt:
+<p> 
 
+1. Brukeren åpner appen
 
+2. Brukeren skriver inn og velger sin adresse i søkefeltet
+
+3. Brukeren trykker på "finn bolig"
+
+4. Brukeren velger takflate(r) på kartet
+
+5. Brukeren trykker på panel-knappen
+
+6. Brukeren skriver profilnavn
+
+7. Brukeren trykker på "lagre profil"
+
+8. Brukeren trykker "til profiler"
+
+9. Brukeren trykker på "vis bolig" på profilen sin
+
+10. Systemet viser beregnet sum/ mnd til brukeren
+
+<br>
+
+4.1 Bruker av-velger takflate(r) og returnerer til steg 5
+
+6.1 Bruker bytter paneltype til bedre og returnerer til steg 7
+
+6.1.1 Bruker endrer antall solcellepaneler og returnerer til steg 7
+
+</p>
+<picture>
+  <!-- Dersom brukeren er i mørk modus: -->
+  <source
+    srcset="docs/diagrams/UseCaseSjekkStromDM.svg"
+    media="(prefers-color-scheme: dark)">
+  <!-- Default (lys modus): -->
+  <img
+    src="docs/diagrams/UseCaseSjekkStrom.svg"
+    alt="Use Case Diagram for «Sjekk hvor mye strøm man kan spare i måneden»"
+    width="1500"
+    height="1000">
+</picture>
+
+### Use Case Diagram for "Sjekk om jeg har takflate velegnet for solcellepanel"
+#### Tekstlig bekrivelse av use case
+###### Navn: Sjekker om jeg har takflate velegnet for solcellepanel
+###### Primæraktør: Bruker (huseier)
+###### Sekundæraktør: Mapbox
+###### Prebetingelser: Appen er installert og brukeren har tilgang til internett
+###### Postbetingelser: Brukeren får en beregning på estimerte besparelser per måned.
+##### Hovedflyt:
+<p>
+
+1. Brukeren åpner appen
+
+2. Brukeren skriver inn og velger sin adresse i søkefeltet
+
+3. Brukeren trykker på "finn bolig"
+
+4. Brukeren ser takflater på kartet med fargekoder
+
+5. Brukeren vurderer hvor godt takflatene egner seg for solcellepanel basert på visualiseringen
+
+<br>
+
+2.1 Bruker velger en adresse utenfor Oslo
+
+2.2 Bruker trykker på "finn bolig"
+
+2.3 Bruker får ikke opp polygoner på taket og returnerer til steg 2
+</p>
+
+<picture>
+  <!-- Dersom brukeren er i mørk modus: -->
+  <source
+    srcset="docs/diagrams/UseCaseSeFargeDM-2.svg"
+    media="(prefers-color-scheme: dark)">
+  <!-- Default (lys modus): -->
+  <img
+    src="docs/diagrams/UseCaseSeFarge-2.svg"
+    alt="Use Case Diagram for «Sjekk hvor mye strøm man kan spare i måneden»"
+    width="750"
+    height="500">
+</picture>
