@@ -635,10 +635,7 @@ direction TB
 
 ```
 
-
-## Use Case Diagram
-
-##Activity Diagram
+## Activity Diagram
 ```mermaid
 %%{init:{
   "flowchart": {
@@ -707,3 +704,10 @@ flowchart TD
   V --> W[Vis gjennomsnitts værdata]
   W --> P
 ```
+
+## Use Case Diagram
+### Use Case Diagram for "Sjekekr hvor mye strøm man kan spare i måneden"
+
+<img src="docs/diagrams/UseCaseSjekkStrom.svg"
+alt="Use Case Diagram"
+width="600" height="400" />
