@@ -30,6 +30,7 @@ import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
 import no.uio.ifi.in2000.team5.ui.frost.WeatherCard
 import no.uio.ifi.in2000.team5.ui.search.BackgroundImage
 
+// This file is used to display the weather data screen in the app
 fun monthMap(): Map<String, String> {
     return mapOf(
         "01" to "Jan",
@@ -47,6 +48,7 @@ fun monthMap(): Map<String, String> {
     )
 }
 
+// This function is used to display the weather data screen in the app
 @Composable
 fun WeatherDataScreen(
     frostModel: FrostViewModel,
@@ -55,10 +57,10 @@ fun WeatherDataScreen(
     val frostUiState by frostModel.uiState.collectAsState()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 1) Full-screen background
+        // Full-screen background
         BackgroundImage()
 
-        // 2) Transparent Scaffold laid on top of it
+        // Transparent Scaffold laid on top of it
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = Color.Transparent,
@@ -89,7 +91,7 @@ fun WeatherDataScreen(
                 }
             }
         ) { innerPadding ->
-            // 3) Scrollable content over the background
+            //Scrollable content over the background
             Column(
                 modifier = Modifier
                     .padding(innerPadding)          // keep above bottom bar
