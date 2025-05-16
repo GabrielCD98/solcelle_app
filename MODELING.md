@@ -713,8 +713,8 @@ flowchart TD
 ###### Sekundæraktør: Mapbox, HvaKosterStrømmen, PVGIS, MET-proxy, Frost, GeoCode
 ###### Prebetingelser: Appen er installert og brukeren har tilgang til internett.
 ###### Postbetingelser: Brukeren får en beregning på estimerte besparelser per månded.
-######
-###### Hovedflyt:
+
+#### Hovedflyt:
 ###### 1. Brukeren åpner appen
 ###### 2. Brukeren skriver inn sin adresse i søkefeltet
 ###### 3. Brukeren trykker på "finn bolig"
