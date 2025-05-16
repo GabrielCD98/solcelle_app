@@ -1,13 +1,11 @@
 package no.uio.ifi.in2000.team5
 import android.annotation.SuppressLint
 
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.fillMaxSize
 
 import androidx.compose.material3.Scaffold
@@ -43,7 +41,6 @@ import no.uio.ifi.in2000.team5.ui.screens.main.MainScreenWithMap
 
 class MainActivity : ComponentActivity() {
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
-    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -52,7 +49,7 @@ class MainActivity : ComponentActivity() {
         val searchModel: SearchViewModel         by viewModels()
         val dataViewModel: CalculationViewModel by viewModels()
 
-        // Merk: vi laster composable-nivåets RoofViewModel via viewModel() i Composable
+        // Note: we load the composable-level RoofViewModel using viewModel() in the Composable
         val savingsViedModel: SavingsViewModel by viewModels()
         enableEdgeToEdge()
 
@@ -89,7 +86,7 @@ class MainActivity : ComponentActivity() {
 
                             MainScreenWithMap(
                                 frostViewModel       = frostModel,
-                                roofViewModel        = viewModel(),            // Composable-nivået
+                                roofViewModel        = viewModel(),            // Composable-nivo
                                 navController        = navController,
                                 city                 = city,
                                 lng                  = lng,
