@@ -7,38 +7,33 @@ import no.uio.ifi.in2000.team5.model.savings.Savings
 class SavingsRepository(
     private val priceDataSource: PriceDataSource = PriceDataSource()
 ) {
-
-    /**
-     * Henter dagens spot-pris for `place`, regner ut gjennomsnittspris,
-     * og beregner sparing basert på årsproduksjon.
-     */
+    // Fetch today's spot price for `place`, calculate average price,
+    // and compute savings based on annual production.
     suspend fun calculateSavings(
         place: String,
         annualProductionKwh: Double
     ): Savings {
-        // 1. Hent timepriser fra PriceDataSource
+        // Fetch hourly prices from PriceDataSource
         val entries = priceDataSource.fetchPrices(place).orEmpty()
 
-        // 2. Regn ut gjennomsnittspris (NOK/kWh)
+        // Compute the average price (NOK/kWh)
         val avgPrice = if (entries.isNotEmpty()) {
             entries.map { it.NOK_per_kWh }.average()
         } else {
-            // fallback hvis API-kall feiler
+            // Fallback if API call fails
             throw IllegalStateException("Kunne ikke hente gjennomsnittspris for $place")
         }
 
-        // 3. Bruk den gamle (rene) regnefunksjonen
+        // Use the old (pure) calculation function
         return calculateSavings(annualProductionKwh, avgPrice)
     }
 
-    /**
-     * Original forretningslogikk (uavhengig av hvor prisen kommer fra).
-     */
+    // Original business logic (independent of where the price comes from).
     private fun calculateSavings(
         annualProductionKwh: Double,
         averagePricePerKwh: Double
     ): Savings {
-        val annualSavings  = annualProductionKwh * averagePricePerKwh
+        val annualSavings = annualProductionKwh * averagePricePerKwh
         val monthlySavings = annualSavings / 12.0
         return Savings(monthly = monthlySavings, annual = annualSavings)
     }
