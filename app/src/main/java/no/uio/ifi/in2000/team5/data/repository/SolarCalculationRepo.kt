@@ -23,7 +23,7 @@ import kotlin.math.sin
 // clear-sky irradiance and next hour production.
 // Repository for solar energy calculations.
 // Contains methods for calculating daily production, clear-sky irradiance, and hourly output per roof.
-object own_refactoring_SolarCalculationRepository {
+object SolarCalculationRepo {
 
     private const val TAG = "SolarCalcRepo"
 

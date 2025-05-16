@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import no.uio.ifi.in2000.team5.data.remote.PVGISRepo
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
-import no.uio.ifi.in2000.team5.data.repository.own_refactoring_SolarCalculationRepository
+import no.uio.ifi.in2000.team5.data.repository.SolarCalculationRepo
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -213,7 +213,7 @@ class CalculationViewModel @JvmOverloads constructor(
                 )
 
                 // Fetch hourly forecast enriched with sun altitude
-                val forecast = own_refactoring_SolarCalculationRepository
+                val forecast = SolarCalculationRepo
                     .fetchHourlyForecastWithSun(
                         profile.latitude,
                         profile.longitude,
@@ -222,7 +222,7 @@ class CalculationViewModel @JvmOverloads constructor(
 
                 // Calculate hourly production per roof with tilt/orientation adjustment
                 val perRoofResults = profile.roofs.map { roof ->
-                    val hourlyList = own_refactoring_SolarCalculationRepository
+                    val hourlyList = SolarCalculationRepo
                         .calculateHourlyProductionList(
                             forecast     = forecast,
                             roof         = roof,
@@ -375,7 +375,7 @@ class CalculationViewModel @JvmOverloads constructor(
                 // Daily average per roof
                 val results = profile.roofs.map { roof ->
                     val (_, avgDailyWh) =
-                        own_refactoring_SolarCalculationRepository.calculateAnnualProduction(
+                        SolarCalculationRepo.calculateAnnualProduction(
                             sunDataList, temps, clouds, snows, roof, profile.panelType
                         )
                     RoofAnnualSummary(
