@@ -155,13 +155,12 @@ fun MainScreenWithMap(
 
         if (showWeatherMenu) {
             WeatherMenuOverlay(
-                frostViewModel       = frostViewModel,
-                loc                   = city,
-                onDismiss            = { showWeatherMenu = false },
-                navController          = navController,
                 modifier              = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = -98.dp)
+                    .offset(y = -98.dp),
+                loc                   = city,
+                onDismiss            = { showWeatherMenu = false },
+                frostViewModel       = frostViewModel
             )
         }
         if(showGuide) {
