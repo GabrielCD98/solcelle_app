@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team5
 
 import kotlinx.coroutines.runBlocking
-import no.uio.ifi.in2000.team5.data.Remote.PvgisApi
+import no.uio.ifi.in2000.team5.data.remote.PvgisApi
 import org.json.JSONObject
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue

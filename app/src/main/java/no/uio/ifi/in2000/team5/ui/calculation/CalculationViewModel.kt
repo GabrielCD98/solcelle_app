@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import no.uio.ifi.in2000.team5.data.Remote.PvgisApi
+import no.uio.ifi.in2000.team5.data.remote.PvgisApi
 import no.uio.ifi.in2000.team5.data.repository.ProfilesRepository
 import no.uio.ifi.in2000.team5.data.repository.own_refactoring_SolarCalculationRepository
 import no.uio.ifi.in2000.team5.model.LocationForecastResponse.HourlyProduction

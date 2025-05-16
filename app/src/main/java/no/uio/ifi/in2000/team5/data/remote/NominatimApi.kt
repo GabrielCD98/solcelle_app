@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team5.data.Remote
+package no.uio.ifi.in2000.team5.data.remote
 
 
 import no.uio.ifi.in2000.team5.model.location.NominatimResponse
