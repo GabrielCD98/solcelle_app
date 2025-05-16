@@ -7,4 +7,3 @@ data class SolarPanel(
     val gamma: Double,
     val tRef: Double
 )
-
