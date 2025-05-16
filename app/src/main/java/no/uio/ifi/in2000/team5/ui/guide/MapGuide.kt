@@ -41,7 +41,7 @@ fun GuideMap(
 
     // Corresponding overlay texts centered on each image
     val captions = listOf(
-        "Velg takflater for solcellepanel",
+        "Trykk for å velge/fjerne takflater for solcellepanel",
         "Gå til paneler",
         "Velg antall solcellepaneler per takflate",
         "Lag navn for profil",
@@ -67,6 +67,8 @@ fun GuideMap(
                 blendMode = BlendMode.Darken
             )
         )
+
+
 
         // Overlay the instructional text at the center
         Text(

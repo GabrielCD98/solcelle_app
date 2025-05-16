@@ -10,7 +10,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
@@ -26,6 +26,7 @@ import no.uio.ifi.in2000.team5.ui.SavingsViewModel
 import no.uio.ifi.in2000.team5.ui.theme.Team5_solcellerTheme
 import no.uio.ifi.in2000.team5.ui.calculation.CalculationViewModel
 import no.uio.ifi.in2000.team5.ui.calculation.LoadOption
+import androidx.compose.material3.CircularProgressIndicator
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,6 +38,7 @@ fun HomeProfileScreenContent(
     tomorrowValue: String,
     dayAfterTomorrowValue: String,
     annualValue: String,
+    annualValueYear: String,
     roofOptions: List<String>,
     selectedRoof: String,
     onRoofSelected: (String) -> Unit,
@@ -55,7 +57,7 @@ fun HomeProfileScreenContent(
 
 ) {
     Scaffold(
-        // Legg bottombaren her
+
         bottomBar = {
             Surface(
                 tonalElevation = 4.dp,
@@ -76,19 +78,19 @@ fun HomeProfileScreenContent(
                             onClick = onHomeClick,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(56.dp),                        // økt høyde fra 48.dp
+                                .height(56.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFFFFC107),
                                 contentColor = Color.Black
                             ),
                             shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                            contentPadding = PaddingValues(
                                 vertical = 8.dp,
                                 horizontal = 12.dp
                             )
                         ) {
                             Row(
-                                verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                                verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -100,7 +102,7 @@ fun HomeProfileScreenContent(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "Profiler",
-                                    maxLines = 1                          // unngå wrapping
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -109,19 +111,19 @@ fun HomeProfileScreenContent(
                             onClick = onWeatherClick,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(56.dp),                        // økt høyde fra 48.dp
+                                .height(56.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFFFFC107),
                                 contentColor = Color.Black
                             ),
                             shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(          // litt ekstra vertikal padding
+                            contentPadding = PaddingValues(
                                 vertical = 8.dp,
                                 horizontal = 12.dp
                             )
                         ) {
                             Row(
-                                verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                                verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -133,7 +135,7 @@ fun HomeProfileScreenContent(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "Værdata",
-                                    maxLines = 1                          // unngå wrapping
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -142,19 +144,18 @@ fun HomeProfileScreenContent(
                             onClick = onNewSearchClick,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(56.dp),                        // økt høyde fra 48.dp
+                                .height(56.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFFFFC107),
                                 contentColor = Color.Black
                             ),
                             shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(          // litt ekstra vertikal padding
-                                vertical = 8.dp,
+                            contentPadding = PaddingValues(
                                 horizontal = 12.dp
                             )
                         ) {
                             Row(
-                                verticalAlignment = Alignment.CenterVertically,  // senter innholdet
+                                verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -166,22 +167,10 @@ fun HomeProfileScreenContent(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "Nytt søk",
-                                    maxLines = 1                          // unngå wrapping
+                                    maxLines = 1
                                 )
                             }
                         }
-                    }
-                    Row(
-                        modifier = Modifier
-                            .height(40.dp)
-                            .offset(y = 300.dp)
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Spacer(
-                            Modifier.height(30.dp)
-                                .weight(1f)
-                        )
                     }
                 }
             }
@@ -226,7 +215,9 @@ fun HomeProfileScreenContent(
             ExposedDropdownMenuBox(
                 expanded = roofExpanded,
                 onExpandedChange = { roofExpanded = !roofExpanded },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 9.dp)    // <— skyv hele boksen 16dp til høyre
             ) {
                 TextField(
                     value = selectedRoof,
@@ -259,7 +250,10 @@ fun HomeProfileScreenContent(
             }
             Spacer(Modifier.height(16.dp))
 
-            EnergyCard()
+            EnergyCard(
+                annualProduction = annualValueYear,
+                modifier = Modifier.fillMaxWidth()
+            )
             Spacer(Modifier.height(24.dp))
 
             ProductionCard(
@@ -278,6 +272,8 @@ fun HomeProfileScreenContent(
                 expanded = areaExpanded,
                 onExpandedChange = { areaExpanded = !areaExpanded },
                 modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 9.dp)
             ) {
             TextField(
                     value = selectedArea,
@@ -341,9 +337,9 @@ fun HomeProfileScreen(
     onWeatherClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
     onNewSearchClick: () -> Unit = {},
-
 ) {
     LaunchedEffect(profileName) {
+        dataViewModel.resetProductionData()
         dataViewModel.calculatePerRoof(profileName)
         dataViewModel.loadAnnualAverageForProfile(profileName)
     }
@@ -353,7 +349,7 @@ fun HomeProfileScreen(
     val roofOptions = listOf("Alle") + summaries.map { "Tak ${it.roofId}" }
     var selectedRoof by remember { mutableStateOf("Alle") }
 
-    // Områdekode state: label + code
+
     val areaList = listOf(
         "Oslo / Øst-Norge" to "NO1",
         "Kristiansand / Sør-Norge" to "NO2",
@@ -387,30 +383,36 @@ fun HomeProfileScreen(
         else -> dataViewModel.roofAnnualSummaries.value.find { "Tak ${it.roofId}" == selectedRoof }?.averageDailyWh
     }
 
+    val annualKwh = annualDailyWh
+        ?.let { dailyWh -> dailyWh * 365 / 1000.0 }
+
+
     val loadDurations by dataViewModel.loadDurations
 
-    // Kjør sparing når annualDailyWh eller area endres
-    LaunchedEffect(annualDailyWh, selectedAreaCode) {
-        annualDailyWh?.let { dailyWh ->
-            val annualKwh = dailyWh * 365 / 1000.0
-            savingsViewModel.computeSavings(selectedAreaCode, annualKwh)
-        }
+
+    LaunchedEffect(annualKwh, selectedAreaCode) {
+        annualKwh?.let { savingsViewModel.computeSavings(selectedAreaCode, it) }
     }
 
-//    val yearsToPayback = savingsState.paybackYears
-//    val paybackDaysText = if (yearsToPayback >= 0) "$yearsToPayback år" else "—"
+    val annualProductionText = annualKwh
+        ?.let { "%.2f kWh".format(it) }
+        ?: "Henter data"
 
-    // Collect UI state
+
+
     val savingsState by savingsViewModel.uiState.collectAsState()
-    val monthlySavedText = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.monthlySavings)} kr/mnd"
-    val annualSavedText = if (savingsState.isLoading) "Laster..." else "${"%.0f".format(savingsState.annualSavings)} kr/år"
+    val monthlySavedText = if (savingsState.isLoading) "Henter data" else "${"%.0f".format(savingsState.monthlySavings)} kr/mnd"
+    val annualSavedText = if (savingsState.isLoading) "Henter data" else "${"%.0f".format(savingsState.annualSavings)} kr/år"
+
+
 
     HomeProfileScreenContent(
-        nextHourValue = nextHour?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        restOfDayValue = restOfDay?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        tomorrowValue = tomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        dayAfterTomorrowValue = dayAfterTomorrow?.let { "%.2f Wh".format(it) } ?: "Henter data",
-        annualValue = annualDailyWh?.let { "%.2f Wh".format(it) } ?: "Henter data",
+        nextHourValue = nextHour?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
+        restOfDayValue = restOfDay?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
+        tomorrowValue = tomorrow?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
+        dayAfterTomorrowValue = dayAfterTomorrow?.let { "%.2f Wh".format(it / 1000) } ?: "Henter data",
+        annualValue = annualDailyWh?.let { "%.2f kWh".format(it / 1000) } ?: "Henter data",
+        annualValueYear = annualDailyWh?.let { dailyWh -> "%.2f kWh".format(dailyWh * 365 / 1000.0) } ?: "Henter data",
         roofOptions = roofOptions,
         selectedRoof = selectedRoof,
         onRoofSelected = { selectedRoof = it },
@@ -429,20 +431,71 @@ fun HomeProfileScreen(
 }
 
 @Composable
-private fun EnergyCard(modifier: Modifier = Modifier) {
+private fun EnergyCard(
+    annualProduction: String,
+    modifier: Modifier = Modifier
+) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Bolt, contentDescription = null, tint = Color(0xFFFFA000), modifier = Modifier.size(24.dp))
+                Icon(
+                    Icons.Default.Bolt,
+                    contentDescription = null,
+                    tint = Color(0xFFFFA000),
+                    modifier = Modifier.size(24.dp)
+                )
                 Spacer(Modifier.width(8.dp))
-                Text("Total energi produsert", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Estimert produksjon per år",
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
             Spacer(Modifier.height(8.dp))
-            Text("2,450 kWh", style = MaterialTheme.typography.headlineMedium)
+
+
+            if (annualProduction == "Henter data") {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text(
+                    annualProduction,
+                    style = MaterialTheme.typography.headlineMedium
+                )
+            }
+        }
+    }
+}
+@Composable
+fun ProductionLineWithLoading(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    loadingToken: String = "Henter data"
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, style = MaterialTheme.typography.bodySmall)
+        if (value == loadingToken) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp
+            )
+        } else {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
+            )
         }
     }
 }
@@ -468,13 +521,13 @@ fun ProductionCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(24.dp), tint = Color.Black)
                 Spacer(Modifier.width(8.dp))
-                Text("Expected production", style = MaterialTheme.typography.bodyMedium, color = Color.Black)
+                Text("Forventet produksjon", style = MaterialTheme.typography.bodyMedium, color = Color.Black)
             }
-            ProductionLine("Next hour", nextHourProduction)
-            ProductionLine("Rest of day", restOfDay)
-            ProductionLine("Tomorrow", tomorrow)
-            ProductionLine("Day after tomorrow", dayAfterTomorrow)
-            ProductionLine("Annual average (per day)", annual)
+            ProductionLineWithLoading("Neste time", nextHourProduction)
+            ProductionLineWithLoading("Resten av dagen", restOfDay)
+            ProductionLineWithLoading("I morgen", tomorrow)
+            ProductionLineWithLoading("Overimorgen", dayAfterTomorrow)
+            ProductionLineWithLoading("Årlig gjennomsnitt ( per dag )", annual)
         }
     }
 }
@@ -487,7 +540,10 @@ fun EconomyCard(
     savedAnnually: String,
     loadDurations: List<Pair<LoadOption, Double>>,  // ← nytt!
     modifier: Modifier = Modifier
+
 ) {
+    var showInfoDialog by remember { mutableStateOf(false) }
+
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
@@ -495,9 +551,8 @@ fun EconomyCard(
     ) {
         Column(
             modifier = Modifier.padding(25.dp),
-            // Fjerner spacedBy her, så vi kan styre alt manuelt
+
         ) {
-            // Økonomi‐seksjon
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Default.AttachMoney,
@@ -507,35 +562,52 @@ fun EconomyCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "Financial Overview",
+                    "Økonomisk oversikt",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Black
                 )
             }
             Spacer(Modifier.height(8.dp))
-            ProductionLine("Money saved", monthlySaved)
+            ProductionLineWithLoading("Månedlig sparing", monthlySaved, loadingToken = "Henter data")
             Spacer(Modifier.height(8.dp))
-            ProductionLine("Annual support", savedAnnually)
+            ProductionLineWithLoading("Årlig sparing", savedAnnually, loadingToken = "Henter data")
+            Spacer(Modifier.height(8.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 0.dp)
+            ) {
+                Text(
+                    "Informasjon om strømstøtte",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Black
+                )
+                Spacer(Modifier.width(1.dp))
+                IconButton(onClick = { showInfoDialog = true }) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = "Mer info om strømstøtte",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
 
-
-            // Litt større mellomrom før neste seksjon
-            Spacer(Modifier.height(45.dp))
+            Spacer(Modifier.height(25.dp))
 
             Text(
                 "Hva du kan drifte med morgendagens strømproduksjon",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.Black
             )
-            // Kort, justert mellomrom under denne overskriften:
+
             Spacer(Modifier.height(5.dp))
 
-            // Her bruker vi en egen Column med mindre spacing:
+
             Column(
                 verticalArrangement = Arrangement.spacedBy(1.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 loadDurations.forEach { (load, hours) ->
-                    ProductionLine(
+                    ProductionLineWithLoading(
                         label = load.name,
                         value = "${"%.1f".format(hours)} t"
                     )
@@ -543,30 +615,52 @@ fun EconomyCard(
             }
         }
     }
-}
+    if (showInfoDialog) {
+        AlertDialog(
+            onDismissRequest = { showInfoDialog = false },
+            title = { Text("Informasjon om strømstøtte") },
+            text = {
+                Text(
+                    """
+                Regjeringen har innført en strømstøtteordning som:
+                • Dekker 90 % av prisen på strøm over 
+                  0,75 kr/kWh for inntil 
+                  5 000 kWh per målepunkt per måned    
+                  i perioden januar–desember 2025.
 
-@Composable
-private fun ProductionLine(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, style = MaterialTheme.typography.bodySmall)
-        Text(value, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
+                • Fra 1. oktober 2025 planlegges en 
+                  fastprisordning  
+                  (“Norgespris”) på 0,40 kr/kWh.
+
+                • Gjennom Enova kan du få inntil 
+                  32 500 kr i støtte til solcelleanlegg:
+                  – 7 500 kr i grunnstøtte  
+                  – 1 250 kr per kW (opptil 20 kW)
+
+                Med dagens strømpriser og støtteordninger ligger tilbakebetalingstiden  
+                for et typisk solcelleanlegg på cirka 9–12 år, noe som gjør  solceller til en lønnsom langsiktig investering.
+                """.trimIndent()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showInfoDialog = false }) {
+                    Text("OK")
+                }
+            }
+        )
     }
 }
+
+
 
 @Preview(showBackground = true)
 @Composable
 fun HomeProfileScreenPreview() {
     val sampleLoads = listOf(
-        LoadOption("LED-lys", 10)      to 2000.0,  // 2000 timer lys
-        LoadOption("Kjøleskap", 100)   to 200.0,   // 200 timer kjøleskap
-        LoadOption("Mobil­lading", 10)  to 2000.0,  // 2000 ladinger
-        LoadOption("Laptop", 60)       to 333.0    // 333 timer PC
+        LoadOption("LED-lys", 10)      to 2000.0,
+        LoadOption("Kjøleskap", 100)   to 200.0,
+        LoadOption("Mobil­lading", 10)  to 2000.0,
+        LoadOption("Laptop", 60)       to 333.0
     )
     Team5_solcellerTheme {
         HomeProfileScreenContent(
@@ -575,6 +669,7 @@ fun HomeProfileScreenPreview() {
             tomorrowValue      = "2344.00 Wh",
             dayAfterTomorrowValue = "800.00 Wh",
             annualValue        = "3200.00 Wh",
+            annualValueYear          = "3 102.50 kWh",
             roofOptions        = listOf("Alle", "Tak 1", "Tak 2"),
             selectedRoof       = "Alle",
             onRoofSelected     = {},

@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team5.data.savings.SavingsRepository
+import no.uio.ifi.in2000.team5.data.repository.SavingsRepository
+
 
 
 class SavingsViewModel(
@@ -27,6 +28,7 @@ class SavingsViewModel(
      */
     fun computeSavings(place: String, annualProductionKwh: Double) {
         // mark loading
+
         _uiState.value = _uiState.value.copy(
             isLoading = true,
             annualProductionKwh = annualProductionKwh,
