@@ -349,7 +349,7 @@ fun InfoButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     iconTint: Color = Color.White,
-    background: Color = Color.Black,
+    background: Color = Black,
     size: Dp = 56.dp,
     padding: Dp = 8.dp
 ) {
