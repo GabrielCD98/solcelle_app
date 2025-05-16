@@ -31,7 +31,7 @@ import androidx.compose.material3.CircularProgressIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-
+// This is for the HomeProfileScreen
 fun HomeProfileScreenContent(
     nextHourValue: String,
     restOfDayValue: String,
@@ -42,7 +42,7 @@ fun HomeProfileScreenContent(
     roofOptions: List<String>,
     selectedRoof: String,
     onRoofSelected: (String) -> Unit,
-    // Områdekode
+    // areacode
     areaOptions: List<String>,
     selectedArea: String,
     onAreaSelected: (String) -> Unit,
@@ -324,7 +324,6 @@ fun HomeProfileScreenContent(
 
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeProfileScreen(
     profileName: String,
