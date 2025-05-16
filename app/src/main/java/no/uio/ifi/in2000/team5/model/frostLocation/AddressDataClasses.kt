@@ -1,9 +1,7 @@
-package no.uio.ifi.in2000.team5.model.FrostLocation
+package no.uio.ifi.in2000.team5.model.frostLocation
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import no.uio.ifi.in2000.team5.model.location.AddressLocation
-import no.uio.ifi.in2000.team5.model.sun.SunPosition
 
 @Serializable
 data class AddressFrostResponse(
@@ -12,8 +10,8 @@ data class AddressFrostResponse(
 
 @Serializable
 data class Data(
-    val tstype: String,
-    val tseries: List<TSeries>
+    val tsType: String,
+    val tSeries: List<TSeries>
 )
 
 @Serializable
@@ -32,7 +30,7 @@ data class Header(
 @Serializable
 data class Id(
     val level: Int,
-    val parameterid: Int,
+    val parameterID: Int,
     val sensor: Int,
     val stationid: Int
 )
@@ -76,8 +74,8 @@ data class LocationValue(
 data class TimeSeries(
     val geometry: Geometry? = null,
     val quality: Quality,
-    val timeoffset: String,
-    val timeresolution: String? = null
+    val timeOffset: String,
+    val timeResolution: String? = null
 )
 
 @Serializable
@@ -117,26 +115,7 @@ data class Observation(
 
 @Serializable
 data class Body(
-    val qualitycode: String,
+    val qualityCode: String,
     val value: String
 )
 
-/*
-@Serializable
-data class Observation(
-    val time: String,
-    val value: Double? = null
-)
-*/
-
-@Serializable
-data class SunTSeries(
-    val time: String,
-    val properties: SunProperties
-)
-
-@Serializable
-data class SunProperties(
-    val solarnoon: SunPosition? = null,
-    val solarmidnight: SunPosition? = null
-)
