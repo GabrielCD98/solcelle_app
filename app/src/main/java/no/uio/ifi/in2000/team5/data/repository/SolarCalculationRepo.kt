@@ -193,14 +193,14 @@ object SolarCalculationRepo {
             val dot = roof.normalX * sunX + roof.normalY * sunY + roof.normalZ * sunZ
             val angleFactor = max(0.0, dot)
 
-            // effektiv irradians på panelet, med snøkorreksjon
+            // effective irradiance on the panel, with snow correction
             val giEff = gi * angleFactor * (1 - snowFrac)
 
-            // juster total panel-areal
+            // adjust total panel-areal
             val totalArea = roof.panelCount * panel.area
             val adjPanel = panel.copy(area = totalArea)
 
-            // produksjon denne timen
+            // production this hour
             val p = calculateHourlyProduction(giEff, tempAvg, adjPanel)
             totalWh += p
         }
