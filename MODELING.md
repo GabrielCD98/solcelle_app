@@ -737,6 +737,8 @@ flowchart TD
 
 10. Systemet viser beregnet sum/ mnd til brukeren
 
+
+
 4.1 Bruker av-velger takflate(r) og returnerer til steg 5
 
 6.1 Bruker bytter paneltype til bedre og returnerer til steg 7
