@@ -169,14 +169,14 @@ class TestTempFrostv0 {
         val geoJson = """
             [
               {
-                "place_id": 0,
+                "placeID": 0,
                 "licence": "",
-                "osm_type": "",
-                "osm_id": 0,
-                "boundingbox": ["",""],
+                "osmType": "",
+                "osmID": 0,
+                "boundingBox": ["",""],
                 "lat": "60.0",
                 "lon": "5.0",
-                "display_name": "",
+                "displayName": "",
                 "class": "",
                 "type": "",
                 "importance": 0.0
