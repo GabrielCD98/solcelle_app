@@ -788,11 +788,11 @@ flowchart TD
 <picture>
   <!-- Dersom brukeren er i mørk modus: -->
   <source
-    srcset="docs/diagrams/UseCaseSeFarge-2.svg"
+    srcset="docs/diagrams/UseCaseSeFargeDM-2.svg"
     media="(prefers-color-scheme: dark)">
   <!-- Default (lys modus): -->
   <img
-    src="docs/diagrams/UseCaseSeFargeDM-2.svg"
+    src="docs/diagrams/UseCaseSeFarge-2.svg"
     alt="Use Case Diagram for «Sjekk hvor mye strøm man kan spare i måneden»"
     width="1500"
     height="1000">
