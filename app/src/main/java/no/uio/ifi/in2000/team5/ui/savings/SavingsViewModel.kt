@@ -1,5 +1,4 @@
-// no.uio.ifi.in2000.team5.ui.SavingsViewModel.kt
-package no.uio.ifi.in2000.team5.ui
+package no.uio.ifi.in2000.team5.ui.savings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,7 +7,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team5.data.repository.SavingsRepository
-
 
 
 class SavingsViewModel(
@@ -21,11 +19,9 @@ class SavingsViewModel(
     // 2) Expose it as an immutable StateFlow
     val uiState: StateFlow<SavingsUiState> = _uiState.asStateFlow()
 
-    /**
-     * Kjør beregningen. Oppdaterer uiState med:
-     * - produksjonsinput
-     * - månedlig og årlig sparing
-     */
+    // Run the calculation. Updates uiState with:
+// - production input
+// - monthly and annual savings
     fun computeSavings(place: String, annualProductionKwh: Double) {
         // mark loading
 
