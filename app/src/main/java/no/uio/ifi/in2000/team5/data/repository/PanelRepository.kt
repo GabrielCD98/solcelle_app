@@ -10,14 +10,14 @@ object PanelsRepository{
             area = 1.0,
             efficiency = 0.20,
             gamma = -0.004,
-            Tref = 25.0
+            tref = 25.0
         ),
         SolarPanel(
             name = "Bedre",
             area = 1.0,
             efficiency = 0.25,
             gamma = -0.004,
-            Tref = 25.0
+            tref = 25.0
         ),
     )
 
