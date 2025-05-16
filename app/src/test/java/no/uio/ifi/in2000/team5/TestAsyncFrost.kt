@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team5.data.avarages.WeatherRepo
 import no.uio.ifi.in2000.team5.data.frost.FrostRepo
 import no.uio.ifi.in2000.team5.ui.frost.FrostViewModel
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -40,7 +41,7 @@ class TestAsyncFrost {
         val expectedTime = 100L * 4 //example time 400ms
 
         //how FrostRepo should behave when its functions are called
-        coEvery { mockFrostRepo.getWeatherByAddress(location) } coAnswers {
+        coEvery { mockFrostRepo.getWeatherByAdress(location) } coAnswers {
             delay(100L) //await 100ms to simulate a network call
             emptyList() //returns empty list because we are not testing the data
         }
