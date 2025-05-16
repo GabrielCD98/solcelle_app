@@ -14,7 +14,7 @@ import no.uio.ifi.in2000.team5.model.frostLocation.AddressFrostResponse
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0ObservationResponse
 import no.uio.ifi.in2000.team5.model.frostV0Response.V0SourceListResponse
 
-class FrostDataSource (
+class FrostDataSource(
     private val ktorHttpClient: HttpClient = HttpClient {
         install(ContentNegotiation) { json(defaultJson) }
         install(Auth) {
@@ -29,7 +29,7 @@ class FrostDataSource (
             }
         }
     }
-){
+) {
     private companion object {
         val defaultJson = Json { ignoreUnknownKeys = true }
     }
@@ -48,7 +48,9 @@ class FrostDataSource (
             e.printStackTrace()
             null
         }
-    }fun buildNearestStationUrl(lat: Double, lon: Double): String {
+    }
+
+    private fun buildNearestStationUrl(lat: Double, lon: Double): String {
         return "https://frost.met.no/sources/v0.jsonld?geometry=nearest(POINT($lon%20$lat))&elements=mean(air_temperature%20P1D)&nearestmaxcount=1"
     }
 
@@ -87,7 +89,8 @@ class FrostDataSource (
 
     suspend fun fetchMeanCloudArea(location: String): AddressFrostResponse? {
         //Daily mean cloud cover 01.01.2024 - 01.01.2025
-        val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00%3A00%3A00Z%2F2025-01-01T00%3A00%3A00Z&elementids=mean(cloud_area_fraction%20P1D)&stationmunicipalities=${location}"
+        val url =
+            "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00%3A00%3A00Z%2F2025-01-01T00%3A00%3A00Z&elementids=mean(cloud_area_fraction%20P1D)&stationmunicipalities=${location}"
         return try {
             val response: AddressFrostResponse = ktorHttpClient.get(url).body()
             response
@@ -96,9 +99,11 @@ class FrostDataSource (
             null
         }
     }
+
     suspend fun fetchSnowThickness(location: String): AddressFrostResponse? {
         //Daily measured snow thickness 01.01.2024 - 01.01.2025
-        val url = "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00%3A00%3A00Z%2F2025-01-01T00%3A00%3A00Z&elementids=surface_snow_thickness&stationmunicipalities=${location}"
+        val url =
+            "https://frost-beta.met.no/api/v1/obs/met.no/filter/get?incobs=true&time=2024-01-01T00%3A00%3A00Z%2F2025-01-01T00%3A00%3A00Z&elementids=surface_snow_thickness&stationmunicipalities=${location}"
         return try {
             val response: AddressFrostResponse = ktorHttpClient.get(url).body()
             response
