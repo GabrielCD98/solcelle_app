@@ -42,7 +42,7 @@ object SolarCalculationRepo {
     // Core formula for hourly electrical output of a panel:
     // area × irradiance × efficiency × temperature correction factor
     private fun calculateHourlyProduction(gi: Double, temp: Double, panel: SolarPanel): Double =
-        panel.area * gi * panel.efficiency * (1 + panel.gamma * (temp - panel.Tref))
+        panel.area * gi * panel.efficiency * (1 + panel.gamma * (temp - panel.tRef))
 
     // Extracts the sun altitude (H_sun) for a given ISO timestamp from PVGIS JSON.
     @SuppressLint("DefaultLocale")
